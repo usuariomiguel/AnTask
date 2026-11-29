@@ -3,6 +3,7 @@
 Maquetas del 20-nov-2026, hechas sobre el diseño actual (Tierra), en modo claro y oscuro.
 Usan la silueta real del logo (`src/img/logo-hormiga.svg`), separada en piezas: antenas, cuerpo y patas.
 Nada de esto está en la app; es solo referencia. **Para verlo todo de un vistazo, abre `resumen.html`.**
+**Para pasarlo a la app, sigue `GUIA-DESARROLLO.md`.**
 
 ## Archivos
 
@@ -319,3 +320,55 @@ Capturas nuevas: `movil-inbox-calendario`, `movil-semana`, `semana` y `movil-bie
 - **Pestañas:** Día, Semana y Mes llevan Lista · Día · Semana · Mes. «Agenda» pasa a llamarse «Día».
 - **Tableta:** las columnas se estrechan y los bloques muestran solo el título.
 - Capturas: `agenda-semana` y su `-oscuro` y `tableta-agenda-semana` (nuevas); `agenda`, `agenda-otro-dia` y `mes` con su `-oscuro`, rehechas por las pestañas.
+
+## Añadido el 29-nov-2026: la maqueta, terminada
+
+**Pantallas que faltaban** (PC y móvil, claro y oscuro):
+- **Hechas** en el Inbox y en cada lista (`#inbox-hechas`): las hechas por día, con su lista y la hora. Un aviso de la hormiga lleva a Actividad.
+- **Notas archivadas** (`#notas-archivadas`): fuera de la vista, pero Buscar las encuentra.
+- **Actividad por meses y por año** (`#actividad-meses`, `#actividad-anio`):
+  - cada mes con sus semanas en burbujas, sus listas y su mejor día;
+  - el año, con un cuadro por día;
+  - tocar una semana o un día abre su cámara (`#semana-N`).
+- **Calendarios:** `#calendarios` en el móvil (Ajustes › General) y `#ajustes-calendarios` en PC.
+  - Google e iCloud (por enlace .ics), con un interruptor por calendario.
+  - Una nota avisa de que el calendario del teléfono solo se podrá leer con la app instalada.
+- **Ajustes de PC, completo:** `#ajustes-cuenta`, `#ajustes-avisos`, `#ajustes-calendarios`, `#ajustes-atajos`, `#ajustes-datos` y `#ajustes-acerca`.
+- **Móvil:** nota nueva (`#nota-nueva`, el + de Notas, con el teclado) y lista nueva (`#lista-nueva`: nombre, 8 colores y cómo se usa con #).
+
+**Ahora responde al clic:**
+- **PC:**
+  - cualquier tarea de Hoy, el Inbox o una lista abre su detalle a la derecha y marca su fila; otra fila lo cambia, y Cerrar vuelve a donde estabas;
+  - las listas de la barra lateral abren su vista;
+  - el botón de la barra la pliega en raíl, el logo la despliega, y se recuerda al cambiar de pantalla;
+  - en Hoy, «Todas · Pendientes · Hechas» filtran;
+  - en Hábitos, el círculo cumple el de hoy;
+  - en Ajustes, la fila entera cambia su interruptor.
+- **Móvil:**
+  - «Apuntar algo» del Inbox vacío abre la captura;
+  - «Hechas · 8» de Día terminado despliega las 8;
+  - los chips de fecha del detalle se eligen, y las filas de Ajustes cambian su interruptor;
+  - en `#hoy-congelado` las filas ya abren su detalle.
+
+**Coherencia de datos:**
+- La barra lateral de PC decía Trabajo 3/8 y Casa 2/6. Ahora dice 4/8 y 4/6, como el móvil y la vista de lista.
+- El Inbox de PC tiene las mismas 17 tareas que el del móvil (antes, Personal tenía 2 pendientes con un anillo de 4/5).
+- El móvil tiene 9 notas, como PC.
+- Las 18 hechas cuadran con los anillos de las listas, y las 9 de esta semana, con su cámara.
+- Meses suma 60 + 47 = 107, como el hormiguero.
+
+**Accesibilidad:**
+- Todos los botones de solo icono llevan nombre (`aria-label`).
+- Los interruptores llevan el de su fila.
+- Los iconos van ocultos al lector de pantalla.
+
+**Quieto a propósito:**
+- las flechas de día, semana y mes;
+- la barra de formato de las notas;
+- las tarjetas de `#vacios`, que es un tablero.
+
+**Capturas:**
+- 29 nuevas.
+- Rehechas todas las de PC y tableta (por los contadores de la barra lateral) y las de acentos de PC.
+- En el móvil, rehechas `movil-notas` y `movil-ajustes-abajo`, más dos que estaban desfasadas y aún tenían la barra de abajo antigua: `movil-hoy` y `movil-deshacer`.
+- Cada una con su `-oscuro`.

@@ -54,7 +54,7 @@ figcaption code{font-size:11.5px;color:var(--t3);background:var(--card);border-r
 <main>
   <p class="intro"><b>Todas las pantallas de la propuesta de diseño para AnTrack</b>, sobre el tema actual (Tierra): papel y kraft, y la hormiga del logo como personaje en los momentos justos. Son maquetas, no la app. Pulsa una captura para verla grande y cambia arriba entre claro y oscuro. Para usarlas en vivo, abre <a href="movil.html">movil.html</a> o <a href="index.html">index.html</a>; el detalle de cada pantalla está en el LEEME.</p>
   <div id="contenido"></div>
-  <p class="pie">Maquetas del 20 al 25 de noviembre de 2026 · docs/disenos/hormiga/</p>
+  <p class="pie">Maquetas del 20 al 29 de noviembre de 2026 · cómo pasarlo a la app: GUIA-DESARROLLO.md · docs/disenos/hormiga/</p>
 </main>
 <div class="zoom" id="zoom"><img alt=""></div>
 <script>
@@ -75,19 +75,26 @@ const G=[
   ['deshacer','Deshacer','El aviso al completar una tarea'],
   ['inbox-listas','Inbox','Agrupado por lista, con fichas de listas'],
   ['inbox-calendario','Inbox · calendario','El mes desplegado; tocar un día filtra'],
+  ['inbox-hechas','Inbox · Hechas','Las 18 hechas por día; las de esta semana cuadran con su cámara'],
   ['inbox','Inbox vacío','Bandeja limpia'],
   ['detalle','Detalle de tarea','Cuándo, hora, aviso, importante y subtareas'],
   ['detalle-abajo','Detalle · abajo','Enlaces, nota pautada y acciones'],
   ['lista','Una lista','Trabajo, con su anillo de progreso'],
   ['menu','Panel de listas','El ☰: solo listas y Actividad'],
+  ['lista-nueva','Lista nueva','Nombre, color y cómo se usa con #'],
   ['notas','Notas','Fijadas con cinta y notas-lista'],
+  ['notas-archivadas','Notas archivadas','Fuera de la vista, pero Buscar las encuentra'],
   ['nota','Una nota','Casillas que pasan a tareas'],
+  ['nota-nueva','Nota nueva','El + de Notas, escribiendo con el teclado'],
   ['buscar','Búsqueda','Resultados agrupados y resaltados'],
   ['buscar-vacio','Sin resultados','«Ni rastro de…» con la lupa'],
   ['actividad','Actividad','Tu hormiguero, semana a semana'],
+  ['actividad-meses','Actividad · meses','Octubre y noviembre: semanas, listas y mejor día'],
+  ['actividad-anio','Actividad · año','Un cuadro por día; tocar uno abre su semana'],
   ['semana','Una cámara','La semana de cerca: por días, por listas y tarea a tarea'],
   ['ajustes','Ajustes','Tema, acentos con vista previa y la hormiga'],
   ['ajustes-abajo','Ajustes · abajo','Estilo (Tierra / Relicario) y general'],
+  ['calendarios','Calendarios','Google e iCloud conectados, y qué se ve en AnTrack'],
   ['avisos','Avisos','Pantalla de bloqueo con acciones']]},
  {id:'pc',t:'PC',sub:'1440 × 900 · abre index.html#pantalla',c:'pc',p:'',items:[
   ['hoy','Hoy','Rastro, la hormiga llevándose una tarea y rachas'],
@@ -95,16 +102,26 @@ const G=[
   ['agenda-otro-dia','Agenda · otro día','Al pulsar un día de la semana',1],
   ['agenda-semana','Semana','Los 7 días por horas, con «Todo el día», hábitos y la línea de ahora'],
   ['inbox-listas','Inbox','Agrupado por lista'],
-  ['detalle','Detalle','Tercera columna junto al Inbox'],
+  ['inbox-hechas','Inbox · Hechas','Las hechas por día, con su lista y la hora'],
+  ['detalle','Detalle','Tercera columna junto al Inbox; cambia con la tarea que pulsas'],
   ['notas','Notas','Cuatro columnas'],
+  ['notas-archivadas','Notas archivadas','La pestaña «Archivadas»'],
   ['nota','Una nota','Abierta a la derecha, con sus casillas y las tareas que salen de ella'],
   ['habitos','Hábitos','La lista a la izquierda y el historial del elegido'],
   ['lista','Una lista','Trabajo, con su anillo y por fechas'],
   ['mes','Mes','El calendario con las tareas y eventos de cada día'],
   ['buscar','Búsqueda (Ctrl+K)','Ventana flotante con atajos'],
   ['ajustes','Ajustes','Dos columnas, Apariencia abierta'],
+  ['ajustes-calendarios','Ajustes · Calendarios','Google e iCloud (.ics); el teléfono, solo con la app instalada'],
+  ['ajustes-cuenta','Ajustes · Cuenta','Cuenta, dispositivos y sin cuenta',1],
+  ['ajustes-avisos','Ajustes · Avisos','Tareas, hábitos, silencio y cómo llegan',1],
+  ['ajustes-atajos','Ajustes · Atajos','El teclado, de un vistazo',1],
+  ['ajustes-datos','Ajustes · Datos y copia','Copia, exportar, papelera y borrar',1],
+  ['ajustes-acerca','Ajustes · Acerca de','Versión, novedades y privacidad',1],
   ['fin','Día terminado','La hamaca'],
   ['actividad','Actividad','El hormiguero en corte'],
+  ['actividad-meses','Actividad · meses','Cada mes con sus semanas y sus listas'],
+  ['actividad-anio','Actividad · año','Un cuadro por día del año'],
   ['semana','Una cámara','La semana de cerca'],
   ['vacios','Estados vacíos','Inbox, búsqueda, sin conexión, hábito nuevo y momentos']]},
  {id:'tableta',t:'Tableta',sub:'834 × 1112 · el PC con raíl de iconos (solo en claro)',c:'tab',p:'tableta-',items:[
