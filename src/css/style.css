@@ -15615,3 +15615,9 @@ body.hoy-arrastrando * {
   height: 6px;
   background: radial-gradient(circle, var(--border-default) 1.25px, transparent 1.7px) 0 50% / 9px 6px repeat-x;
 }
+
+/* Rótulos de sección sin icono también en el móvil (en el PC ya iban sin
+   él, ver escritorio-cajas.css). Lo pidió el usuario (dic-2026). */
+.hoy-section-ico {
+  display: none;
+}
