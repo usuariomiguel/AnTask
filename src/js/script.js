@@ -1535,6 +1535,7 @@ window.addEventListener("storage", function(event) {
 window.activateProject = function(id) { return activateProject(id); };
 function activateProject(id) {
   activeView = "project";
+  if (ctrlBar) ctrlBar.classList.remove("ctrl-bar--hoy");
   activeProjectId = id;
   if (id) localStorage.setItem(ACTIVE_KEY, id);
   else localStorage.removeItem(ACTIVE_KEY);
@@ -1596,6 +1597,7 @@ function activateProject(id) {
  */
 function activateTodayView() {
   activeView = "today";
+  if (ctrlBar) ctrlBar.classList.add("ctrl-bar--hoy");
   activeProjectId = null;
   localStorage.removeItem(ACTIVE_KEY);
 
@@ -1650,6 +1652,7 @@ function activateTodayView() {
  */
 function activateHabitsView() {
   activeView = "habits";
+  if (ctrlBar) ctrlBar.classList.remove("ctrl-bar--hoy");
   activeProjectId = null;
   localStorage.removeItem(ACTIVE_KEY);
 
@@ -1688,6 +1691,7 @@ function activateHabitsView() {
  */
 function activateActivityView() {
   activeView = "activity";
+  if (ctrlBar) ctrlBar.classList.remove("ctrl-bar--hoy");
   activeProjectId = null;
   localStorage.removeItem(ACTIVE_KEY);
 
@@ -6867,6 +6871,7 @@ function renderTodayView() {
       (quedanHoy > 0
         ? '<span class="subtitle-sep">·</span>' + escHtml(t("header.left").replace("{n}", String(quedanHoy)))
         : '<span class="subtitle-sep">·</span><span class="subtitle-hecho">' + escHtml(t("header.all_done")) + "</span>");
+    _pintarHoyFecha(quedanHoy);
   }
 
   // ── Día concreto elegido en la tira de calendario (modo simple móvil) ──
@@ -7764,6 +7769,32 @@ function _hoyHabitAddEl() {
 }
 
 /** Stats "N de M hechas · X vencidas" + anillo de progreso en la cabecera. */
+/**
+ * Cabecera de Hoy con la fecha grande (maqueta «hormiga»): el número del
+ * día y, a su lado, «● Hoy», el día de la semana y «de diciembre · N sin
+ * hacer». Sin el progreso de la hormiga: el anillo de la derecha se queda.
+ * El mes y lo que queda van en spans separados porque en el móvil cada uno
+ * va en su línea (no cabe en una junto al anillo).
+ * @param {number} quedan Tareas de hoy sin hacer.
+ */
+function _pintarHoyFecha(quedan) {
+  var host = document.getElementById("hoy-fecha");
+  if (!host) return;
+  var en = getLang() === "en";
+  var locale = en ? "en-GB" : "es-ES";
+  var d = new Date();
+  var mes = d.toLocaleDateString(locale, { month: "long" });
+  host.querySelector(".hoy-fecha-dia").textContent = String(d.getDate());
+  host.querySelector(".hoy-fecha-eyebrow").textContent = t("view.today_title");
+  host.querySelector(".hoy-fecha-dsem").textContent = d.toLocaleDateString(locale, { weekday: "long" });
+  host.querySelector(".hoy-fecha-mes").innerHTML =
+    '<span class="hoy-fecha-mesnombre">' + escHtml(en ? mes : "de " + mes) + "</span>" +
+    '<span class="subtitle-sep">·</span>' +
+    (quedan > 0
+      ? '<span class="hoy-fecha-quedan">' + escHtml(t("header.left").replace("{n}", String(quedan))) + "</span>"
+      : '<span class="hoy-fecha-quedan subtitle-hecho">' + escHtml(t("header.all_done")) + "</span>");
+}
+
 function _renderHoyHeaderExtra(done, total, overdueN) {
   var host = document.querySelector(".tasks-header .header-actions");
   if (!host) return;
@@ -9879,6 +9910,7 @@ function _clearLocalData() {
   actividad         = [];
   activeProjectId   = null;
   activeView        = "project";
+  if (ctrlBar) ctrlBar.classList.remove("ctrl-bar--hoy");
 
   // localStorage del espacio anónimo
   localStorage.removeItem(PROJECTS_KEY);

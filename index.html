@@ -535,6 +535,19 @@
               <!-- El expandir vive ahora en el rail de la sidebar (v1). -->
               <div class="tasks-header-titleblock">
                 <span class="view-eyebrow" id="view-eyebrow" hidden>Lista</span>
+                <!-- Cabecera de Hoy con la fecha grande (maqueta «hormiga»):
+                     el número del día, «● Hoy», el día de la semana y debajo
+                     el mes con lo que queda. Solo se ve con .ctrl-bar--hoy,
+                     y entonces tapa la .title-row (ver style.css). La pinta
+                     _pintarHoyFecha() en script.js. -->
+                <div class="hoy-fecha" id="hoy-fecha" aria-hidden="true">
+                  <span class="hoy-fecha-dia"></span>
+                  <span class="hoy-fecha-txt">
+                    <span class="hoy-fecha-eyebrow"></span>
+                    <span class="hoy-fecha-dsem"></span>
+                    <span class="hoy-fecha-mes"></span>
+                  </span>
+                </div>
                 <div class="title-row">
                   <h2 id="project-title" class="project-title"></h2>
                   <span id="project-subtitle" class="subtitle"></span>

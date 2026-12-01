@@ -2,9 +2,9 @@
    ESCRITORIO EN CAJAS
    ═══════════════════════════════════════════════════════════════
    Solo PC (≥769px). Las tres columnas —sidebar, panel central y
-   detalle— pasan a ser cajas sueltas sobre el fondo, y el panel central
-   deja de ser una sola caja para partirse en tres: cabecera, filtros y
-   tarjetas.
+   detalle— pasan a ser cajas sueltas sobre el fondo. El panel central es
+   UNA caja con cabecera, filtros y lista dentro (dic-2026, como la hoja
+   de la maqueta «hormiga»); antes eran tres cajas apiladas.
 
    Las reglas del sistema son tres, y todo lo de aquí sale de ellas:
      · Contenedor  → fondo --surface-canvas + borde 2px --border-default
@@ -66,39 +66,42 @@
     border: 2px solid var(--border-default);
   } */
 
-  /* ── 2. El panel central deja de ser una caja ─────────────────
-     Antes envolvía cabecera, filtros y lista con su propio fondo, borde y
-     sombra; ahora es solo la columna que los apila. `background` entero y
-     no solo el color: también lleva el grano (ver el final de style.css),
-     que sin esto se vería en los huecos de 6px entre cajas. */
+  /* ── 2. El panel central: una sola caja ────────────────────────
+     Cabecera, filtros y lista van dentro de la misma caja, sin bordes ni
+     huecos entre ellas (lo pidió el usuario, dic-2026). Hasta entonces
+     eran tres cajas sueltas separadas 6px. La caja corta lo de dentro
+     (overflow: hidden de style.css), así que la lista hace scroll sin
+     salirse de las esquinas. */
   .main-panel {
-    background: none;
-    border: 0;
-    border-radius: 0;
+    background-color: var(--surface-canvas);
+    border: 2px solid var(--border-default);
+    border-radius: var(--r-md);
     box-shadow: none;
-    gap: 6px;
+    gap: 0;
   }
 
-  /* El margen de 6px de .ctrl-bar la separaba del borde de la caja que ya
-     no existe; ahora el hueco lo pone el `gap` de la columna. */
-  .main-panel > .ctrl-bar {
+  /* Las tres partes, sin caja propia. */
+  .main-panel > .ctrl-bar,
+  .list-filter-row,
+  .task-list-scroll {
     margin: 0;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  /* La cabecera, con algo más de aire arriba ahora que no la cierra un
+     borde por abajo; los filtros quedan pegados a ella. */
+  .main-panel > .ctrl-bar {
+    padding-top: 22px;
+    padding-bottom: 10px;
   }
 
   /* La columna de lista: sin relleno propio (antes 12px a la izquierda y
-     24px a la derecha, para el contenido centrado) y apilando a 6px. */
+     24px a la derecha, para el contenido centrado) y sin hueco. */
   .tasks-panel {
     padding: 0;
-    gap: 6px;
-  }
-
-  /* ── 3. Filtros y tarjetas: cajas como la cabecera ────────────
-     Mismo radio que .ctrl-bar, para que las tres se lean como hermanas. */
-  .list-filter-row,
-  .task-list-scroll {
-    background: var(--surface-canvas);
-    border: 2px solid var(--border-default);
-    border-radius: var(--r-md);
+    gap: 0;
   }
 
   /* ── 3b. Papel artesano en las cajas del centro ───────────────
@@ -127,9 +130,9 @@
      también las usa. Para subir o bajar cada capa: el alfa de los
      degradados y el atributo opacity de los SVG. */
 
-  .ctrl-bar,
-  .list-filter-row,
-  .task-list-scroll {
+  /* Ahora en la caja única, que lo enseña de una pieza: la hoja de manchas
+     ya no se corta en tres trozos. */
+  .main-panel {
     background-image: var(--papel-manchas), var(--papel-motas), var(--papel-grano);
     background-size: 1400px 900px, 640px 640px, 160px 160px;
     background-position: center top, 0 0, 0 0;
@@ -199,15 +202,15 @@
     width: 100%;
   }
 
-  /* La fila de filtros ES su caja: se centra lo de dentro con el relleno,
-     alineado al píxel con el título y las filas (16px como mínimo, como el
-     relleno de la caja de la lista; −2px por el borde de la caja). El
-     porcentaje se mide sobre el panel, que es lo que ocupa la caja. */
+  /* La fila de filtros va a todo lo ancho y centra lo de dentro con el
+     relleno, alineado al píxel con el título y las filas (16px como
+     mínimo, como el relleno de la lista). Ya no lleva borde propio, así
+     que no se restan los 2px que se restaban antes. */
   .list-filter-row {
     max-width: none;
     width: 100%;
     margin-left: 0;
-    padding-inline: max(16px, calc((100% - 960px) / 2 - 2px));
+    padding-inline: max(16px, calc((100% - 960px) / 2));
   }
 
   /* ── 5. Filtros: sueltos, sin cápsula que los agrupe ──────────

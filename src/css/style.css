@@ -15444,3 +15444,130 @@ body.hoy-arrastrando * {
   letter-spacing: 0.07em !important;
 }
 
+
+/* ─── CABECERA DE HOY CON LA FECHA GRANDE ───────────────────────
+   De la maqueta «hormiga» (docs/disenos/hormiga/), sin el progreso de la
+   hormiga: el número del día y, a su lado, «● Hoy», el día de la semana y
+   «de diciembre · N sin hacer». El anillo de la derecha se queda como
+   estaba. Solo en Hoy (.ctrl-bar--hoy, lo pone activateTodayView): las
+   demás vistas siguen con su título. Va al final del archivo para que
+   ningún @media anterior la pise. */
+.hoy-fecha {
+  display: none;
+}
+
+.ctrl-bar--hoy .hoy-fecha {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+/* El «Hoy» de siempre (h2) deja de verse pero se queda para el lector de
+   pantalla: la fecha grande va con aria-hidden. */
+.ctrl-bar--hoy .tasks-header .title-row {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hoy-fecha-dia {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 92px;
+  line-height: 0.78;
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.055em;
+  color: var(--c-primary-300);
+}
+
+/* En claro, el oliva oscuro. El 600 y no el 800 porque los acentos
+   (Arcilla, Miel…) solo redeclaran hasta el 600. */
+:root[data-theme="light"] .hoy-fecha-dia {
+  color: var(--c-primary-600);
+}
+
+.hoy-fecha-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hoy-fecha-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--c-primary-500);
+}
+
+.hoy-fecha-eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.hoy-fecha-dsem {
+  font-family: var(--font-display);
+  font-size: 31px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.hoy-fecha-mes {
+  margin-top: 6px;
+  font-size: 14.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Móvil: más pequeña (como movil.html de la maqueta) y el «N sin hacer»
+   en su propia línea, porque junto al anillo y los dos botones no cabe
+   «de diciembre · 9 sin hacer» en una. */
+@media (max-width: 768px) {
+  .ctrl-bar--hoy .hoy-fecha {
+    gap: 12px;
+  }
+
+  .hoy-fecha-dia {
+    font-size: 66px;
+  }
+
+  .hoy-fecha-eyebrow {
+    gap: 6px;
+    margin-bottom: 2px;
+    font-size: 13px;
+  }
+
+  .hoy-fecha-eyebrow::before {
+    width: 6px;
+    height: 6px;
+  }
+
+  .hoy-fecha-dsem {
+    font-size: 24px;
+  }
+
+  .hoy-fecha-mes {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .hoy-fecha-mes .subtitle-sep {
+    display: none;
+  }
+
+  .hoy-fecha-quedan {
+    display: block;
+  }
+}
