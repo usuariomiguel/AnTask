@@ -145,7 +145,7 @@ export const es = {
   "hoy.nodate":               "Sin fecha · sugeridas",
   "hoy.move_all":             "Mover todas a hoy",
   "hoy.schedule_all":         "Programar todas hoy",
-  "hoy.all_to_today":         "Todas a hoy",
+  "hoy.all_to_today":         "A hoy",
   "hoy.nodate_short":         "Sin fecha",
   "hoy.help_toggle":          "Qué es esta sección",
   "hoy.help_overdue":         "Tenían fecha y ya pasó. Muévelas a hoy o cámbiales el día.",

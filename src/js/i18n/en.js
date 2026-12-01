@@ -143,7 +143,7 @@ export const en = {
   "hoy.nodate":               "No date · suggested",
   "hoy.move_all":             "Move all to today",
   "hoy.schedule_all":         "Schedule all for today",
-  "hoy.all_to_today":         "All to today",
+  "hoy.all_to_today":         "To today",
   "hoy.nodate_short":         "No date",
   "hoy.help_toggle":          "What is this section",
   "hoy.help_overdue":         "Their date has passed. Move them to today or change the day.",
