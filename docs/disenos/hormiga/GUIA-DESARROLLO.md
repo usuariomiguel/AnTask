@@ -46,6 +46,20 @@ Las clases no se copian. La excepción son las ilustraciones, que sí se pueden 
 
 Bloquean trabajo. Conviene cerrarlas primero.
 
+> **Cerradas el 1-dic-2026.** Las respuestas:
+>
+> 1. **Papel.** El PC pasa a lo que enseña la maqueta y se deja el «escritorio en cajas».
+> 2. **Sin modo simple.** Todo el mundo arranca en completo. Se retiran `mode.js` y el interruptor de Ajustes; quien esté en simple pasa a completo.
+> 3. **Sin grupos de listas.** Las listas van siempre sueltas. El campo del grupo **no se borra de los datos** (§ 7: una versión vieja lo perdería al sincronizar); solo se deja de usar en la vista.
+> 4. **Un estilo de fila y «Filas compactas».** Quien hoy tiene «compacto» pasa con compactas encendido; los demás, al estilo único.
+> 5. **Se quita Terracota.** Quedan 5 acentos: Oliva, Arcilla, Miel (`#8a6a3c`), Marea y Vino. Quien la tenga elegida pasa a Arcilla.
+> 6. **La hormiga, toda encendida.** Los cuatro interruptores vienen activos. Con «reducir movimiento» del sistema la tarea se marca sin la animación.
+> 7. **Racha: un día cuenta si tiene al menos una tarea hecha.**
+> 8. **Inglés con el tono de la hormiga** (haul/carry, frases cortas). Se propone todo y se revisa. Las tres pendientes: «What are we hauling today?», «All hauled.» y «Not a trace of…».
+> 9. **Push, después y aparte.** El rediseño sale sin push: los avisos nuevos solo llegan con la app abierta.
+>
+> El texto de abajo se deja como estaba, para que se vea qué se preguntaba.
+
 1. **PC: cajas o papel.** Hoy la app en PC usa el «escritorio en cajas» (`src/css/escritorio-cajas.css`): contenedores con borde de 2 px y huecos de 6 px. La barra lateral y el detalle son oscuros en los dos temas. La maqueta propone papel: barra lateral de kraft en claro y la hoja con textura, sin bordes. Hay tres opciones:
    - quedarse con las cajas y ponerles la textura y la hormiga;
    - pasar al papel;
