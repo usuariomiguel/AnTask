@@ -15656,3 +15656,14 @@ body.hoy-arrastrando * {
 .hoy-section-ayuda-btn {
   display: none;
 }
+
+/* Móvil: el filete de puntos también tras el rótulo (lo pidió el usuario,
+   dic-2026). Se ocultaba para dejar sitio al botón de la sección; con
+   flex: 1 y base 0 ocupa solo el hueco que sobra, y si no cabe ni el
+   mínimo el botón baja de línea como antes. */
+@media (max-width: 768px) {
+  .hoy-section-head .hoy-section-rule {
+    display: block;
+    min-width: 12px;
+  }
+}
