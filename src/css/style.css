@@ -15571,3 +15571,29 @@ body.hoy-arrastrando * {
     display: block;
   }
 }
+
+/* ─── TÍTULOS DE SECCIÓN EN MINÚSCULAS Y FILETE DE PUNTOS ──────
+   Como en la maqueta «hormiga»: «Vencidas», «Para hoy», los grupos del
+   Inbox («Trabajo», «Sin lista»)… en letra normal y no todo en
+   mayúsculas, y la línea que sigue al título pasa a puntos. Mismos
+   tamaños y colores que tenían: solo cambia la caja de la letra (y el
+   espaciado, que estaba abierto para las mayúsculas y en minúsculas
+   separaba las letras) y el dibujo del filete, con el mismo color de
+   borde. Con !important por el bloque de rótulos de más arriba, que fija
+   el espaciado así. */
+.hoy-section-title,
+.inbox-group-name,
+.inbox-tasks-label {
+  text-transform: none !important;
+}
+
+.hoy-section-title,
+.inbox-tasks-label {
+  letter-spacing: 0 !important;
+}
+
+.hoy-section-rule,
+.inbox-group-rule {
+  height: 6px;
+  background: radial-gradient(circle, var(--border-default) 1.25px, transparent 1.7px) 0 50% / 9px 6px repeat-x;
+}
