@@ -15689,3 +15689,40 @@ body.hoy-arrastrando * {
     font-size: 18px;
   }
 }
+
+/* ─── MÓVIL: CABECERA Y CALENDARIO SOBRE EL FONDO ──────────────
+   Como movil.html de la maqueta (dic-2026): la cabecera y la tira del
+   calendario dejan de ser cajas y van sueltas sobre el fondo, y las
+   pestañas (Tareas/Hábitos en Hoy, los filtros en el Inbox) pasan a ser
+   el borde de arriba de la caja de la lista, pegadas a ella. El borde se
+   queda (transparente) para que nada cambie de sitio. */
+@media (max-width: 768px) {
+  /* El calendario con id: «UN SOLO TONO» (estilos de fila) le pone fondo
+     con un selector de más peso que la clase. */
+  .main-panel > .ctrl-bar,
+  html .main-panel #hoy-cal-strip {
+    background-color: transparent;
+    background-image: none;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  /* Pestañas = tapa de la caja de la lista. */
+  /* Los filtros del móvil se pintan con dos ids (ver «FILTROS EN MÓVIL»):
+     aquí hace falta más peso. */
+  .hoy-tabs:not([hidden]),
+  html #list-filter-row #filter-segments {
+    margin-bottom: 0;
+    border-bottom: 0;
+    border-radius: 32px 32px 0 0;
+  }
+
+  /* La lista sigue a la tapa sin borde ni esquinas arriba. En el Inbox los
+     filtros no son hermanos inmediatos de la lista, de ahí el :has(). */
+  .hoy-tabs:not([hidden]) + .task-list-scroll,
+  .tasks-panel:has(> #list-filter-row:not(.list-filter-row--off) .filter-segments:not([hidden])) > .task-list-scroll {
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+}
