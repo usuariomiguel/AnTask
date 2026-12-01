@@ -15592,6 +15592,24 @@ body.hoy-arrastrando * {
   letter-spacing: 0 !important;
 }
 
+/* En minúsculas, los 12px de las versalitas se leían diminutos: suben al
+   tamaño de la maqueta (17px en PC, 16px en móvil), igual para Hoy y para
+   los grupos del Inbox. Con !important porque el tamaño se fija en varios
+   sitios (base, móvil, estilos de fila). */
+.hoy-section-title,
+.inbox-group-name,
+.inbox-tasks-label {
+  font-size: 17px !important;
+}
+
+@media (max-width: 768px) {
+  .hoy-section-title,
+  .inbox-group-name,
+  .inbox-tasks-label {
+    font-size: 16px !important;
+  }
+}
+
 .hoy-section-rule,
 .inbox-group-rule {
   height: 6px;
