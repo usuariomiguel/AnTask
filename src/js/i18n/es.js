@@ -172,6 +172,7 @@ export const es = {
   "habits.best_streak_one":      "mejor racha {n} día",
   "habits.best_streak_other":    "mejor racha {n} días",
   "hoy.done_of":              "{done} de {total} hechas",
+  "hoy.done_slash":           "{done}/{total} hechas",
   "hoy.overdue_one":          "vencida",
   "hoy.overdue_other":        "vencidas",
   "hoy.ring_title":           "Progreso del día",

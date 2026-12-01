@@ -170,6 +170,7 @@ export const en = {
   "habits.best_streak_one":      "best streak {n} day",
   "habits.best_streak_other":    "best streak {n} days",
   "hoy.done_of":              "{done} of {total} done",
+  "hoy.done_slash":           "{done}/{total} done",
   "hoy.overdue_one":          "overdue",
   "hoy.overdue_other":        "overdue",
   "hoy.ring_title":           "Today's progress",

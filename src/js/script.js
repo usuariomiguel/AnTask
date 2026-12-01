@@ -6871,7 +6871,8 @@ function renderTodayView() {
       (quedanHoy > 0
         ? '<span class="subtitle-sep">·</span>' + escHtml(t("header.left").replace("{n}", String(quedanHoy)))
         : '<span class="subtitle-sep">·</span><span class="subtitle-hecho">' + escHtml(t("header.all_done")) + "</span>");
-    _pintarHoyFecha(quedanHoy);
+    _pintarHoyFecha(quedanHoy, hoyDoneStats, totalHoyStats,
+      overdueRaw.filter(function(x) { return !x.task.done; }).length);
   }
 
   // ── Día concreto elegido en la tira de calendario (modo simple móvil) ──
@@ -7775,9 +7776,15 @@ function _hoyHabitAddEl() {
  * hacer». Sin el progreso de la hormiga: el anillo de la derecha se queda.
  * El mes y lo que queda van en spans separados porque en el móvil cada uno
  * va en su línea (no cabe en una junto al anillo).
+ * En el móvil, en lugar del mes, va el resumen «2/6 hechas · 2 vencidas»
+ * (maqueta movil.html), que sustituye al anillo: los dos se pintan y el
+ * CSS enseña el que toca.
  * @param {number} quedan Tareas de hoy sin hacer.
+ * @param {number} hechas Tareas de hoy hechas.
+ * @param {number} total Tareas de hoy.
+ * @param {number} vencidas Tareas vencidas sin hacer.
  */
-function _pintarHoyFecha(quedan) {
+function _pintarHoyFecha(quedan, hechas, total, vencidas) {
   var host = document.getElementById("hoy-fecha");
   if (!host) return;
   var en = getLang() === "en";
@@ -7793,6 +7800,18 @@ function _pintarHoyFecha(quedan) {
     (quedan > 0
       ? '<span class="hoy-fecha-quedan">' + escHtml(t("header.left").replace("{n}", String(quedan))) + "</span>"
       : '<span class="hoy-fecha-quedan subtitle-hecho">' + escHtml(t("header.all_done")) + "</span>");
+  var resumen = host.querySelector(".hoy-fecha-resumen");
+  if (!resumen) {
+    resumen = document.createElement("span");
+    resumen.className = "hoy-fecha-resumen";
+    host.querySelector(".hoy-fecha-txt").appendChild(resumen);
+  }
+  // Un día sin tareas no enseña «0/0 hechas»: solo las vencidas, si hay.
+  var partes = [];
+  if (total > 0) partes.push(escHtml(t("hoy.done_slash")).replace("{done}/{total}", "<b>" + hechas + "/" + total + "</b>"));
+  if (vencidas > 0) partes.push('<span class="subtitle-vencidas">' + vencidas + " " +
+    escHtml(vencidas === 1 ? t("hoy.overdue_one") : t("hoy.overdue_other")) + "</span>");
+  resumen.innerHTML = partes.join('<span class="subtitle-sep">·</span>');
 }
 
 function _renderHoyHeaderExtra(done, total, overdueN) {

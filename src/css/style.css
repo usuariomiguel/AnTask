@@ -15621,3 +15621,38 @@ body.hoy-arrastrando * {
 .hoy-section-ico {
   display: none;
 }
+
+/* ─── CABECERA DE HOY EN EL MÓVIL: RESUMEN EN VEZ DE ANILLO ────
+   Como movil.html de la maqueta: bajo el día de la semana, «2/6 hechas ·
+   2 vencidas» en lugar del mes y lo que queda, y sin el anillo ni el
+   «1 vencida» de la derecha (lo dice ya el resumen). Quedan la lupa y el
+   tema. En el PC no cambia nada: el resumen no se ve. */
+.hoy-fecha-resumen {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .ctrl-bar--hoy .hoy-fecha-mes,
+  .ctrl-bar--hoy .hoy-header-extra {
+    display: none;
+  }
+
+  .ctrl-bar--hoy .hoy-fecha-resumen {
+    display: block;
+    margin-top: 5px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .hoy-fecha-resumen b {
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+}
+
+/* Sin el «?» de ayuda junto a los rótulos de sección (lo pidió el
+   usuario, dic-2026). La explicación queda plegada y ya no se abre. */
+.hoy-section-ayuda-btn {
+  display: none;
+}
