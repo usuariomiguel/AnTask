@@ -15738,7 +15738,7 @@ body.hoy-arrastrando * {
     border: 2px solid var(--border-default);
     border-bottom: 0;
     border-radius: 14px 14px 0 0;
-    background: color-mix(in srgb, var(--text-primary) 7%, var(--surface-canvas));
+    background: color-mix(in srgb, var(--text-primary) 7%, var(--capa-canvas));
     color: var(--text-secondary);
     font-size: 14px;
     font-weight: 600;
@@ -15749,7 +15749,9 @@ body.hoy-arrastrando * {
   html #list-filter-row #filter-segments .filter-segment.filter-opt--active {
     height: 38px;
     margin-bottom: 0;
-    background-color: var(--surface-canvas) !important;
+    /* --capa-canvas y no --surface-canvas: en oscuro este es translúcido y
+       se veía el borde de la lista a través de la solapa. */
+    background-color: var(--capa-canvas) !important;
     background-image: var(--papel-motas) !important;
     background-size: 320px 320px;
     border-color: var(--border-default) !important;
@@ -15790,7 +15792,10 @@ body.hoy-arrastrando * {
     display: none;
   }
 
-  html .main-panel .hoy-tabs .hoy-tab {
+  /* :not(--active) para ganar a la regla de «Limpio» que deja las
+     inactivas sin fondo ni borde. */
+  html .main-panel .hoy-tabs .hoy-tab,
+  html .main-panel .hoy-tabs .hoy-tab:not(.hoy-tab--active) {
     flex: 0 0 auto;
     height: 36px;
     min-height: 0;
@@ -15799,7 +15804,7 @@ body.hoy-arrastrando * {
     border: 2px solid var(--border-default);
     border-bottom: 0;
     border-radius: 14px 14px 0 0;
-    background: color-mix(in srgb, var(--text-primary) 7%, var(--surface-canvas));
+    background: color-mix(in srgb, var(--text-primary) 7%, var(--capa-canvas));
     color: var(--text-secondary);
     font-size: 14px;
     font-weight: 600;
@@ -15810,7 +15815,9 @@ body.hoy-arrastrando * {
   html .main-panel .hoy-tabs .hoy-tab.hoy-tab--active {
     height: 38px;
     margin-bottom: 0;
-    background-color: var(--surface-canvas);
+    /* --capa-canvas y no --surface-canvas: en oscuro este es translúcido y
+       se veía el borde de la lista a través de la solapa. */
+    background-color: var(--capa-canvas);
     background-image: var(--papel-motas);
     background-size: 320px 320px;
     color: var(--c-primary-600);
