@@ -15667,3 +15667,15 @@ body.hoy-arrastrando * {
     min-width: 12px;
   }
 }
+
+/* Barra inferior del móvil: Ajustes solo con el avatar, sin la palabra
+   debajo (lo pidió el usuario, dic-2026). El texto se queda para el lector
+   de pantalla, que lo usa como nombre del botón. */
+#bnav-settings-btn > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
