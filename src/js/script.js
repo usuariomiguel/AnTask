@@ -6605,6 +6605,7 @@ function _renderHoyCalStrip() {
     if (finde) cls.push("hoy-cal-day--finde");
     if (esHoy) cls.push("hoy-cal-day--today");
     if (elegido) cls.push("hoy-cal-day--selected");
+    if (iso < todayISO) cls.push("hoy-cal-day--pasado");
     // Los puntos cuentan lo que queda por hacer; un día pasado con
     // pendientes va en el rojo de «vencidas», que es lo que urge ver. Un
     // día con todo hecho deja un punto tenue. Con nada, uno invisible: si
@@ -6664,6 +6665,9 @@ function _renderHoyCalStrip() {
       ' aria-label="' + escHtml(etiqueta) + '"' +
       ' aria-pressed="' + (elegido ? "true" : "false") + '"' +
       (esHoy ? ' aria-current="date"' : "") + '>' +
+      // La letra del día dentro de la celda (maqueta movil.html); solo se
+      // ve en la vista de semana, en la de mes manda la fila de cabecera.
+      '<span class="hoy-cal-day-l" aria-hidden="true">' + escHtml(d.toLocaleDateString(localeD, { weekday: "narrow" })) + '</span>' +
       '<span class="hoy-cal-day-num">' + anilloHtml + '<span class="hoy-cal-day-txt">' + num + '</span></span>' +
       dotsHtml +
     '</button>';
@@ -6713,7 +6717,7 @@ function _renderHoyCalStrip() {
         '<i data-lucide="' + (_hoyCalExpanded ? "chevron-up" : "chevron-down") + '"></i>' +
       '</button>' +
     '</div>' +
-    '<div class="hoy-cal-grid">' +
+    '<div class="hoy-cal-grid' + (_hoyCalExpanded ? "" : " hoy-cal-grid--semana") + '">' +
       dowNames.map(function(d) { return '<span class="hoy-cal-dow">' + d + '</span>'; }).join("") +
       cellsHtml +
     '</div>';
