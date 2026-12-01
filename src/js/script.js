@@ -6592,7 +6592,7 @@ function _renderHoyCalStrip() {
   var mondayRef = new Date(2024, 0, 1);
   var dowNames = Array.from({ length: 7 }, function(_, i) {
     var d = new Date(mondayRef); d.setDate(mondayRef.getDate() + i);
-    return capitalizeFirst(d.toLocaleDateString(localeD, { weekday: "short" }).replace(".", ""));
+    return d.toLocaleDateString(localeD, { weekday: "narrow" }).toUpperCase();
   });
 
   function celda(iso, num, fueraDeMes) {
@@ -6681,10 +6681,19 @@ function _renderHoyCalStrip() {
     titulo    = first.toLocaleDateString(localeD, { month: "long", year: "numeric" });
     var offset = (first.getDay() + 6) % 7;
     var nDays  = new Date(vy, vm + 1, 0).getDate();
-    for (var i = 0; i < offset; i++) cellsHtml += '<span class="hoy-cal-day hoy-cal-day--empty"></span>';
+    // Las semanas se completan con los días de los meses vecinos, en
+    // tenue (maqueta): antes los huecos quedaban vacíos.
+    for (var i = offset; i > 0; i--) {
+      var isoP = _localDateISO(new Date(vy, vm, 1 - i));
+      cellsHtml += celda(isoP, new Date(vy, vm, 1 - i).getDate(), true);
+    }
     for (var day = 1; day <= nDays; day++) {
       var isoM = vy + "-" + String(vm + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
       cellsHtml += celda(isoM, day, false);
+    }
+    var resto = (7 - (offset + nDays) % 7) % 7;
+    for (var j = 1; j <= resto; j++) {
+      cellsHtml += celda(_localDateISO(new Date(vy, vm + 1, j)), j, true);
     }
   } else {
     var lunes = _hoyCalMondayOf(viewISO);
@@ -6717,7 +6726,7 @@ function _renderHoyCalStrip() {
         '<i data-lucide="' + (_hoyCalExpanded ? "chevron-up" : "chevron-down") + '"></i>' +
       '</button>' +
     '</div>' +
-    '<div class="hoy-cal-grid' + (_hoyCalExpanded ? "" : " hoy-cal-grid--semana") + '">' +
+    '<div class="hoy-cal-grid ' + (_hoyCalExpanded ? "hoy-cal-grid--mes" : "hoy-cal-grid--semana") + '">' +
       dowNames.map(function(d) { return '<span class="hoy-cal-dow">' + d + '</span>'; }).join("") +
       cellsHtml +
     '</div>';

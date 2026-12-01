@@ -15707,22 +15707,57 @@ body.hoy-arrastrando * {
     box-shadow: none;
   }
 
-  /* Filtros del Inbox = tapa de la caja de la lista. (Las pestañas de Hoy
-     van como carpetas, ver «PESTAÑAS DE CARPETA» más abajo.) Los filtros
-     del móvil se pintan con dos ids (ver «FILTROS EN MÓVIL»): aquí hace
-     falta más peso. */
+  /* Filtros del Inbox (Todas/Pendientes/Hechas): solapas de carpeta, como
+     las pestañas de Hoy (ver «PESTAÑAS DE CARPETA» más abajo). Los filtros
+     del móvil se pintan con dos ids (ver «FILTROS EN MÓVIL» y el resaltado
+     deslizante): aquí hace falta más peso, de ahí los dos ids. */
   html #list-filter-row #filter-segments {
-    margin-bottom: 0;
-    border-bottom: 0;
-    border-radius: 32px 32px 0 0;
+    position: relative;
+    z-index: 1;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 4px;
+    width: calc(100% - 12px);
+    margin: 0 auto -2px;
+    padding: 0 0 0 30px;
+    background: none;
+    border: 0;
+    border-radius: 0;
   }
 
-  /* La lista sigue a la tapa sin borde ni esquinas arriba. En el Inbox los
-     filtros no son hermanos inmediatos de la lista, de ahí el :has(). */
-  .tasks-panel:has(> #list-filter-row:not(.list-filter-row--off) .filter-segments:not([hidden])):not(:has(> .hoy-tabs:not([hidden]))) > .task-list-scroll {
-    border-top: 0;
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
+  html #list-filter-row #filter-segments .seg-indicador {
+    display: none;
+  }
+
+  html #list-filter-row #filter-segments .filter-segment {
+    flex: 0 0 auto;
+    height: 36px;
+    min-height: 0;
+    margin-bottom: 2px;
+    padding: 0 16px;
+    border: 2px solid var(--border-default);
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+    background: color-mix(in srgb, var(--text-primary) 7%, var(--surface-canvas));
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Con !important: el resaltado deslizante (#filter-segments.con-indicador)
+     deja la activa transparente y en blanco con !important. */
+  html #list-filter-row #filter-segments .filter-segment.filter-opt--active {
+    height: 38px;
+    margin-bottom: 0;
+    background-color: var(--surface-canvas) !important;
+    background-image: var(--papel-motas) !important;
+    background-size: 320px 320px;
+    border-color: var(--border-default) !important;
+    color: var(--c-primary-600) !important;
+  }
+
+  :root[data-theme="dark"] #list-filter-row #filter-segments .filter-segment.filter-opt--active {
+    color: var(--c-primary-300) !important;
   }
 }
 
@@ -15899,6 +15934,95 @@ body.hoy-arrastrando * {
   }
 
   .hoy-cal-grid--semana .hoy-cal-dot {
+    width: 4px;
+    height: 4px;
+  }
+}
+
+/* ─── MÓVIL: MES DESPLEGADO DEL CALENDARIO DE HOY ──────────────
+   Como el mes de la maqueta (movil.html, dic-2026): letras de cabecera
+   en letra normal, los días de los meses vecinos en tenue para completar
+   las semanas, número sin círculo, hoy en una tarjeta de papel y el día
+   elegido con un filete en el acento. Puntos pequeños. */
+@media (max-width: 768px) {
+  .hoy-cal-grid--mes {
+    row-gap: 2px;
+    margin-top: 4px;
+  }
+
+  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-dow {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-secondary);
+    opacity: 0.85;
+  }
+
+  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day {
+    height: 40px;
+    margin: 0 2px;
+    padding: 0;
+    gap: 3px;
+    align-content: center;
+    border-radius: 12px;
+  }
+
+  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day .hoy-cal-day-num:not(:has(.hoy-cal-ring)) {
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    background: none;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1;
+    color: var(--text-primary);
+  }
+
+  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day--pasado .hoy-cal-day-num:not(:has(.hoy-cal-ring)),
+  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day--muted .hoy-cal-day-num:not(:has(.hoy-cal-ring)) {
+    color: var(--text-secondary);
+  }
+
+  .hoy-cal-grid--mes .hoy-cal-day--muted .hoy-cal-dots {
+    opacity: 0.55;
+  }
+
+  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day--today {
+    background: var(--surface-card);
+    box-shadow: 0 1px 2px rgba(80, 55, 10, 0.16), 0 8px 14px -10px rgba(80, 55, 10, 0.45);
+  }
+
+  :root[data-theme="dark"] .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day--today {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 14px -10px rgba(0, 0, 0, 0.6);
+  }
+
+  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day--today .hoy-cal-day-num:not(:has(.hoy-cal-ring)) {
+    color: var(--c-primary-600);
+  }
+
+  :root[data-theme="dark"] .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day--today .hoy-cal-day-num:not(:has(.hoy-cal-ring)) {
+    color: var(--c-primary-300);
+  }
+
+  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day--selected {
+    box-shadow: inset 0 0 0 1.6px var(--c-primary-500);
+  }
+
+  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day--today.hoy-cal-day--selected {
+    box-shadow: inset 0 0 0 1.6px var(--c-primary-500), 0 8px 14px -10px rgba(80, 55, 10, 0.45);
+  }
+
+  .hoy-cal-grid--mes .hoy-cal-dots {
+    gap: 2px;
+    height: 4px;
+  }
+
+  .hoy-cal-grid--mes .hoy-cal-dot {
     width: 4px;
     height: 4px;
   }
