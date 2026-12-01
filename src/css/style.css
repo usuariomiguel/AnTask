@@ -15679,3 +15679,13 @@ body.hoy-arrastrando * {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Sin la palabra debajo, el avatar crece hasta el alto que ocupan icono y
+   etiqueta en Hoy e Inbox (≈36px), para que no se quede pequeño. */
+@media (max-width: 768px) {
+  #bnav-settings-btn .bnav-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+}
