@@ -76,6 +76,7 @@ import {
 } from "./activity/model.js";
 import { filaActividadHTML, etiquetaDia } from "./activity/render.js";
 import { sanitizeNotas, unirNotas, purgarLapidas, notasVisibles, firmaNotas } from "./notas/model.js";
+import { pintarVista as pintarVistaNotas, abrirNota } from "./notas/ui.js";
 import {
   IMPORTANT_LABEL,
   RECUR_LABEL,
@@ -1023,6 +1024,7 @@ taskForm.addEventListener("submit", function(event) {
 // junto con su markup y su CSS.
 if (mobileFab) {
   mobileFab.addEventListener("click", function() {
+    if (activeView === "notes") { _nuevaNota(); return; }
     openQuickCapture({ redirectToInbox: true });
   });
 }
@@ -1031,6 +1033,7 @@ if (mobileFab) {
 var captureBar = document.getElementById("capture-bar");
 if (captureBar) {
   captureBar.addEventListener("click", function() {
+    if (activeView === "notes") { _nuevaNota(); return; }
     openQuickCapture({ redirectToInbox: activeView !== "project" });
   });
 }
@@ -1642,6 +1645,9 @@ function activateProject(id) {
  */
 function _marcarVistaHoy(esHoy) {
   if (ctrlBar) ctrlBar.classList.toggle("ctrl-bar--hoy", esHoy);
+  // Lo llaman todas las vistas al abrirse: aquí se quita también la marca
+  // de Notas, que activateNotesView vuelve a poner.
+  if (ctrlBar) ctrlBar.classList.remove("ctrl-bar--notas");
   var txt = document.getElementById("capture-bar-text");
   if (txt) {
     var clave = esHoy ? "capture.bar_hint_today" : "capture.bar_hint";
@@ -1776,6 +1782,141 @@ function activateActivityView() {
   renderTasks();
   if (typeof window.syncBnavActive === "function") window.syncBnavActive();
 }
+
+/** Pestaña de la vista Notas: "notas" o "archivadas" (no se guarda). */
+var _notasPestana = "notas";
+
+/**
+ * Vista Notas (dic-2026, maqueta «hormiga»): tarjetas en columnas, con las
+ * fijadas arriba, y la pestaña de archivadas. La pinta notas/ui.js.
+ */
+function activateNotesView() {
+  activeView = "notes";
+  _marcarVistaHoy(false);
+  if (ctrlBar) ctrlBar.classList.add("ctrl-bar--notas");
+  activeProjectId = null;
+  localStorage.removeItem(ACTIVE_KEY);
+
+  if (ctrlBar) ctrlBar.hidden = false;
+  // Aquí el «+» crea una nota (ver el clic de mobileFab).
+  if (mobileFab) mobileFab.classList.add("visible");
+  tasksPanel.hidden = false;
+  _mostrarControlesLista();
+  if (taskForm) taskForm.style.display = "none";
+  // La barra de captura del PC también crea notas aquí.
+  var txt = document.getElementById("capture-bar-text");
+  if (txt) { txt.setAttribute("data-i18n", "notas.capture_hint"); txt.textContent = t("notas.capture_hint"); }
+
+  document.title = t("notas.title") + " — AnTrack";
+  if (projectTitleEl) projectTitleEl.textContent = t("notas.title");
+  if (projectSubtitle) projectSubtitle.textContent = t("notas.sub");
+  if (projectSubtitleM) projectSubtitleM.textContent = t("notas.sub");
+
+  currentFilter = "all";
+  _syncFilterPanel("all");
+  closeTaskDetail();
+  renderSidebar();
+  renderTasks();
+  if (typeof window.syncBnavActive === "function") window.syncBnavActive();
+}
+window.activateNotesView = activateNotesView;
+
+/** Lo que notas/ui.js necesita de aquí (datos, listas, tareas, avisos). */
+function _notasCtx() {
+  return {
+    t: t,
+    escHtml: escHtml,
+    lang: getLang(),
+    notas: function() { return notas; },
+    notaNueva: function() {
+      var ahora = new Date().toISOString();
+      return { id: generateId(), title: "", body: "", listId: null, pinned: false, archived: false, createdAt: ahora, updatedAt: ahora };
+    },
+    /** Aplica cambios a una nota (o la crea), con la fecha de ahora. */
+    guardar: function(nota, cambios) {
+      var n = Object.assign({}, nota, cambios, { updatedAt: new Date().toISOString() });
+      var i = notas.findIndex(function(x) { return x.id === n.id; });
+      if (i >= 0) notas[i] = n; else notas.unshift(n);
+      saveNotas();
+      return n;
+    },
+    /** Borrar deja una lápida (ver notas/model.js). */
+    borrar: function(id) {
+      var i = notas.findIndex(function(x) { return x.id === id; });
+      if (i < 0) return;
+      notas[i] = Object.assign({}, notas[i], { deleted: true, updatedAt: new Date().toISOString() });
+      saveNotas();
+    },
+    lista: function(id) { return projects.find(function(p) { return p.id === id; }) || null; },
+    listas: function() { return projects; },
+    nombreLista: function(p) { return p.id === INBOX_ID ? t("sidebar.inbox") : p.name; },
+    colorLista: function(p) { return _projectColor(p); },
+    tareaDe: function(id) {
+      for (var i = 0; i < projects.length; i++) {
+        var tk = (projects[i].tasks || []).find(function(x) { return x.id === id; });
+        if (tk) return { task: tk, project: projects[i] };
+      }
+      return null;
+    },
+    /** «Pasar a tarea»: en la lista de la nota, o en el Inbox. */
+    crearTarea: function(texto, listId) {
+      var p = (listId && projects.find(function(x) { return x.id === listId; })) ||
+        projects.find(function(x) { return x.id === INBOX_ID; });
+      if (!p) return null;
+      var tk = _createTaskInProject(p, texto, { literal: true });
+      if (!tk) return null;
+      saveProjects();
+      renderSidebar();
+      return { task: tk, project: p };
+    },
+    /** Completa (o reabre) la tarea de una casilla, como al marcarla en su lista. */
+    marcarTarea: function(id, done) {
+      var r = this.tareaDe(id);
+      if (!r || r.task.done === done) return;
+      r.task.done = done;
+      _logCompletado(r.task, done);
+      saveAndRender();
+    },
+    toast: _showQuickToast,
+    confirmar: modalConfirm,
+    esMovil: _esMovil,
+    repintar: function() { renderSidebar(); if (activeView === "notes") renderTasks(); },
+  };
+}
+
+/** Pinta la vista Notas en la lista y las pestañas en la fila de filtros. */
+function renderNotasView() {
+  taskList.innerHTML = "";
+  taskList.classList.remove("task-list--hoy", "task-list--grupos", "task-list--project", "task-list--actividad");
+  _removeHoyHeaderExtra();
+  var vivas = notasVisibles(notas);
+  var nNotas = vivas.filter(function(n) { return !n.archived; }).length;
+  var nArch = vivas.length - nNotas;
+  var fila = document.getElementById("list-filter-row");
+  if (fila) {
+    var pest = document.createElement("div");
+    pest.className = "filter-segments notas-pestanas";
+    pest.id = "notas-pestanas";
+    pest.setAttribute("role", "group");
+    pest.innerHTML = [["notas", t("notas.title"), nNotas], ["archivadas", t("notas.tab_archived"), nArch]].map(function(x) {
+      var on = _notasPestana === x[0];
+      return '<button type="button" class="filter-segment' + (on ? " filter-opt--active" : "") + '" data-notas-pestana="' + x[0] + '" aria-pressed="' + on + '">' +
+        '<span>' + escHtml(x[1]) + '</span><small class="notas-pestana-n">' + x[2] + '</small></button>';
+    }).join("");
+    pest.addEventListener("click", function(e) {
+      var b = e.target.closest("[data-notas-pestana]");
+      if (!b || b.dataset.notasPestana === _notasPestana) return;
+      _notasPestana = b.dataset.notasPestana;
+      renderTasks();
+    });
+    fila.appendChild(pest);
+  }
+  pintarVistaNotas(taskList, _notasCtx(), _notasPestana);
+}
+
+/** Abre una nota nueva (el «+» y la barra de captura en la vista Notas). */
+function _nuevaNota() { abrirNota(null, _notasCtx()); }
+window._repintarNotas = function() { renderSidebar(); if (activeView === "notes") renderTasks(); };
 
 /** Filtros de la vista Actividad (no se guardan: al volver, todo). */
 var _actTipo  = "";     // "" | "tarea" | "habito"
@@ -2012,6 +2153,20 @@ function renderPinnedItems(inboxProject) {
     '</div>';
   act.addEventListener("click", function() { activateActivityView(); });
   projectListEl.appendChild(act);
+
+  // ── Item "Notas" ──
+  var notasItem = document.createElement("li");
+  notasItem.className = "project-item project-item-pinned project-item-notas" +
+    (activeView === "notes" ? " active" : "");
+  var nNotasSide = notasVisibles(notas).filter(function(n) { return !n.archived; }).length;
+  notasItem.innerHTML =
+    '<div class="project-item-top">' +
+      '<span class="project-item-icon project-item-icon--system"><i data-lucide="notebook-pen"></i></span>' +
+      '<span class="project-item-name">' + t("notas.title") + '</span>' +
+      (nNotasSide ? '<span class="project-item-count">' + nNotasSide + '</span>' : '') +
+    '</div>';
+  notasItem.addEventListener("click", function() { activateNotesView(); });
+  projectListEl.appendChild(notasItem);
 
   // ── Separador visual ───────────────────────────────────────────
   var sep = document.createElement("li");
@@ -2274,6 +2429,8 @@ function syncSidebarRail() {
 
   const activityBtn = document.getElementById("sidebar-rail-activity");
   if (activityBtn) activityBtn.classList.toggle("active", activeView === "activity");
+  const notasBtn = document.getElementById("sidebar-rail-notas");
+  if (notasBtn) notasBtn.classList.toggle("active", activeView === "notes");
 
   const habitsBtn = document.getElementById("sidebar-rail-habits");
   if (habitsBtn) {
@@ -3738,12 +3895,12 @@ function renderTasks() {
   // Hábitos no hay ninguna que filtrar: se quitan en vez de dejar botones
   // que no hacen nada.
   var filterSegments = document.getElementById("filter-segments");
-  if (filterSegments) filterSegments.classList.toggle("filter-segments--off", activeView === "habits" || activeView === "activity");
+  if (filterSegments) filterSegments.classList.toggle("filter-segments--off", activeView === "habits" || activeView === "activity" || activeView === "notes");
   // Los de Actividad se pintan de nuevo en cada render; y en Hábitos, sin
   // nada que filtrar, la caja de filtros entera sobra.
   var filaFiltros = document.getElementById("list-filter-row");
   if (filaFiltros) {
-    filaFiltros.querySelectorAll(".act-controles").forEach(function(el) { el.remove(); });
+    filaFiltros.querySelectorAll(".act-controles, .notas-pestanas").forEach(function(el) { el.remove(); });
     filaFiltros.classList.toggle("list-filter-row--off", activeView === "habits");
   }
   if (activeView !== "activity") taskList.classList.remove("task-list--actividad");
@@ -3762,6 +3919,11 @@ function renderTasks() {
   }
   if (activeView === "activity") {
     renderActivityView();
+    _restaurarScroll();
+    return;
+  }
+  if (activeView === "notes") {
+    renderNotasView();
     _restaurarScroll();
     return;
   }
@@ -6659,7 +6821,7 @@ function _syncFiltrosMovil() {
   var fila = document.getElementById("list-filter-row");
   if (!fila) return;
   fila.classList.toggle("list-filter-row--movil",
-    isSimpleMobile() && activeView === "project");
+    isSimpleMobile() && (activeView === "project" || activeView === "notes"));
 }
 
 function _renderHoyTabs() {
@@ -10098,6 +10260,7 @@ window.addEventListener("load", function() {
   const railToday        = document.getElementById("sidebar-rail-today");
   const railHabits       = document.getElementById("sidebar-rail-habits");
   const railActivity     = document.getElementById("sidebar-rail-activity");
+  const railNotas        = document.getElementById("sidebar-rail-notas");
   const railInbox        = document.getElementById("sidebar-rail-inbox");
 
   function aplicarPlegado(collapsed) {
@@ -10182,6 +10345,7 @@ window.addEventListener("load", function() {
   if (railToday)      railToday.addEventListener("click",      function () { activateTodayView(); });
   if (railHabits)     railHabits.addEventListener("click",     function () { activateHabitsView(); });
   if (railActivity)   railActivity.addEventListener("click",   function () { activateActivityView(); });
+  if (railNotas)      railNotas.addEventListener("click",      function () { activateNotesView(); });
   if (railInbox)      railInbox.addEventListener("click",      function () { activateProject(INBOX_ID); });
 
   // Restaurar estado solo en escritorio

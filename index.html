@@ -178,6 +178,7 @@
           <button type="button" class="sidebar-rail-btn" id="sidebar-rail-search" aria-label="Buscar" title="Buscar" data-i18n-aria="sidebar.search_short" data-i18n-title="sidebar.search_short"><i data-lucide="search"></i></button>
           <button type="button" class="sidebar-rail-btn" id="sidebar-rail-today" aria-label="Hoy" title="Hoy" data-i18n-aria="sidebar.today" data-i18n-title="sidebar.today"><i data-lucide="calendar"></i></button>
           <button type="button" class="sidebar-rail-btn" id="sidebar-rail-habits" aria-label="Hábitos" title="Hábitos" data-i18n-aria="sidebar.habits" data-i18n-title="sidebar.habits"><i data-lucide="sprout"></i></button>
+          <button type="button" class="sidebar-rail-btn" id="sidebar-rail-notas" aria-label="Notas" title="Notas" data-i18n-aria="notas.title" data-i18n-title="notas.title"><i data-lucide="notebook-pen"></i></button>
           <button type="button" class="sidebar-rail-btn" id="sidebar-rail-activity" aria-label="Actividad" title="Actividad" data-i18n-aria="sidebar.activity" data-i18n-title="sidebar.activity"><i data-lucide="history"></i></button>
           <button type="button" class="sidebar-rail-btn" id="sidebar-rail-inbox" aria-label="Inbox" title="Inbox" data-i18n-aria="sidebar.inbox" data-i18n-title="sidebar.inbox"><i data-lucide="inbox"></i></button>
           <span class="sidebar-rail-spacer"></span>
@@ -913,6 +914,11 @@
           <i data-lucide="inbox"></i>
           <span data-i18n="sidebar.inbox">Inbox</span>
         </button>
+        <!-- Notas (dic-2026): la barra queda Hoy · Inbox · Notas · tú. -->
+        <button type="button" class="mobile-bottom-btn" id="bnav-notas-btn">
+          <i data-lucide="notebook-pen"></i>
+          <span data-i18n="notas.title">Notas</span>
+        </button>
         <!-- Abre la búsqueda global (mismo modal que Ctrl+K en escritorio),
              no una vista propia — no se marca "activo" nunca. -->
         <button type="button" class="mobile-bottom-btn" id="bnav-search-btn">
@@ -1100,6 +1106,7 @@
         try {
           var av = (typeof window.getActiveView === "function") ? window.getActiveView() : null;
           if (av === "today") { setActiveBnavBtn(bnavToday); return; }
+          if (av === "notes") { setActiveBnavBtn(document.getElementById("bnav-notas-btn")); return; }
           if (window.getActiveProjectId && window.getActiveProjectId() === "__inbox__") {
             setActiveBnavBtn(bnavInbox); return;
           }
@@ -1116,6 +1123,14 @@
           if (typeof window.activateProject === "function") {
             window.activateProject("__inbox__");
           }
+        });
+      }
+
+      var bnavNotas = document.getElementById("bnav-notas-btn");
+      if (bnavNotas) {
+        bnavNotas.addEventListener("click", function() {
+          setActiveBnavBtn(bnavNotas);
+          if (typeof window.activateNotesView === "function") window.activateNotesView();
         });
       }
 
