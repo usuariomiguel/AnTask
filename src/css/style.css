@@ -16686,3 +16686,13 @@ body.hoy-arrastrando * {
   width: 18px;
   height: 18px;
 }
+
+/* Móvil: el título de la vista (Inbox, el nombre de la lista…) y el del mes
+   del calendario, en el color del texto y no en el acento claro, que en
+   claro se veía desvaído. Como en la maqueta. */
+@media (max-width: 768px) {
+  .tasks-header .project-title,
+  .hoy-cal-strip .hoy-cal-title {
+    color: var(--text-primary);
+  }
+}
