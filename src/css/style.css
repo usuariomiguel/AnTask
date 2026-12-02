@@ -16640,3 +16640,49 @@ body.hoy-arrastrando * {
 .hoja-nota::placeholder {
   color: var(--text-tertiary);
 }
+
+/* ─── HOJA DE LISTA (MÓVIL) ─────────────────────────────────────
+   Editar una lista con la hoja de las tareas: nombre, «N de M hechas»,
+   muestras de color y «Eliminar lista». */
+.hoja-lista-resumen {
+  margin: -6px 22px 14px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.hoja-colores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 10px;
+}
+
+.hoja-color {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--muestra);
+  color: var(--text-secondary);
+  cursor: pointer;
+  /* El elegido: anillo del color del fondo y otro del propio color, como
+     una moneda puesta encima. */
+  transition: box-shadow 0.15s ease;
+}
+
+.hoja-color--on {
+  box-shadow: 0 0 0 3px var(--capa-canvas), 0 0 0 5px var(--muestra);
+}
+
+.hoja-color--sin {
+  --muestra: var(--text-tertiary);
+  background: none;
+  border: 1.5px dashed var(--border-default);
+}
+
+.hoja-color--sin .lucide {
+  width: 18px;
+  height: 18px;
+}

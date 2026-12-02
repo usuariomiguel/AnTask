@@ -1243,8 +1243,8 @@ function showProfileMenu() {
       // lista. Se ancla al lápiz ANTES de cerrar la hoja: una vez cerrada,
       // el botón sale del DOM y pierde su posición en pantalla.
       const p = projects.find(function(x) { return x.id === btn.dataset.edit; });
-      if (p) showProjectMenu(p, btn);
       closeSheet(overlay);
+      if (p) _abrirHojaLista(p);
       return;
     }
     closeSheet(overlay);
@@ -4026,6 +4026,7 @@ function renderTasks() {
       '<button type="button" class="task-list-edit-btn"><i data-lucide="pencil-line"></i>' +
       escHtml(t("project.edit_this_list")) + "</button>";
     editRow.querySelector("button").addEventListener("click", function() {
+      if (_esMovil()) { _abrirHojaLista(project); return; }
       showProjectMenu(project, this);
     });
     taskList.appendChild(editRow);
@@ -5475,6 +5476,106 @@ function _abrirHojaTarea(task, project) {
 }
 
 function _esMovil() { return window.matchMedia("(max-width: 768px)").matches; }
+
+// ═══════════════════════════════════════════════════════════════
+// HOJA DE LISTA (móvil)
+//
+// Editar una lista con la misma hoja desde abajo que una tarea: el nombre
+// se escribe encima (se guarda al salir del campo o al cerrar), el color
+// se elige tocando una muestra y abajo queda «Eliminar lista». Antes era
+// un menú flotante con tres opciones que abrían cada una su ventana.
+// ═══════════════════════════════════════════════════════════════
+function _abrirHojaLista(project) {
+  var base = createSheetBase();
+  var overlay = base.overlay, sheet = base.sheet;
+  sheet.classList.add("hoja-tarea", "hoja-lista");
+  var cerrada = false;
+
+  function guardarNombre() {
+    var input = sheet.querySelector(".hoja-tarea-titulo");
+    if (!input || cerrada) return;
+    var nuevo = capitalizeFirst(input.value.trim()).slice(0, 60);
+    if (!nuevo || nuevo === project.name) return;
+    project.name = nuevo;
+    saveProjects();
+    renderSidebar();
+    if (project.id === activeProjectId) activateProject(project.id);
+    else renderTasks();
+  }
+  function cerrar() {
+    if (cerrada) return;
+    guardarNombre();
+    cerrada = true;
+    closeSheet(overlay);
+  }
+  overlay._cancel = cerrar;
+
+  function pintar() {
+    var tareas = project.tasks || [];
+    var hechas = tareas.filter(function(tk) { return tk.done; }).length;
+    var muestras = LIST_COLORS.map(function(c) {
+      var on = project.color === c.hex;
+      return '<button type="button" class="hoja-color' + (on ? " hoja-color--on" : "") + '" data-color="' + c.hex + '"' +
+        ' style="--muestra:' + c.hex + '" aria-label="' + escHtml(t(c.key)) + '" aria-pressed="' + on + '"></button>';
+    }).join("");
+    var html =
+      '<div class="hoja-tarea-cab">' +
+        '<input type="text" class="hoja-tarea-titulo" maxlength="60" aria-label="' + escHtml(t("project.rename")) + '">' +
+      '</div>' +
+      '<p class="hoja-lista-resumen">' + escHtml(t("hoy.done_of").replace("{done}", String(hechas)).replace("{total}", String(tareas.length))) + '</p>' +
+      '<div class="hoja-tarea-seccion">' +
+        '<p class="hoja-tarea-rotulo">' + escHtml(t("project.color_picker_title")) + '</p>' +
+        '<div class="hoja-colores">' + muestras +
+          '<button type="button" class="hoja-color hoja-color--sin' + (!project.color ? " hoja-color--on" : "") + '" data-color=""' +
+            ' aria-label="' + escHtml(t("project.color_clear")) + '" aria-pressed="' + !project.color + '"><i data-lucide="circle-slash"></i></button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="hoja-tarea-acciones">' +
+        '<button type="button" class="hoja-accion hoja-accion--peligro" data-accion="eliminar">' +
+          '<span class="hoja-accion-ico"><i data-lucide="trash-2"></i></span><span>' + escHtml(t("project.delete")) + '</span>' +
+        '</button>' +
+      '</div>';
+    var grip = sheet.querySelector(".modal-sheet-grip");
+    sheet.innerHTML = "";
+    if (grip) sheet.appendChild(grip);
+    sheet.insertAdjacentHTML("beforeend", html);
+    var input = sheet.querySelector(".hoja-tarea-titulo");
+    input.value = project.name;
+    input.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") { e.preventDefault(); input.blur(); }
+    });
+    input.addEventListener("blur", guardarNombre);
+    if (window.lucide) window.lucide.createIcons({ nodes: [sheet] });
+  }
+
+  sheet.addEventListener("click", async function(e) {
+    var muestra = e.target.closest("[data-color]");
+    if (muestra) {
+      guardarNombre();
+      project.color = muestra.dataset.color;
+      saveProjects();
+      renderSidebar();
+      renderTasks();
+      pintar();
+      return;
+    }
+    var b = e.target.closest('[data-accion="eliminar"]');
+    if (!b) return;
+    cerrar();
+    var ok = await modalConfirm(
+      t("project.confirm_delete").replace("{name}", escHtml(project.name)),
+      t("modal.delete")
+    );
+    if (!ok) return;
+    projects = projects.filter(function(p) { return p.id !== project.id; });
+    if (activeProjectId === project.id) activateProject(INBOX_ID);
+    saveProjects();
+    renderSidebar();
+    renderTasks();
+  });
+
+  pintar();
+}
 
 // ═══════════════════════════════════════════════════════════════
 // HOJA DE HÁBITO (móvil)
@@ -8532,7 +8633,9 @@ function renderTodayItem(task, project, todayStr, tone) {
   // Volver a pulsar la fila abierta lo cierra.
   li.addEventListener("click", function(e) {
     if (e.target.closest("button, input")) return;
-    if (simpleRow) { _abrirHojaTarea(task, project); return; }
+    // En el móvil, la hoja (la misma que en el Inbox). Va por el diseño de
+    // móvil y no por simpleRow, que desde dic-2026 es siempre false.
+    if (isSimpleMobile()) { _abrirHojaTarea(task, project); return; }
     if (openDetailTaskId === task.id) { closeTaskDetail(); return; }
     openTaskDetail(task.id, project.id);
   });
