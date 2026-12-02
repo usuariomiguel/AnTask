@@ -920,7 +920,7 @@ function _renderNLPreview(rawText) {
   const p = parseNaturalLanguage(rawText);
   // En modo simple no se reconoce prioridad por texto ("p1"): la tarea
   // se queda solo con fecha/repetición, así que tampoco se previsualiza.
-  const chips = buildNLChipsHTML(isSimpleMobile() ? { dueDate: p.dueDate, recurDays: p.recurDays } : p);
+  const chips = buildNLChipsHTML(p);
 
   if (chips.length === 0) {
     el.hidden = true;
@@ -967,7 +967,7 @@ function _createTaskInProject(project, rawText, overrides) {
   // En modo simple no se reconoce prioridad por texto ("p1") — solo
   // fecha/repetición. Un `overrides.priority` explícito (p.ej. desde el
   // detalle en modo completo) sigue respetándose.
-  const nlPriority = isSimpleMobile() ? null : parsed.priority;
+  const nlPriority = parsed.priority;
 
   const task = {
     id:         generateId(),
@@ -1332,20 +1332,38 @@ function _renderListChips() {
     return;
   }
 
-  // «Todas» es el Inbox: la vista con el pool completo. Va sin punto de color,
-  // como en v1, porque no es una lista más sino la vuelta a todas.
-  const chip = function(id, name, color, active) {
+  // Como la maqueta (movil.html): cada lista con un anillo de 10 puntos en
+  // su color (los hechos rellenos), su nombre y «hechas/total». «Todas» es
+  // el Inbox, la vista con el pool completo: sin anillo y con lo pendiente
+  // de todo.
+  const anillo = function(hechas, total, color) {
+    var N = 10, k = total ? Math.round(N * hechas / total) : 0, svg = '<svg class="list-chip-anillo" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">';
+    for (var i = 0; i < N; i++) {
+      var a = -Math.PI / 2 + i * 2 * Math.PI / N;
+      svg += '<circle cx="' + (9 + 7 * Math.cos(a)).toFixed(2) + '" cy="' + (9 + 7 * Math.sin(a)).toFixed(2) + '" r="1.45"' +
+        (i < k ? ' style="fill:' + escHtml(color) + '"' : ' class="list-chip-anillo-vacio"') + '/>';
+    }
+    return svg + "</svg>";
+  };
+  const chip = function(id, name, color, active, cuenta, anilloHtml) {
     return '<button type="button" class="list-chip' + (active ? " list-chip--active" : "") + '"' +
              ' data-chip-target="' + escHtml(id) + '"' +
              (active ? ' aria-current="true"' : "") + ">" +
-             (color ? '<span class="list-chip-dot" style="background:' + escHtml(color) + '"></span>' : "") +
+             (anilloHtml || "") +
              "<span>" + escHtml(name) + "</span>" +
+             (cuenta ? '<small class="list-chip-cuenta">' + cuenta + "</small>" : "") +
            "</button>";
   };
 
-  let html = chip(INBOX_ID, t("filter.all"), null, activeProjectId === INBOX_ID);
+  var pendientesTodas = 0;
+  projects.forEach(function(p) { (p.tasks || []).forEach(function(tk) { if (!tk.done) pendientesTodas++; }); });
+  let html = chip(INBOX_ID, t("filter.all"), null, activeProjectId === INBOX_ID, String(pendientesTodas), "");
   lists.forEach(function(p) {
-    html += chip(p.id, p.name, p.color || _projectColorFromId(p.id), p.id === activeProjectId);
+    var tareas = p.tasks || [];
+    var hechas = tareas.filter(function(tk) { return tk.done; }).length;
+    var color = p.color || _projectColorFromId(p.id);
+    html += chip(p.id, p.name, color, p.id === activeProjectId,
+      tareas.length ? hechas + "/" + tareas.length : "", anillo(hechas, tareas.length, color));
   });
   // "+" al final de la fila, como en WhatsApp: crear una lista es un
   // chip más, no un botón aparte en otro sitio.
@@ -3774,7 +3792,7 @@ function renderTasks() {
   // pendientes, así que los filtros nuevos (vencidas, hoy, sin fecha…) se
   // agrupan igual de bien. Antes se enumeraban los filtros permitidos, lo que
   // habría dejado los nuevos sin agrupar sin ningún motivo.
-  if (isInbox && currentFilter !== "done" && !isSimpleMobile()) {
+  if (isInbox && currentFilter !== "done") {
     const byProj = new Map();
     pendingItems.forEach(function(it) {
       const k = it.project.id;
@@ -3907,7 +3925,7 @@ function renderTasks() {
   // la vista se quedaba en solo un contador — una etiqueta sencilla evita
   // que se sienta vacía sin reintroducir nada de lo que ya se ocultó.
   var inboxLabel = document.getElementById("inbox-tasks-label");
-  if (isInbox && isSimpleMobile()) {
+  if (isInbox && isSimpleMobile() && !inboxGroups) {
     if (!inboxLabel) {
       // <li> y no <div>: es hijo directo del <ul>, y un <div> ahí rompe la
       // lista para los lectores de pantalla (regla "list" de axe). Oculto a
@@ -4591,10 +4609,9 @@ function _updateTaskNode(node, task) {
   ].join("|");
   if (node._firmaChips !== firmaChips) {
     node._firmaChips = firmaChips;
-    // Modo simple (móvil): solo fecha y repetir son campos reales — prioridad,
-    // recordatorio y lista se quedan ocultos pase lo que pase en las prefs
-    // (que además ni se pueden tocar: su botón está oculto, ver style.css).
-    var simpleRow = isSimpleMobile();
+    // Sin modo simple desde dic-2026: el móvil enseña también prioridad,
+    // recordatorio y lista (antes solo fecha y repetir).
+    var simpleRow = false;
     if (simpleRow || taskPrefs.showPriority === false) node.querySelector(".task-priority-container").innerHTML = "";
     else renderPriorityBadge(task, node.querySelector(".task-priority-container"));
     if (simpleRow || taskPrefs.showReminder === false) node.querySelector(".task-reminder-container").innerHTML = "";
@@ -5166,6 +5183,15 @@ function _abrirHojaTarea(task, project) {
     if (nuevo && nuevo !== task.text) { task.text = nuevo; saveAndRender(); }
   }
 
+  /** Pone o quita el aviso y lo programa, igual que el panel de escritorio. */
+  function ponerAviso(iso) {
+    task.reminderAt = iso;
+    saveAndRender();
+    if (window.AnsoNotif && window.AnsoNotif.scheduleTaskReminders) window.AnsoNotif.scheduleTaskReminders(projects);
+    if (iso) _comprobarAvisosParaRecordatorio();
+    if (!cerrada) pintar();
+  }
+
   function pintar() {
     var hoy = hoyMas(0), manana = hoyMas(1), semana = hoyMas(7);
     var rapidas = [[hoy, t("date.today")], [manana, t("date.tomorrow")], [semana, t("date.in_week")]];
@@ -5202,6 +5228,26 @@ function _abrirHojaTarea(task, project) {
           '<span class="hoja-fila-valor">' + escHtml(task.recurDays ? _etiquetaRepeticion(task.recurDays) : t("detail.no_recur")) + '</span>' +
           '<i data-lucide="chevron-right" class="hoja-fila-flecha"></i>' +
         '</button>' +
+        // Sin modo simple (dic-2026): también importante, lista y aviso.
+        '<button type="button" class="hoja-fila hoja-fila--importante' + (task.priority ? " hoja-fila--on" : "") + '" data-accion="importante" aria-pressed="' + (task.priority ? "true" : "false") + '">' +
+          '<span class="hoja-accion-ico"><i data-lucide="flag"></i></span>' +
+          '<span class="hoja-fila-texto">' + escHtml(t("detail.priority_important")) + '</span>' +
+          '<span class="hoja-interruptor" aria-hidden="true"></span>' +
+        '</button>' +
+        '<button type="button" class="hoja-fila" data-accion="lista">' +
+          '<span class="hoja-accion-ico"><i data-lucide="tag"></i></span>' +
+          '<span class="hoja-fila-texto">' + escHtml(t("detail.list")) + '</span>' +
+          '<span class="hoja-fila-valor hoja-fila-valor--lista" style="--proj-color:' + escHtml(_projectColor(project)) + '">' + escHtml(project.name) + '</span>' +
+          '<i data-lucide="chevron-right" class="hoja-fila-flecha"></i>' +
+        '</button>' +
+        '<button type="button" class="hoja-fila" data-accion="recordatorio">' +
+          '<span class="hoja-accion-ico"><i data-lucide="bell"></i></span>' +
+          '<span class="hoja-fila-texto">' + escHtml(t("detail.reminder")) + '</span>' +
+          '<span class="hoja-fila-valor">' + escHtml(task.reminderAt ? _formatReminderLabel(task.reminderAt) : t("detail.no_reminder")) + '</span>' +
+          '<i data-lucide="chevron-right" class="hoja-fila-flecha"></i>' +
+          '<input type="datetime-local" class="hoja-aviso-input" tabindex="-1" aria-hidden="true" value="' +
+            escHtml(task.reminderAt && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(task.reminderAt) ? task.reminderAt.slice(0, 16) : "") + '">' +
+        '</button>' +
       '</div>' +
       // Subtareas: la misma lista que en el detalle de escritorio (casilla,
       // separación entre filas y × para quitar).
@@ -5235,6 +5281,10 @@ function _abrirHojaTarea(task, project) {
           '</li>';
         }).join("") + '</ul>' +
       '</div>' +
+      '<div class="hoja-tarea-seccion hoja-tarea-nota">' +
+        '<p class="hoja-tarea-rotulo">' + escHtml(t("detail.note")) + '</p>' +
+        '<textarea class="hoja-nota" rows="3" placeholder="' + escHtml(t("detail.note_placeholder")) + '" aria-label="' + escHtml(t("detail.note")) + '"></textarea>' +
+      '</div>' +
       '<div class="hoja-tarea-acciones">' +
         '<button type="button" class="hoja-accion" data-accion="duplicar">' +
           '<span class="hoja-accion-ico"><i data-lucide="copy"></i></span><span>' + escHtml(t("action.duplicate")) + '</span>' +
@@ -5254,6 +5304,26 @@ function _abrirHojaTarea(task, project) {
       if (e.key === "Enter") { e.preventDefault(); input.blur(); }
     });
     input.addEventListener("blur", guardarTitulo);
+
+    var nota = sheet.querySelector(".hoja-nota");
+    nota.value = task.comment || "";
+    var notaTimer = null;
+    nota.addEventListener("input", function() {
+      var limpio = recortarNota(nota.value);
+      if (limpio !== nota.value) nota.value = limpio;
+      task.comment = limpio;
+      clearTimeout(notaTimer);
+      notaTimer = setTimeout(saveProjects, 400);
+    });
+    nota.addEventListener("blur", function() { clearTimeout(notaTimer); saveProjects(); });
+
+    // Aviso a una fecha y hora a medida (la opción «Otra…» del selector).
+    var aviso = sheet.querySelector(".hoja-aviso-input");
+    aviso.addEventListener("click", function(e) { e.stopPropagation(); });
+    aviso.addEventListener("change", function() {
+      if (!aviso.value) return;
+      ponerAviso(aviso.value);
+    });
 
     // Fecha a medida: el selector nativo escribe hoy al abrirse y dispara
     // «change»; se guarda al cerrarse (blur), igual que en el panel de antes.
@@ -5341,6 +5411,47 @@ function _abrirHojaTarea(task, project) {
     var b = e.target.closest("[data-accion]");
     if (!b) return;
     var a = b.dataset.accion;
+    if (a === "importante") {
+      guardarTitulo();
+      task.priority = task.priority ? null : "high";
+      saveAndRender();
+      pintar();
+      return;
+    }
+    if (a === "lista") {
+      guardarTitulo();
+      var opcionesLista = projects.map(function(p) {
+        return { value: p.id, icon: p.id === INBOX_ID ? "inbox" : "tag", label: escHtml(p.name), active: p.id === project.id };
+      });
+      var destinoId = await sheetPick(escHtml(t("detail.list")), [{ options: opcionesLista }]);
+      if (!destinoId || destinoId === project.id) return;
+      var destino = projects.find(function(p) { return p.id === destinoId; });
+      var idxT = project.tasks.findIndex(function(tk) { return tk.id === task.id; });
+      if (!destino || idxT === -1) return;
+      destino.tasks.unshift(project.tasks.splice(idxT, 1)[0]);
+      project = destino;
+      saveAndRender();
+      if (!cerrada) pintar();
+      return;
+    }
+    if (a === "recordatorio") {
+      guardarTitulo();
+      var opcionesAviso = _presetsAviso().map(function(p) {
+        return { value: p.iso, icon: "bell", label: escHtml(p.label), active: false };
+      }).concat([{ value: "otro", icon: "calendar-clock", label: escHtml(t("hoja.reminder_custom")), active: false }]);
+      if (task.reminderAt) opcionesAviso.push({ value: "quitar", icon: "bell-off", label: escHtml(t("modal.clear")), active: false });
+      var elegido = await sheetPick(escHtml(t("detail.reminder")), [{ options: opcionesAviso }]);
+      if (!elegido) return;
+      if (elegido === "quitar") { ponerAviso(null); return; }
+      if (elegido === "otro") {
+        var campo = sheet.querySelector(".hoja-aviso-input");
+        if (campo && typeof campo.showPicker === "function") { try { campo.showPicker(); return; } catch (_) {} }
+        if (campo) campo.focus();
+        return;
+      }
+      ponerAviso(elegido);
+      return;
+    }
     if (a === "repetir") {
       guardarTitulo();
       var dias = await _elegirRepeticion(task.recurDays);
@@ -5674,6 +5785,25 @@ async function _elegirRepeticion(actual) {
   var n = parseInt(txt, 10);
   if (!txt || !isFinite(n) || n < 1) return undefined;
   return Math.min(n, 3650);
+}
+
+/** Avisos rápidos: en 1 h, en 4 h, esta tarde (si aún no ha pasado),
+ *  mañana a las 9 y en 2 días a las 9. Fecha local «AAAA-MM-DDTHH:MM». */
+function _presetsAviso() {
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function iso(d) {
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  var now = new Date(), out = [];
+  out.push({ label: t("reminder.preset.in_1h"), iso: iso(new Date(now.getTime() + 3600000)) });
+  out.push({ label: t("reminder.preset.in_4h"), iso: iso(new Date(now.getTime() + 4 * 3600000)) });
+  var tarde = new Date(now); tarde.setHours(18, 0, 0, 0);
+  if (tarde.getTime() > now.getTime()) out.push({ label: t("reminder.preset.this_evening"), iso: iso(tarde) });
+  var manana = new Date(now); manana.setDate(manana.getDate() + 1); manana.setHours(9, 0, 0, 0);
+  out.push({ label: t("reminder.preset.tomorrow_9am"), iso: iso(manana) });
+  var en2 = new Date(now); en2.setDate(en2.getDate() + 2); en2.setHours(9, 0, 0, 0);
+  out.push({ label: t("reminder.preset.in_2_days"), iso: iso(en2) });
+  return out;
 }
 
 function _openReminderPopover(fieldEl, anchorBtn) {
@@ -8275,10 +8405,9 @@ function renderTodayItem(task, project, todayStr, tone) {
   meta.className = "today-meta";
   li.appendChild(meta);
 
-  // Modo simple (móvil): solo fecha y repetir son campos reales —
-  // prioridad, recordatorio y lista se quedan ocultos, igual que en la
-  // fila de Inbox/listas (ver _updateTaskNode).
-  var simpleRow = isSimpleMobile();
+  // Sin modo simple desde dic-2026: prioridad, recordatorio y lista
+  // también en el móvil (ver _updateTaskNode).
+  var simpleRow = false;
 
   if (!simpleRow && task.priority && taskPrefs.showPriority !== false) {
     var pEl = document.createElement("span");

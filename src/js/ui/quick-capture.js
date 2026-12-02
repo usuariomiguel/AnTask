@@ -15,7 +15,6 @@ import { parseNaturalLanguage, nlRangos } from "../utils/nl-parse.js";
 import { formatRecurLabel, formatDueLabel } from "../utils/nl-chips.js";
 import { t, getLang } from "../i18n/index.js";
 import { projectColor } from "../utils/project-color.js";
-import { isSimpleMobile } from "./mode.js";
 
 let _isOpen = false;
 
@@ -95,9 +94,9 @@ export function showQuickCapture(deps) {
   }
 
   const lists  = (typeof deps.getLists === "function" ? deps.getLists() : []) || [];
-  // El modo simple es solo para móvil — en escritorio esta captura rápida
-  // se muestra siempre completa, sin importar el flag.
-  const simple = isSimpleMobile();
+  // Sin modo simple desde dic-2026: la captura es completa también en el
+  // móvil (listas con #, importante). Se deja la variable por si vuelve.
+  const simple = false;
 
   const { overlay, box } = createModalBase();
   overlay.classList.add("modal-overlay--top");

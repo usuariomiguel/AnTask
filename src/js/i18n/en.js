@@ -206,6 +206,7 @@ export const en = {
   "hoja.habit_since":         "Since",
   "hoja.habit_last_days":     "Last 14 days",
   "hoja.recur_custom":        "Every N days…",
+  "hoja.reminder_custom":     "Another date and time…",
   "hoja.recur_every_n":       "Every {n} days",
   "hoja.recur_custom_prompt": "Repeat every how many days?",
   "row.links_one":            "1 link",

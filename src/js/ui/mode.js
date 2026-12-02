@@ -27,6 +27,10 @@ export const MODE_DEFAULT = "simple";
  * (ver style.css). Revertir: quitar la comprobación de matchMedia.
  * @param {"simple"|"full"} mode
  */
+// Dic-2026: ya no hay modo simple como tal. En el móvil se sigue poniendo
+// data-mode="simple", pero solo significa «diseño de móvil» (tira del
+// calendario, pestañas de carpeta, hojas, barra de abajo con 3 botones):
+// listas, prioridad, aviso y nota se ven igual que en el modo completo.
 export function applyMode(mode) {
   // Ya no hay interruptor: el modo lo decide la pantalla. En móvil,
   // simple; en escritorio, completo. Antes el escritorio seguía la

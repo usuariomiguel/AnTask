@@ -9,7 +9,6 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { createModalBase, closeModal } from "./modal.js";
-import { isSimpleMobile } from "./mode.js";
 import { ONBOARDED_KEY as STORAGE_KEY } from "../state/keys.js";
 
 const STEPS = [
@@ -183,7 +182,8 @@ export function showOnboarding(opts) {
   const onDone = opts && opts.onDone;
   // Sin teclado físico, el paso de atajos no pinta nada en móvil.
   const isMobile = window.matchMedia("(max-width: 768px)").matches;
-  const simple   = isSimpleMobile();
+  // Sin modo simple desde dic-2026: los pasos completos también en el móvil.
+  const simple   = false;
   const activeSteps = isMobile ? STEPS.filter(function (s) { return !s.desktopOnly; }) : STEPS;
   let currentStep  = 0;
   let lastDir       = 1;   // 1 = avanzando, -1 = retrocediendo (dirección de la animación)

@@ -208,6 +208,7 @@ export const es = {
   "hoja.habit_since":         "Desde",
   "hoja.habit_last_days":     "Últimos 14 días",
   "hoja.recur_custom":        "Cada N días…",
+  "hoja.reminder_custom":     "Otra fecha y hora…",
   "hoja.recur_every_n":       "Cada {n} días",
   "hoja.recur_custom_prompt": "¿Cada cuántos días se repite?",
   "row.links_one":            "1 enlace",

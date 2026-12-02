@@ -1955,46 +1955,6 @@ body {
     display: none;
   }
 
-  /* Ajustes: solo Cuenta, Apariencia, Acerca de y (recortada) Avisos de
-     tareas. Datos (exportar/importar) se queda para modo completo — nada
-     se borra, su panel y su código siguen intactos.
-     En móvil, openSettingsModal() les quita el atributo `hidden` para
-     mostrar TODAS las secciones apiladas (no hay pestañas ahí, ver
-     sections-and-profile.js) — por eso aquí un `display:none` normal
-     basta, sin pelear con el `[hidden]{!important}` global: en el
-     momento en que esto se evalúa, el atributo ya no está puesto. */
-  /* De «Datos» se queda solo compartir datos de uso: retirar el permiso
-     tiene que ser tan fácil como darlo, y en modo simple desaparecía con
-     el panel entero. Exportar, importar y borrar todo siguen siendo cosa
-     del modo completo. */
-  html[data-mode="simple"] #settings-panel-datos .settings-row:not(:has(#settings-analytics-btn)) {
-    display: none;
-  }
-
-  /* Notificaciones en modo simple: un único horario en vez de gestionar
-     varios, y sin botón de "Probar aviso" aparte — el switch ya deja
-     claro si está activo. .profile-notif-simple-time es justo lo
-     contrario: solo se ve aquí, nunca en modo completo (ver la regla
-     base más abajo en este archivo). */
-  html[data-mode="simple"] .profile-notif-times-block,
-  html[data-mode="simple"] .profile-notif-test-btn {
-    display: none;
-  }
-
-  html[data-mode="simple"] .profile-notif-simple-time {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem;
-  }
-
-  /* Chips de lista (Todas · cada lista · +): navegación entre listas
-     propia de móvil, encima de la lista de tareas (ver _renderListChips
-     en script.js). Sin listas en modo simple, no tiene sentido. */
-  html[data-mode="simple"] #list-chips {
-    display: none;
-  }
-
   /* Fila de tarea a altura constante: en modo simple el único chip que
      puede aparecer en .task-chips es el de repetir (prioridad/recordatorio/
      lista están ocultos, ver _updateTaskNode en script.js). La fila real es
@@ -16434,4 +16394,249 @@ body.hoy-arrastrando * {
     /* 16px como mínimo: por debajo, iOS hace zoom al enfocar. */
     font-size: 17px;
   }
+}
+
+/* ─── MÓVIL SIN MODO SIMPLE: CHIPS DE LISTAS COMO LA MAQUETA ────
+   (dic-2026) Encima de las carpetas del Inbox: «Todas 17» y cada lista con
+   su anillo de 10 puntos (lo hecho, en su color), el nombre y «4/8». Sin
+   borde: fondo del papel oscurecido; el chip abierto es una tarjeta de
+   papel con sombra, como el día de hoy en el calendario. */
+@media (max-width: 768px) {
+  html .list-chips:not([hidden]) {
+    gap: 6px;
+    padding: 2px 16px 12px;
+    -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent);
+    mask-image: linear-gradient(90deg, #000 86%, transparent);
+  }
+
+  html .list-chip {
+    gap: 7px;
+    min-height: 38px;
+    padding: 0 12px 0 9px;
+    border: 0;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--text-primary) 7%, var(--capa-canvas));
+    color: var(--text-primary);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  /* «Todas» no lleva anillo: el texto empieza con el mismo aire que el +. */
+  html .list-chip[data-chip-target="__inbox__"] {
+    padding-left: 12px;
+  }
+
+  html .list-chip--active,
+  :root[data-theme="light"] .list-chip--active {
+    background-color: var(--surface-card);
+    color: var(--c-primary-600);
+    box-shadow: 0 1px 2px rgba(80, 55, 10, 0.16), 0 8px 14px -10px rgba(80, 55, 10, 0.45);
+  }
+
+  :root[data-theme="dark"] .list-chip--active {
+    color: var(--c-primary-300);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 14px -10px rgba(0, 0, 0, 0.6);
+  }
+
+  .list-chip-cuenta {
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+  }
+
+  .list-chip--active .list-chip-cuenta {
+    color: var(--c-primary-500);
+  }
+
+  .list-chip-anillo {
+    display: block;
+    flex: none;
+  }
+
+  .list-chip-anillo-vacio {
+    fill: color-mix(in srgb, var(--text-primary) 22%, transparent);
+  }
+
+  html .list-chip--add,
+  :root[data-theme="light"] .list-chip--add {
+    width: 38px;
+    padding: 0;
+    border: 1.5px dashed var(--border-default);
+    background: none;
+    color: var(--text-secondary);
+  }
+}
+
+/* Móvil: los chips de listas van encima de las carpetas (Todas/Pendientes/
+   Hechas), como en la maqueta. En el DOM van después de la fila de filtros. */
+@media (max-width: 768px) {
+  #list-chips {
+    order: -1;
+  }
+
+  /* La lista, la bandera, el recordatorio y repetir van en una línea bajo
+     el título («● Casa · 🚩»), como en la maqueta; la fecha se queda a la
+     derecha. Antes iban en la misma línea que el título porque en modo
+     simple solo podía salir repetir. */
+  html[data-mode="simple"] .task-item:has(.task-chips span:not(:empty)) .task-chips,
+  html[data-mode="simple"] .today-item:has(.today-meta:not(:empty)) .today-meta {
+    grid-area: 2 / 2 / 3 / 4;
+    justify-self: start;
+    align-items: center;
+    gap: 8px;
+    margin-top: 1px;
+    /* El título lleva 9px de relleno a la izquierda: la línea, igual. */
+    padding-left: 9px;
+  }
+
+  html[data-mode="simple"] .task-item:has(.task-chips span:not(:empty)) .task-summary .task-toggle-wrap,
+  html[data-mode="simple"] .today-item:has(.today-meta:not(:empty)) .today-check {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: center;
+  }
+
+  html[data-mode="simple"] .task-item:has(.task-chips span:not(:empty)) .task-due-container,
+  html[data-mode="simple"] .today-item:has(.today-meta:not(:empty)) .today-date-pill {
+    grid-area: 1 / 4 / 3 / 5;
+    align-self: center;
+  }
+
+  html[data-mode="simple"] .task-item:has(.task-chips span:not(:empty)) .task-text,
+  html[data-mode="simple"] .today-item:has(.today-meta:not(:empty)) .today-text {
+    grid-area: 1 / 2 / 2 / 4;
+    align-self: end;
+  }
+
+  /* La lista como en la maqueta: punto de color y nombre, sin píldora. */
+  html .task-item .task-list-badge,
+  html .today-item .task-list-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-secondary);
+  }
+
+  html .task-item .task-list-badge::before,
+  html .today-item .task-list-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--proj-color, var(--text-tertiary));
+  }
+}
+
+/* Hoy: la fila es un subgrid que hereda las filas del <li>, así que el <li>
+   tiene que tener dos para que la línea de debajo del título quepa (si no,
+   se montaba encima). La casilla va dentro de .task-toggle-wrap. */
+@media (max-width: 768px) {
+  html[data-mode="simple"] .today-item:has(.today-meta:not(:empty)) {
+    grid-template-rows: auto auto;
+  }
+
+  html[data-mode="simple"] .today-item:has(.today-meta:not(:empty)) .task-swipe-content > .task-toggle-wrap {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: center;
+  }
+}
+
+/* ─── HOJA DE TAREA (MÓVIL): IMPORTANTE, LISTA, AVISO Y NOTA ────
+   (dic-2026, sin modo simple) Las mismas filas que «Repetir». */
+.hoja-fila {
+  position: relative;
+}
+
+/* Importante: interruptor a la derecha; encendido, bandera y relleno en rojo. */
+.hoja-interruptor {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  margin-left: auto;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-primary) 16%, transparent);
+  transition: background-color 0.18s ease;
+}
+
+.hoja-interruptor::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface-card);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s ease;
+}
+
+.hoja-fila--on .hoja-interruptor {
+  background: var(--c-overdue);
+}
+
+.hoja-fila--on .hoja-interruptor::after {
+  transform: translateX(16px);
+}
+
+.hoja-tarea .hoja-fila.hoja-fila--on .hoja-accion-ico {
+  color: var(--c-overdue);
+}
+
+/* Lista: punto de su color delante del nombre. */
+.hoja-fila-valor--lista {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hoja-fila-valor--lista::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--proj-color, var(--text-tertiary));
+}
+
+/* El selector de fecha y hora nativo, invisible: solo se abre con
+   showPicker() desde «Otra fecha y hora…». */
+.hoja-aviso-input {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hoja-nota {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border-default);
+  border-radius: 16px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  /* 16px: por debajo, iOS hace zoom al enfocar. */
+  font-size: 16px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.hoja-nota:focus {
+  outline: none;
+  border-color: var(--c-primary-500);
+}
+
+.hoja-nota::placeholder {
+  color: var(--text-tertiary);
 }
