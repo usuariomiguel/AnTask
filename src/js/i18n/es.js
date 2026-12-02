@@ -416,6 +416,14 @@ export const es = {
   "search.count_other":       "{n} resultados",
 
   // ── Captura rápida ────────────────────────────────────────
+  "novedades.eyebrow":        "Novedades",
+  "novedades.title":          "La hormiga trae cosas nuevas",
+  "novedades.notas":          "Notas.|Apunta lo que no es una tarea y pasa sus casillas a tareas con un toque.",
+  "novedades.movil":          "Todo en el móvil.|Listas, importante, recordatorio y nota, también desde el teléfono.",
+  "novedades.captura":        "Captura que te entiende.|Escribe «mañana», «#lista» o «p1» y lo verás marcado al momento.",
+  "novedades.aspecto":        "Nuevo aspecto.|La fecha en grande en Hoy, pestañas de carpeta y un calendario más claro.",
+  "novedades.ok":             "Entendido",
+  "novedades.see_notes":      "Ver Notas",
   "notas.title":              "Notas",
   "notas.sub":                "Lo que no es tarea, pero no quieres olvidar",
   "notas.tab_archived":       "Archivadas",

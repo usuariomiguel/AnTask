@@ -77,6 +77,7 @@ import {
 import { filaActividadHTML, etiquetaDia } from "./activity/render.js";
 import { sanitizeNotas, unirNotas, purgarLapidas, notasVisibles, firmaNotas } from "./notas/model.js";
 import { pintarVista as pintarVistaNotas, abrirNota, cerrarNotaAbierta } from "./notas/ui.js";
+import { mostrarNovedades, marcarNovedadesVistas } from "./ui/novedades.js";
 import {
   IMPORTANT_LABEL,
   RECUR_LABEL,
@@ -539,8 +540,36 @@ window.addEventListener("antrack:reminderfired", function () {
     return;
   }
 
+  // Usuario nuevo: verá el tour, y para él todo es nuevo. Las novedades
+  // de esta tanda no le hacen falta.
+  marcarNovedadesVistas();
   // Pequeño delay para que el splash termine de desvanecerse.
   setTimeout(function () { showOnboarding(); }, 700);
+})();
+
+// ─── NOVEDADES ───────────────────────────────────────────────
+function _hayVentanaAbierta() {
+  return Array.prototype.some.call(document.querySelectorAll(".modal-overlay"), function(o) {
+    return !o.hidden && o.getClientRects().length > 0 && getComputedStyle(o).display !== "none" && getComputedStyle(o).visibility !== "hidden";
+  });
+}
+
+// A quien ya usaba la app, una vez por tanda (ver ui/novedades.js). Con
+// un poco de margen, para no salir encima del arranque; si hay una
+// ventana abierta (el tour, un aviso), espera a que se cierre.
+(function () {
+  var intentos = 0;
+  function probar() {
+    // Solo cuentan las ventanas a la vista: el panel de Ajustes está
+    // siempre en la página, escondido, y también es un .modal-overlay.
+    if (_hayVentanaAbierta() && intentos++ < 20) { setTimeout(probar, 1500); return; }
+    mostrarNovedades({
+      t: t,
+      escHtml: escHtml,
+      onVerNotas: function() { activateNotesView(); },
+    });
+  }
+  setTimeout(probar, 1600);
 })();
 
 /** Re-disparable desde el menú de perfil. */

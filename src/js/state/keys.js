@@ -16,6 +16,8 @@ export const ACTIVITY_KEY     = "antrack-activity";
 // Notas (dic-2026). NO «antrack-notes»: esa la borra script.js al arrancar
 // desde que se retiraron las notas antiguas (ago-2026).
 export const NOTAS_KEY        = "antrack-notas";
+// Última tanda de novedades vista (ver ui/novedades.js).
+export const NOVEDADES_KEY    = "antrack-novedades";
 // Visto el tour de bienvenida. Vive aquí y no suelto en ui/onboarding.js
 // porque la siembra de ejemplo lo mira para saber si alguien es nuevo, y
 // dos literales de la misma clave es justo como se perdieron los hábitos

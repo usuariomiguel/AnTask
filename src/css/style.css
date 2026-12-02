@@ -17415,3 +17415,186 @@ body.hoy-arrastrando * {
 .search-result-frag {
   color: var(--text-tertiary);
 }
+
+/* ─── NOVEDADES ─────────────────────────────────────────────────
+   Tarjeta flotante con lo nuevo (ver ui/novedades.js): arriba a la
+   derecha en el PC, arriba en el móvil. Papel, la hormiga y cuatro
+   líneas; se cierra con «Entendido», la ✕ o Esc, y no vuelve a salir. */
+.novedades {
+  position: fixed;
+  top: 18px;
+  right: 92px;
+  z-index: 900;
+  width: min(380px, calc(100vw - 24px));
+  padding: 18px 18px 16px;
+  border: 1px solid var(--border-default);
+  border-radius: 22px;
+  background-color: var(--capa-canvas);
+  background-image: var(--papel-motas);
+  background-size: 320px 320px;
+  color: var(--text-primary);
+  box-shadow: 0 2px 4px rgba(80, 55, 10, 0.08), 0 22px 44px -18px rgba(80, 55, 10, 0.5);
+  opacity: 0;
+  transform: translateY(-12px);
+  transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme="dark"] .novedades {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3), 0 22px 44px -18px rgba(0, 0, 0, 0.75);
+}
+
+.novedades--visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (max-width: 768px) {
+  .novedades {
+    top: max(12px, env(safe-area-inset-top, 0px));
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+}
+
+.novedades-cerrar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+.novedades-cerrar .lucide {
+  width: 17px;
+  height: 17px;
+}
+
+.novedades-cab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 28px;
+}
+
+.novedades-hormiga {
+  position: static;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  fill: #6b734c;
+  filter: none;
+}
+
+:root[data-theme="dark"] .novedades-hormiga {
+  fill: #a4b272;
+}
+
+.novedades-eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--c-primary-600);
+}
+
+:root[data-theme="dark"] .novedades-eyebrow {
+  color: var(--c-primary-300);
+}
+
+.novedades-tit {
+  margin: 1px 0 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.novedades-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.novedades-lista li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.novedades-lista b {
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.novedades-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--accent-tint);
+  color: var(--c-primary-600);
+}
+
+:root[data-theme="dark"] .novedades-ico {
+  color: var(--c-primary-300);
+}
+
+.novedades-ico .lucide {
+  width: 15px;
+  height: 15px;
+}
+
+.novedades-pie {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.novedades-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--c-primary-500);
+  color: var(--accent-on);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.novedades-btn .lucide {
+  width: 15px;
+  height: 15px;
+}
+
+.novedades-btn--sec {
+  background: none;
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .novedades { transition: none; transform: none; }
+}

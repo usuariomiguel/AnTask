@@ -414,6 +414,14 @@ export const en = {
   "search.count_other":       "{n} results",
 
   // ── Quick capture ─────────────────────────────────────────
+  "novedades.eyebrow":        "What's new",
+  "novedades.title":          "The ant brings new things",
+  "novedades.notas":          "Notes.|Jot down what isn't a task, and turn its checkboxes into tasks in one tap.",
+  "novedades.movil":          "Everything on mobile.|Lists, important, reminders and notes, right from your phone.",
+  "novedades.captura":        "Capture that gets you.|Type “tomorrow”, “#list” or “p1” and see it highlighted as you go.",
+  "novedades.aspecto":        "A fresh look.|The big date in Today, folder tabs and a clearer calendar.",
+  "novedades.ok":             "Got it",
+  "novedades.see_notes":      "See Notes",
   "notas.title":              "Notes",
   "notas.sub":                "What isn't a task, but you don't want to forget",
   "notas.tab_archived":       "Archived",
