@@ -16688,17 +16688,12 @@ body.hoy-arrastrando * {
 }
 
 /* Móvil: el título de la vista (Inbox, el nombre de la lista…) y el del mes
-   del calendario, en oliva oscuro como la maqueta (el tono del número grande
-   del día): el acento claro de antes se veía desvaído en claro. En oscuro,
-   el verde claro. */
+   del calendario, en el color del texto y no en el acento claro, que en
+   claro se veía desvaído. (Se probó el oliva oscuro de la maqueta y el
+   usuario prefirió este, dic-2026.) */
 @media (max-width: 768px) {
   .tasks-header .project-title,
   .hoy-cal-strip .hoy-cal-title {
-    color: var(--c-primary-600);
-  }
-
-  :root[data-theme="dark"] .tasks-header .project-title,
-  :root[data-theme="dark"] .hoy-cal-strip .hoy-cal-title {
-    color: var(--c-primary-300);
+    color: var(--text-primary);
   }
 }
