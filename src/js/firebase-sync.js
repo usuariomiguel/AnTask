@@ -131,6 +131,11 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
     let _onRemoteChange = null;
     let _onAuthChange   = null;
     let _onFirstConnect = null;
+    // Notas: su propio documento (workspace/notas), su escucha y su guardado.
+    let _onNotas        = null;
+    let _unsubNotas     = null;
+    let _saveNotasTimer = null;
+    let _avisoTamanoNotas = false;
     let _syncPaused     = false;
     let _saveTimer      = null;
     // Aviso de «demasiado grande para sincronizar», una vez por sesión.
@@ -138,6 +143,41 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
 
     function docRef() {
       return doc(db, "users", _user.uid, "workspace", "data");
+    }
+
+    /** Las notas van aparte de las tareas: si llenaran el 1 MB de
+     *  workspace/data, las tareas también dejarían de sincronizarse. */
+    function notasRef() {
+      return doc(db, "users", _user.uid, "workspace", "notas");
+    }
+
+    /**
+     * Escucha las notas. La primera lectura va al servidor (como la de
+     * las tareas) y se entrega con `primera = true`. Si falla del todo
+     * (sin red ni caché) NO se entrega nada: entregar una lista vacía
+     * haría que este dispositivo subiera solo las suyas y pisara las de
+     * la nube. Hasta que llegue esa primera lectura, script.js no sube.
+     */
+    function startListeningNotas() {
+      if (_unsubNotas) _unsubNotas();
+      let primeraHecha = false;
+      getDocFromServer(notasRef())
+        .catch(function () { return getDoc(notasRef()); })
+        .then(function (snap) {
+          primeraHecha = true;
+          const d = snap.exists() ? snap.data() : null;
+          if (typeof _onNotas === "function") _onNotas(d && Array.isArray(d.notas) ? d.notas : [], true);
+        })
+        .catch(function (err) {
+          console.warn("AnsoSync: no se pudieron leer las notas:", err);
+        });
+      _unsubNotas = onSnapshot(notasRef(), function (snap) {
+        if (!primeraHecha || !snap.exists()) return;
+        const d = snap.data();
+        if (d && Array.isArray(d.notas) && typeof _onNotas === "function") _onNotas(d.notas, false);
+      }, function (err) {
+        console.warn("AnsoSync: error en el listener de notas:", err);
+      });
     }
 
     function startListening() {
@@ -183,10 +223,15 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
       }, function (err) {
         console.warn("AnsoSync: error en listener:", err);
       });
+
+      // Las notas, en paralelo y por su cuenta (ver startListeningNotas).
+      startListeningNotas();
     }
 
     function stopListening() {
       if (_unsubscribe) { _unsubscribe(); _unsubscribe = null; }
+      if (_unsubNotas) { _unsubNotas(); _unsubNotas = null; }
+      if (_saveNotasTimer) { clearTimeout(_saveNotasTimer); _saveNotasTimer = null; }
     }
 
     /**
@@ -243,10 +288,11 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
        * @param {Function|null} onFirstConnect  llamado una vez al conectar; recibe los
        *                                         datos de la nube (o null si no hay)
        */
-      init: function (onRemoteChange, onAuthChange, onFirstConnect) {
+      init: function (onRemoteChange, onAuthChange, onFirstConnect, onNotas) {
         _onRemoteChange = onRemoteChange;
         _onAuthChange   = onAuthChange;
         _onFirstConnect = onFirstConnect;
+        _onNotas        = onNotas || null;
         // ¿Veníamos de un signInWithRedirect? La marca la deja signIn()
         // justo antes de salir hacia Google, en sessionStorage (no
         // localStorage: solo debe importar el viaje de ida y vuelta
@@ -396,6 +442,31 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
       getUser: function () { return _user; },
 
       /**
+       * Guarda las notas en su documento, con debounce de 2 s. Escribe la
+       * lista entera (sin merge): script.js solo llama aquí con la lista
+       * YA unida con la de la nube, y si dos dispositivos escriben a la
+       * vez, el que reciba la escritura del otro la une y vuelve a subir.
+       * @param {any[]} notas
+       */
+      scheduleSaveNotas: function (notas) {
+        if (!_user || !Array.isArray(notas)) return;
+        if (_saveNotasTimer) clearTimeout(_saveNotasTimer);
+        _saveNotasTimer = setTimeout(function () {
+          _saveNotasTimer = null;
+          setDoc(notasRef(), { notas: notas, updatedAt: serverTimestamp(), version: 1 })
+            .catch(function (err) {
+              console.warn("AnsoSync: error guardando las notas:", err);
+              var grande = err && err.code === "invalid-argument" &&
+                /maximum|size|bytes|large/i.test(err.message || "");
+              if (grande && !_avisoTamanoNotas) {
+                _avisoTamanoNotas = true;
+                modalAlert("Tus notas ocupan más de lo que admite la sincronización (1 MB). Se siguen guardando en este dispositivo, pero no en la nube. Acorta o borra alguna nota muy larga para que vuelvan a sincronizarse.", "error");
+              }
+            });
+        }, 2000);
+      },
+
+      /**
        * Guarda el workspace en la nube con un debounce de 2 s.
        * Pausa el listener para evitar el bucle escritura → snapshot.
        *
@@ -460,7 +531,7 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
     // "Sincronizar con Google" aparezca sin necesidad de un reload.
     var cbs = window._ansoSyncCallbacks;
     if (cbs) {
-      window.AnsoSync.init(cbs.onRemoteChange, cbs.onAuthChange, cbs.onFirstConnect);
+      window.AnsoSync.init(cbs.onRemoteChange, cbs.onAuthChange, cbs.onFirstConnect, cbs.onNotas);
     }
   }
 }

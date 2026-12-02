@@ -30,6 +30,7 @@ import {
   MODE_KEY,
   HABITS_KEY,
   ACTIVITY_KEY,
+  NOTAS_KEY,
   migrateStorageIfNeeded,
 } from "./state/keys.js";
 import { hayQueSembrar, sembrar, soloHayMuestra } from "./state/seed.js";
@@ -60,6 +61,7 @@ import {
   loadSections,
   loadHabits,
   loadActivity,
+  loadNotas,
   loadMetadata,
   loadTaskPrefs,
   loadProfile,
@@ -73,6 +75,7 @@ import {
   agruparPorDia as actividadPorDia,
 } from "./activity/model.js";
 import { filaActividadHTML, etiquetaDia } from "./activity/render.js";
+import { sanitizeNotas, unirNotas, purgarLapidas, notasVisibles, firmaNotas } from "./notas/model.js";
 import {
   IMPORTANT_LABEL,
   RECUR_LABEL,
@@ -269,6 +272,13 @@ let sections        = loadSections();
 let habits          = loadHabits();
 // Registro de completados con fecha y hora (ver activity/model.js).
 let actividad       = loadActivity();
+// Notas (dic-2026): su propio documento en la nube, unión por id. Ver
+// notas/model.js. Aún sin interfaz: esta versión solo las guarda,
+// sincroniza, exporta e importa.
+let notas           = loadNotas();
+// No se suben notas hasta haber unido las de la nube (ver _syncOnNotas):
+// subir antes pisaría las de otros dispositivos.
+var _notasSincronizadas = false;
 
 // Las notas se retiraron: borra de una vez su clave para no dejar datos
 // huérfanos ocupando la cuota de localStorage.
@@ -538,6 +548,7 @@ window.showOnboardingAgain = function () { showOnboarding(); };
 // Registramos los callbacks aquí para que firebase-sync.js los recoja
 // cuando termine de cargar y llame a window.AnsoSync.init() automáticamente.
 window._ansoSyncCallbacks = {
+  onNotas:         _syncOnNotas,
   onRemoteChange:  _syncOnRemoteChange,
   onAuthChange:    _syncOnAuthChange,
   onFirstConnect:  _syncOnFirstConnect,
@@ -1028,7 +1039,7 @@ if (captureBar) {
 exportBtn.addEventListener("click", function() {
   // Un espacio con hábitos pero sin listas también es exportable: antes
   // esta salida temprana solo miraba proyectos.
-  if (projects.length === 0 && habits.length === 0) {
+  if (projects.length === 0 && habits.length === 0 && notasVisibles(notas).length === 0) {
     modalAlert(t("task.nothing_to_export"), "info");
     return;
   }
@@ -1044,6 +1055,8 @@ exportBtn.addEventListener("click", function() {
     sections: sections,
     habits: habits,
     activity: actividad,
+    // Desde dic-2026. Los ficheros sin este campo se importan igual.
+    notas: notasVisibles(notas),
   };
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -1091,6 +1104,12 @@ importFile.addEventListener("change", async function() {
       if (Array.isArray(parsed.activity)) {
         actividad = unirActividad(actividad, sanitizeActividad(parsed.activity));
         saveActividad();
+      }
+      // Las notas se unen con las que haya (gana la versión más reciente de
+      // cada una): restaurar una copia no borra las escritas después.
+      if (Array.isArray(parsed.notas)) {
+        notas = unirNotas(notas, sanitizeNotas(parsed.notas));
+        saveNotas();
       }
       // Los backups antiguos traen `standaloneNotes`: se ignoran sin fallar.
       activeProjectId = projects.length > 0 ? projects[0].id : null;
@@ -9867,6 +9886,35 @@ function _workspace() {
   return { projects: projects, sections: sections, habits: habits, activity: actividad };
 }
 
+/** Persiste las notas y, si ya se unieron con la nube, las sube. */
+function saveNotas() {
+  notas = purgarLapidas(notas);
+  const ok = safeLsSet(NOTAS_KEY, JSON.stringify(notas), _showQuotaModal);
+  if (!ok) return;
+  if (_notasSincronizadas) window.AnsoSync?.scheduleSaveNotas?.(notas);
+}
+
+/**
+ * Llegan las notas de la nube (la primera lectura o un cambio de otro
+ * dispositivo): se UNEN con las de aquí, nota a nota, y si el resultado
+ * no es lo que hay en la nube (aquí había alguna más nueva o que la nube
+ * no tiene), se sube. Las de antes de iniciar sesión se quedan en la
+ * cuenta: unir nunca tira una nota.
+ * @param {any[]} remotas
+ * @param {boolean} primera
+ */
+function _syncOnNotas(remotas, primera) {
+  var deLaNube = purgarLapidas(sanitizeNotas(remotas));
+  var unidas = purgarLapidas(unirNotas(notas, deLaNube));
+  var cambian = firmaNotas(unidas) !== firmaNotas(notas);
+  notas = unidas;
+  safeLsSet(NOTAS_KEY, JSON.stringify(notas), _showQuotaModal);
+  _notasSincronizadas = true;
+  if (firmaNotas(unidas) !== firmaNotas(deLaNube)) window.AnsoSync?.scheduleSaveNotas?.(notas);
+  if (cambian && typeof window._repintarNotas === "function") window._repintarNotas();
+  void primera;
+}
+
 /** Persiste el registro de actividad y programa la subida. Espejo de saveHabits(). */
 function saveActividad() {
   const ok = safeLsSet(ACTIVITY_KEY, JSON.stringify(actividad), _showQuotaModal);
@@ -10190,6 +10238,8 @@ function _clearLocalData() {
   sections          = [];
   habits            = [];
   actividad         = [];
+  notas             = [];
+  _notasSincronizadas = false;
   activeProjectId   = null;
   activeView        = "project";
   _marcarVistaHoy(false);
@@ -10199,6 +10249,7 @@ function _clearLocalData() {
   localStorage.removeItem(SECTIONS_KEY);
   localStorage.removeItem(HABITS_KEY);
   localStorage.removeItem(ACTIVITY_KEY);
+  localStorage.removeItem(NOTAS_KEY);
   localStorage.removeItem(METADATA_KEY);
   localStorage.removeItem(ACTIVE_KEY);
 

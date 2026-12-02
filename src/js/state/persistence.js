@@ -15,8 +15,10 @@ import {
   PROFILE_KEY,
   HABITS_KEY,
   ACTIVITY_KEY,
+  NOTAS_KEY,
 } from "./keys.js";
 import { sanitizeActividad } from "../activity/model.js";
+import { sanitizeNotas } from "../notas/model.js";
 import { sanitizeProject, sanitizeHabits } from "./sanitize.js";
 
 /** @typedef {import("./types.js").Project}           Project */
@@ -41,6 +43,16 @@ export function loadHabits() {
     const raw = localStorage.getItem(HABITS_KEY);
     if (!raw) return [];
     return sanitizeHabits(JSON.parse(raw));
+  } catch (_) {
+    return [];
+  }
+}
+
+/** Notas (ver notas/model.js). */
+export function loadNotas() {
+  try {
+    const raw = localStorage.getItem(NOTAS_KEY);
+    return raw ? sanitizeNotas(JSON.parse(raw)) : [];
   } catch (_) {
     return [];
   }

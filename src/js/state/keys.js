@@ -13,6 +13,9 @@ export const ROW_STYLE_KEY    = "antrack-row-style";
 export const MODE_KEY         = "antrack-mode";
 export const HABITS_KEY       = "antrack-habits";
 export const ACTIVITY_KEY     = "antrack-activity";
+// Notas (dic-2026). NO «antrack-notes»: esa la borra script.js al arrancar
+// desde que se retiraron las notas antiguas (ago-2026).
+export const NOTAS_KEY        = "antrack-notas";
 // Visto el tour de bienvenida. Vive aquí y no suelto en ui/onboarding.js
 // porque la siembra de ejemplo lo mira para saber si alguien es nuevo, y
 // dos literales de la misma clave es justo como se perdieron los hábitos

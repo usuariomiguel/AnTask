@@ -125,3 +125,20 @@
 
 // Marker — convierte este archivo en módulo para que `import` funcione.
 export {};
+
+/**
+ * Nota suelta (sección Notas). Viaja en su propio documento de Firestore
+ * (workspace/notas) y se sincroniza uniendo por id: ver notas/model.js.
+ * Las casillas van dentro de `body` como líneas «- [ ]» / «- [x]».
+ *
+ * @typedef {object} Nota
+ * @property {string}       id
+ * @property {string}       title
+ * @property {string}       body
+ * @property {string|null}  listId     Lista a la que pertenece, o suelta.
+ * @property {boolean}      pinned
+ * @property {boolean}      archived
+ * @property {string}       createdAt  ISO.
+ * @property {string}       updatedAt  ISO; decide qué versión gana al unir.
+ * @property {boolean}      [deleted]  Lápida: borrada, se olvida a los 60 días.
+ */
