@@ -268,7 +268,8 @@ export const es = {
   "hist.per_habit":           "Por hábito",
   "hist.recent":              "Últimos {n} días",
   "hist.row_sr":              "{name}: racha de {streak} días, {done} de {due} cumplidos en el periodo.",
-  "capture.bar_hint":         "Pulsa para escribir",
+  "capture.bar_hint":         "¿Qué cargamos?",
+  "capture.bar_hint_today":   "¿Qué cargamos hoy?",
   "capture.open":             "Abrir captura rápida",
   "inbox.group_none":         "Sin lista",
 

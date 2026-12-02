@@ -16034,3 +16034,96 @@ body.hoy-arrastrando * {
     height: 4px;
   }
 }
+
+/* ─── BARRA DE CAPTURA COMO LA MAQUETA ─────────────────────────
+   (dic-2026) Más alta y redonda, el + en círculo, «¿Qué cargamos hoy?» y
+   la hormiga posada encima. La hormiga va siempre en oliva, con el acento
+   que sea (como en la maqueta), y con un halo del color del papel para
+   que no se pierda sobre las filas de detrás. */
+.capture-bar {
+  height: 54px;
+  gap: 12px;
+  padding: 0 9px;
+  border-radius: 999px;
+  overflow: visible;
+}
+
+.capture-bar-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.capture-bar-ico .lucide {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+
+.capture-bar-text {
+  font-size: 15.5px;
+  color: var(--text-secondary);
+}
+
+.capture-bar-kbd {
+  height: auto;
+  padding: 6px 11px;
+  font-size: 11px;
+  font-weight: 500;
+  border-width: 1px;
+  border-radius: 999px;
+}
+
+.capture-bar-hormiga {
+  position: absolute;
+  left: 58px;
+  top: -28px;
+  width: 31px;
+  height: 31px;
+  fill: #6b734c;
+  pointer-events: none;
+  filter: drop-shadow(0 0 1.5px var(--capa-canvas)) drop-shadow(0 0 1.5px var(--capa-canvas)) drop-shadow(0 0 1px var(--capa-canvas));
+}
+
+:root[data-theme="dark"] .capture-bar-hormiga {
+  fill: #a4b272;
+}
+
+/* ─── DIFUMINADO AL PIE DE LA LISTA (PC/tablet) ────────────────
+   Las filas se desvanecen al llegar a la barra de captura en vez de
+   cortarse contra ella. Con máscara sobre la lista y no con un degradado
+   pintado encima (como la maqueta): así el papel y sus manchas siguen
+   intactos, y en oscuro, donde el fondo es translúcido, no queda franja.
+   El hueco del pie sube a 120px para que la última fila, con la lista al
+   fondo, quede entera por encima del difuminado. */
+@media (min-width: 769px) {
+  .task-list-scroll {
+    padding-bottom: 120px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 120px), transparent calc(100% - 16px));
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 120px), transparent calc(100% - 16px));
+  }
+}
+
+/* Móvil: la lista es a la vez la caja (fondo, borde, esquinas), así que
+   una máscara borraría también su pie. Aquí el difuminado es un degradado
+   pegado (sticky) al fondo de la lista, del color opaco del lienzo, que se
+   queda quieto mientras las filas pasan por debajo hacia la barra de
+   navegación. Las motas del papel son tan tenues que no se nota la capa. */
+@media (max-width: 768px) {
+  .task-list-scroll::after {
+    content: "";
+    position: sticky;
+    bottom: 0;
+    display: block;
+    height: 130px;
+    margin-top: -130px;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--capa-canvas) 0%, transparent), var(--capa-canvas) 80%);
+    pointer-events: none;
+    /* Por encima de las filas, que crean su propio apilado (animaciones). */
+    z-index: 20;
+  }
+}
+
+.capture-bar-text {
+  font-weight: 400;
+}

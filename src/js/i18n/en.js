@@ -266,7 +266,8 @@ export const en = {
   "hist.per_habit":           "By habit",
   "hist.recent":              "Last {n} days",
   "hist.row_sr":              "{name}: {streak}-day streak, {done} of {due} completed in the period.",
-  "capture.bar_hint":         "Press to type",
+  "capture.bar_hint":         "What are we hauling?",
+  "capture.bar_hint_today":   "What are we hauling today?",
   "capture.open":             "Open quick capture",
   "inbox.group_none":         "No list",
 

@@ -167,7 +167,9 @@
      que flota encima. */
   .task-list-scroll {
     margin-inline: 0;
-    padding: 0 16px 82px;
+    /* 120px: el hueco de la barra más el difuminado del pie (ver el
+       final de style.css). */
+    padding: 0 16px 120px;
     scrollbar-gutter: auto;
   }
 

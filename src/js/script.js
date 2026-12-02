@@ -1535,7 +1535,7 @@ window.addEventListener("storage", function(event) {
 window.activateProject = function(id) { return activateProject(id); };
 function activateProject(id) {
   activeView = "project";
-  if (ctrlBar) ctrlBar.classList.remove("ctrl-bar--hoy");
+  _marcarVistaHoy(false);
   activeProjectId = id;
   if (id) localStorage.setItem(ACTIVE_KEY, id);
   else localStorage.removeItem(ACTIVE_KEY);
@@ -1595,9 +1595,27 @@ function activateProject(id) {
  * Activa la vista virtual "Hoy" — muestra todas las tareas
  * pendientes con dueDate <= hoy de todos los proyectos.
  */
+/**
+ * Marca si la vista abierta es Hoy: la cabecera con la fecha grande
+ * (.ctrl-bar--hoy) y el texto de la barra de captura, «¿Qué cargamos hoy?»
+ * en Hoy y «¿Qué cargamos?» en el resto (ahí la tarea no va para hoy).
+ * Cambia también el data-i18n del texto, para que un cambio de idioma lo
+ * vuelva a traducir con la clave buena.
+ * @param {boolean} esHoy
+ */
+function _marcarVistaHoy(esHoy) {
+  if (ctrlBar) ctrlBar.classList.toggle("ctrl-bar--hoy", esHoy);
+  var txt = document.getElementById("capture-bar-text");
+  if (txt) {
+    var clave = esHoy ? "capture.bar_hint_today" : "capture.bar_hint";
+    txt.setAttribute("data-i18n", clave);
+    txt.textContent = t(clave);
+  }
+}
+
 function activateTodayView() {
   activeView = "today";
-  if (ctrlBar) ctrlBar.classList.add("ctrl-bar--hoy");
+  _marcarVistaHoy(true);
   activeProjectId = null;
   localStorage.removeItem(ACTIVE_KEY);
 
@@ -1652,7 +1670,7 @@ function activateTodayView() {
  */
 function activateHabitsView() {
   activeView = "habits";
-  if (ctrlBar) ctrlBar.classList.remove("ctrl-bar--hoy");
+  _marcarVistaHoy(false);
   activeProjectId = null;
   localStorage.removeItem(ACTIVE_KEY);
 
@@ -1691,7 +1709,7 @@ function activateHabitsView() {
  */
 function activateActivityView() {
   activeView = "activity";
-  if (ctrlBar) ctrlBar.classList.remove("ctrl-bar--hoy");
+  _marcarVistaHoy(false);
   activeProjectId = null;
   localStorage.removeItem(ACTIVE_KEY);
 
@@ -9942,7 +9960,7 @@ function _clearLocalData() {
   actividad         = [];
   activeProjectId   = null;
   activeView        = "project";
-  if (ctrlBar) ctrlBar.classList.remove("ctrl-bar--hoy");
+  _marcarVistaHoy(false);
 
   // localStorage del espacio anónimo
   localStorage.removeItem(PROJECTS_KEY);
