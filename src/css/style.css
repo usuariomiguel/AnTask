@@ -17392,3 +17392,26 @@ body.hoy-arrastrando * {
     outline-offset: -1px;
   }
 }
+
+/* ─── BUSCADOR: NOTAS ───────────────────────────────────────────
+   Las notas salen en su propio grupo, debajo de las tareas, con el icono
+   de Notas en lugar de la casilla. Si lo buscado no está en el título,
+   detrás va el trocito del texto donde aparece. */
+.search-group {
+  margin: 10px 12px 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+}
+
+.search-result-nota-ico {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.search-result-frag {
+  color: var(--text-tertiary);
+}

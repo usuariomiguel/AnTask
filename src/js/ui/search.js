@@ -21,7 +21,38 @@ const MAX_FILTRO = 8;
  * @typedef {Object} SearchDeps
  * @property {() => Array<any>} getProjects
  * @property {(projectId: string, taskId: string) => void} onNavigateToTask
+ * @property {() => Array<any>} [getNotas]   Notas vivas (sin las borradas).
+ * @property {(notaId: string) => void} [onOpenNota]
  */
+
+/** Cuántas notas como mucho, debajo de las tareas. */
+const MAX_NOTAS = 5;
+
+/**
+ * Texto buscable de una nota: el cuerpo sin las marcas internas de las
+ * casillas («- [ ] », «- [x] » y el « {t:id}» de las pasadas a tarea).
+ * @param {string} body
+ */
+function textoNota(body) {
+  return String(body || "")
+    .replace(/^- \[[ xX]\] /gm, "")
+    .replace(/\s\{t:[\w-]+\}/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Trocito del texto alrededor de lo encontrado, para enseñar por qué sale
+ * una nota cuyo título no lo dice.
+ * @param {string} texto
+ * @param {string} q
+ */
+function fragmento(texto, q) {
+  const at = norm(texto).indexOf(norm(q));
+  if (at < 0) return texto.slice(0, 60);
+  const ini = Math.max(0, at - 24);
+  return (ini > 0 ? "…" : "") + texto.slice(ini, at + q.length + 36) + (at + q.length + 36 < texto.length ? "…" : "");
+}
 
 /**
  * Normaliza para comparar: minúsculas y sin diacríticos, como el
@@ -121,10 +152,25 @@ export function showGlobalSearch(deps) {
   overlay._cancel = doClose;
   esc.addEventListener("click", doClose);
 
+  const notas = typeof deps.getNotas === "function" ? (deps.getNotas() || []) : [];
+
+  /** Las notas que contienen la búsqueda (título, texto o casillas). */
+  function filtrarNotas(q) {
+    if (!q) return [];
+    const nq = norm(q);
+    return notas.filter(function (n) {
+      return norm(n.title).includes(nq) || norm(textoNota(n.body)).includes(nq);
+    }).slice(0, MAX_NOTAS);
+  }
+
   function abrir(i) {
     const r = visibles[i];
     if (!r) return;
     doClose();
+    if (r.nota) {
+      if (typeof deps.onOpenNota === "function") deps.onOpenNota(r.nota.id);
+      return;
+    }
     if (typeof deps.onNavigateToTask === "function") {
       deps.onNavigateToTask(r.project.id, r.task.id);
     }
@@ -148,7 +194,7 @@ export function showGlobalSearch(deps) {
   }
 
   function pintar(q) {
-    visibles = filtrar(todas, q);
+    visibles = filtrar(todas, q).concat(filtrarNotas(q).map(function (n) { return { nota: n }; }));
     sel = 0;
     results.innerHTML = "";
 
@@ -160,6 +206,36 @@ export function showGlobalSearch(deps) {
     }
 
     visibles.forEach(function (r, i) {
+      // Las notas, en su propio grupo debajo de las tareas.
+      if (r.nota && (i === 0 || !visibles[i - 1].nota)) {
+        const cab = document.createElement("p");
+        cab.className = "search-group";
+        cab.setAttribute("role", "presentation");
+        cab.textContent = t("notas.title");
+        results.appendChild(cab);
+      }
+      if (r.nota) {
+        const n = r.nota;
+        const titulo = n.title.trim() || textoNota(n.body).slice(0, 60) || t("notas.untitled");
+        const enTitulo = norm(titulo).includes(norm(q));
+        const nItem = document.createElement("button");
+        nItem.type = "button";
+        nItem.id = "search-opt-" + i;
+        nItem.setAttribute("role", "option");
+        nItem.className = "search-result-item search-result-nota";
+        nItem.innerHTML =
+          '<i data-lucide="notebook-pen" class="search-result-nota-ico"></i>' +
+          '<span class="search-result-text">' + highlightMatch(titulo, q) +
+            (enTitulo ? "" : '<span class="search-result-frag"> — ' + highlightMatch(fragmento(textoNota(n.body), q), q) + "</span>") +
+          "</span>" +
+          '<span class="search-result-list"></span>' +
+          '<i data-lucide="arrow-right" class="search-result-go"></i>';
+        nItem.querySelector(".search-result-list").textContent = n.archived ? t("notas.tab_archived") : t("search.note");
+        nItem.addEventListener("mouseenter", function () { sel = i; pintarSeleccion(); });
+        nItem.addEventListener("click", function () { abrir(i); });
+        results.appendChild(nItem);
+        return;
+      }
       const item = document.createElement("button");
       item.type = "button";
       item.id = "search-opt-" + i;

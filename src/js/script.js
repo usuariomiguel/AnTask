@@ -133,6 +133,8 @@ function openGlobalSearch() {
   _showGlobalSearch({
     getProjects:        function() { return projects; },
     onNavigateToTask:   navigateToTask,
+    getNotas:           function() { return notasVisibles(notas); },
+    onOpenNota:         _abrirNotaPorId,
   });
 }
 // Lo expone también vía window porque el inline script de
@@ -1933,6 +1935,15 @@ function renderNotasView() {
     fila.appendChild(pest);
   }
   pintarVistaNotas(taskList, _notasCtx(), _notasPestana);
+}
+
+/** Abre una nota desde el buscador: va a Notas (o a Archivadas) y la abre. */
+function _abrirNotaPorId(id) {
+  var nota = notas.find(function(n) { return n.id === id && !n.deleted; });
+  if (!nota) return;
+  _notasPestana = nota.archived ? "archivadas" : "notas";
+  activateNotesView();
+  abrirNota(nota, _notasCtx());
 }
 
 /** Abre una nota nueva (el «+» y la barra de captura en la vista Notas). */
