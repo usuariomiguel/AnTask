@@ -441,6 +441,7 @@ export const en = {
   "notas.delete":             "Delete note",
   "notas.confirm_delete":     "Delete this note?",
   "notas.edited":             "Edited {when}, {time}",
+  "notas.created":            "Created {date}",
   "notas.saved":              "Saved",
   "quick_capture.title":      "Quick capture",
   "quick_capture.placeholder":"e.g. Call the office tomorrow",

@@ -81,6 +81,16 @@ function editada(iso, ctx) {
   return ctx.t("notas.edited").replace("{when}", cuando).replace("{time}", hora);
 }
 
+/** «Creada el 18 nov» (con el año si no es este). */
+function creadaEl(iso, ctx) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  const loc = ctx.lang === "en" ? "en-GB" : "es-ES";
+  const opts = d.getFullYear() === new Date().getFullYear()
+    ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" };
+  return ctx.t("notas.created").replace("{date}", d.toLocaleDateString(loc, opts).replace(".", ""));
+}
+
 /** ¿La casilla cuenta como hecha? La suya o la de su tarea. */
 function hecha(it, ctx) {
   if (it.done) return true;
@@ -235,8 +245,7 @@ export function abrirNota(nota, ctx) {
     const cambios = { title: actual.title, body: componer(texto, items), listId: actual.listId, pinned: actual.pinned, archived: actual.archived };
     actual = ctx.guardar(actual, cambios);
     creada = true;
-    const ed = caja.querySelector(".nota-ed-editada");
-    if (ed) ed.textContent = editada(actual.updatedAt, ctx);
+    pintarMeta();
     const g = caja.querySelector(".nota-ed-guardada");
     if (g) { g.classList.remove("nota-ed-guardada--si"); void g.offsetWidth; g.classList.add("nota-ed-guardada--si"); }
   }
@@ -304,6 +313,17 @@ export function abrirNota(nota, ctx) {
     }
   }
 
+  /** Fechas bajo la cabecera: «Editada hoy, 9:12 · Creada el 18 nov». Una
+   *  nota nueva aún no tiene ninguna. */
+  function pintarMeta() {
+    const m = caja.querySelector(".nota-ed-meta");
+    if (!m) return;
+    m.hidden = !creada;
+    if (!creada) return;
+    m.querySelector(".nota-ed-editada").textContent = editada(actual.updatedAt, ctx);
+    m.querySelector(".nota-ed-creada").textContent = creadaEl(actual.createdAt, ctx);
+  }
+
   function pintarCab() {
     const lst = actual.listId ? ctx.lista(actual.listId) : null;
     const b = caja.querySelector('[data-acc="lista"]');
@@ -326,12 +346,12 @@ export function abrirNota(nota, ctx) {
   caja.insertAdjacentHTML("beforeend",
     '<div class="nota-ed-cab">' +
       '<button type="button" class="nota-ed-lista" data-acc="lista"><span></span><i data-lucide="chevron-down"></i></button>' +
-      '<span class="nota-ed-editada">' + (creada ? esc(editada(actual.updatedAt, ctx)) : "") + "</span>" +
       '<span class="nota-ed-hueco"></span>' +
       herr("fijar", "pin") + herr("archivar", "archive") +
       '<button type="button" class="nota-ed-herr" data-acc="borrar" aria-label="' + esc(t("notas.delete")) + '" title="' + esc(t("notas.delete")) + '"><i data-lucide="trash-2"></i></button>' +
       '<button type="button" class="nota-ed-herr nota-ed-cerrar" data-acc="cerrar" aria-label="' + esc(t("modal.close")) + '"><i data-lucide="x"></i></button>' +
     "</div>" +
+    '<p class="nota-ed-meta"><span class="nota-ed-editada"></span><span class="nota-ed-meta-sep" aria-hidden="true">·</span><span class="nota-ed-creada"></span></p>' +
     '<input type="text" class="nota-ed-titulo" maxlength="120" placeholder="' + esc(t("notas.title_ph")) + '" aria-label="' + esc(t("notas.title_ph")) + '">' +
     '<textarea class="nota-ed-texto" placeholder="' + esc(t("notas.body_ph")) + '" aria-label="' + esc(t("notas.body_ph")) + '"></textarea>' +
     '<ul class="nota-ed-items"></ul>' +
@@ -346,6 +366,7 @@ export function abrirNota(nota, ctx) {
   area.value = texto;
   function crecer() { area.style.height = "auto"; area.style.height = Math.max(120, area.scrollHeight) + "px"; }
   pintarCab();
+  pintarMeta();
   pintarItems();
   requestAnimationFrame(crecer);
 

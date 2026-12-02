@@ -17054,13 +17054,23 @@ body.hoy-arrastrando * {
   color: var(--text-tertiary);
 }
 
-.nota-ed-editada {
-  margin-left: 8px;
+/* Fechas en su propia línea, bajo la cabecera (en ella se cortaban). */
+.nota-ed-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin: 10px 0 0;
   font-size: 12.5px;
   color: var(--text-tertiary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.nota-ed-meta[hidden] {
+  display: none;
+}
+
+.nota-ed-meta-sep {
+  opacity: 0.6;
 }
 
 .nota-ed-hueco {

@@ -443,6 +443,7 @@ export const es = {
   "notas.delete":             "Eliminar nota",
   "notas.confirm_delete":     "¿Eliminar esta nota?",
   "notas.edited":             "Editada {when}, {time}",
+  "notas.created":            "Creada el {date}",
   "notas.saved":              "Guardada",
   "quick_capture.title":      "Captura rápida",
   "quick_capture.placeholder":"p. ej. Llamar a pablo mañana",
