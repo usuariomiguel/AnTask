@@ -7526,14 +7526,9 @@ function renderTodayView() {
   taskList.appendChild(secHab.li);
   }
 
-  // ── Sin fecha · sugeridas ──
-  if (verTareas && nodate.length > 0) {
-    var secN = _hoySectionEl("nodate", t(isSimpleMobile() ? "hoy.nodate_short" : "hoy.nodate"), String(nodate.length),
-      t(isSimpleMobile() ? "hoy.all_to_today" : "hoy.schedule_all"), function() { _hoySetDueToday(nodate); });
-    _ayudaSeccion(secN, "hoy.help_nodate");
-    nodate.forEach(function(it) { filaHoy(secN, it, "nodate"); });
-    taskList.appendChild(secN.li);
-  }
+  // «Sin fecha · sugeridas» se quitó de Hoy (dic-2026, lo pidió el
+  // usuario): Hoy enseña solo lo que toca hoy y lo vencido. Las tareas sin
+  // fecha siguen en el Inbox y en sus listas.
 
   if (window.lucide) lucide.createIcons();
 
