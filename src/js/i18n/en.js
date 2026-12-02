@@ -416,7 +416,10 @@ export const en = {
   "quick_capture.placeholder":"e.g. Call the office tomorrow",
   "quick_capture.hint_type":          "Type",
   "quick_capture.hint_autocomplete":  "to autocomplete",
-  "quick_capture.submit":     "Add task",
+  "quick_capture.submit":     "Add",
+  "quick_capture.hint_empty": "Type “tomorrow”, “#list” or “p1” and it just gets it.",
+  "quick_capture.saved_as":   "Saved as {t}.",
+  "quick_capture.also":       "It also gets “every monday”, “in 3 days” or “every month”.",
   "quick_capture.added_to":   "Added to",
 
   // ── Import / export ───────────────────────────────────────

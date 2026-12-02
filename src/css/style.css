@@ -16127,3 +16127,311 @@ body.hoy-arrastrando * {
 .capture-bar-text {
   font-weight: 400;
 }
+
+/* ─── CAPTURA RÁPIDA COMO LA MAQUETA ───────────────────────────
+   (dic-2026) La hoja de movil.html (#captura), también en el PC, donde va
+   como tarjeta centrada arriba: fondo de papel, la hormiga posada en el
+   borde, el campo con lo reconocido en color mientras se escribe, las
+   píldoras de lo que se va a guardar, una pista y, al pie, los botones de
+   cada campo y «Añadir». Todo con `.modal-box-quick` delante para ganar a
+   las reglas de la versión anterior (más arriba en este archivo). */
+.modal-box-quick {
+  width: min(560px, calc(100vw - 40px));
+  padding: 16px 18px 16px;
+  border-radius: 26px;
+  background-color: var(--capa-canvas);
+  background-image: var(--papel-motas);
+  background-size: 320px 320px;
+  /* La hormiga asoma por encima del borde. */
+  overflow: visible;
+}
+
+.modal-box-quick .qc-hormiga {
+  position: absolute;
+  left: 36px;
+  top: -25px;
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+}
+
+.modal-box-quick .qc-hormiga svg {
+  position: static;
+  width: 100%;
+  height: 100%;
+  filter: none;
+}
+
+/* El campo: el texto del <input> va transparente (solo se ve el cursor) y
+   lo que se lee es la copia de detrás (.qc-resaltado), con lo reconocido
+   en color. Mismas medidas y misma letra en los dos para que el cursor
+   caiga justo en su letra; por eso los resaltados no cambian el peso ni
+   el ancho (el relleno se compensa con margen negativo). */
+.modal-box-quick .qc-campo {
+  position: relative;
+  border-radius: 16px;
+  background: var(--surface-card);
+  border: 1.5px solid color-mix(in srgb, var(--c-primary-500) 45%, transparent);
+  transition: border-color 0.15s ease;
+}
+
+.modal-box-quick .qc-campo:focus-within {
+  border-color: var(--c-primary-500);
+}
+
+.modal-box-quick .qc-resaltado,
+.modal-box-quick .quick-capture-input {
+  box-sizing: border-box;
+  height: 54px;
+  padding: 12px 14px;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 30px;
+  letter-spacing: normal;
+  text-align: left;
+}
+
+.modal-box-quick .qc-resaltado {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  white-space: pre;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+.modal-box-quick .quick-capture-input {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--c-primary-500);
+}
+
+.modal-box-quick .quick-capture-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.modal-box-quick .quick-capture-input::selection {
+  color: transparent;
+  background: color-mix(in srgb, var(--c-primary-500) 28%, transparent);
+}
+
+.modal-box-quick .qc-tok {
+  margin: 0 -3px;
+  padding: 0 3px;
+  border-radius: 6px;
+}
+
+.modal-box-quick .qc-tok--fecha {
+  background: color-mix(in srgb, var(--c-primary-500) 16%, transparent);
+  color: var(--c-primary-600);
+}
+
+.modal-box-quick .qc-tok--repetir {
+  background: rgba(61, 110, 133, 0.14);
+  color: #3d6e85;
+}
+
+.modal-box-quick .qc-tok--lista {
+  background: color-mix(in srgb, var(--tok-color) 16%, transparent);
+  color: var(--tok-color);
+}
+
+.modal-box-quick .qc-tok--prio {
+  background: color-mix(in srgb, var(--c-overdue) 12%, transparent);
+  color: var(--c-overdue);
+}
+
+:root[data-theme="dark"] .modal-box-quick .qc-tok--fecha {
+  color: var(--c-primary-300);
+}
+
+:root[data-theme="dark"] .modal-box-quick .qc-tok--repetir {
+  background: rgba(126, 181, 205, 0.16);
+  color: #7eb5cd;
+}
+
+/* Píldoras con lo que se va a guardar (tocarlas abre su selector). */
+.modal-box-quick .qc-valores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.modal-box-quick .qc-valores[hidden] {
+  display: none;
+}
+
+.modal-box-quick .qc-valor {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.modal-box-quick .qc-valor .lucide {
+  width: 14px;
+  height: 14px;
+  color: var(--text-secondary);
+}
+
+.modal-box-quick .qc-valor--prio .lucide {
+  color: var(--c-overdue);
+}
+
+.modal-box-quick .qc-valor-punto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot-color);
+}
+
+.modal-box-quick .qc-pista {
+  margin: 9px 2px 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-tertiary);
+}
+
+.modal-box-quick .qc-pista b {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Pie: botones redondos de cada campo y «Añadir». */
+.modal-box-quick .quick-capture-footer,
+:root[data-theme="light"] .modal-box-quick .quick-capture-footer {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.modal-box-quick :is(.qc-date-picker, .qc-list-picker, .qc-recur-picker) {
+  display: inline-flex;
+  position: relative;
+}
+
+.modal-box-quick .qc-herr {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.modal-box-quick .qc-herr .lucide {
+  width: 20px;
+  height: 20px;
+}
+
+.modal-box-quick .qc-herr:hover {
+  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+}
+
+/* Con valor puesto, el botón se tiñe del acento (la bandera, de rojo). */
+.modal-box-quick .qc-herr.active {
+  background: var(--accent-tint);
+  color: var(--c-primary-600);
+}
+
+:root[data-theme="dark"] .modal-box-quick .qc-herr.active {
+  color: var(--c-primary-300);
+}
+
+.modal-box-quick .qc-herr--prio.active,
+:root[data-theme="dark"] .modal-box-quick .qc-herr--prio.active {
+  background: color-mix(in srgb, var(--c-overdue) 12%, transparent);
+  color: var(--c-overdue);
+}
+
+/* La lista siempre tiene valor (adónde va): su botón no se tiñe. */
+.modal-box-quick .qc-list-trigger.active,
+:root[data-theme="dark"] .modal-box-quick .qc-list-trigger.active {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.modal-box-quick .qc-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.modal-box-quick .quick-capture-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  margin-left: auto;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 650;
+  background: var(--c-primary-500);
+  color: var(--accent-on);
+  box-shadow: 0 4px 10px -4px rgba(62, 67, 42, 0.6);
+}
+
+.modal-box-quick .quick-capture-submit .lucide {
+  width: 17px;
+  height: 17px;
+}
+
+.modal-box-quick .quick-capture-submit:disabled {
+  background: var(--c-primary-500);
+  color: var(--accent-on);
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+/* Móvil: la hoja de siempre (sube desde abajo, con su asa), con el
+   contenido a los márgenes de la maqueta. */
+@media (max-width: 768px) {
+  .modal-box-quick {
+    width: 100%;
+    padding: 0 16px max(14px, env(safe-area-inset-bottom, 0px));
+    border-radius: 24px 24px 0 0;
+    margin: 0;
+  }
+
+  .modal-box-quick::before {
+    margin: 9px auto 10px;
+  }
+
+  .modal-box-quick .quick-capture-input {
+    width: 100%;
+    margin: 0;
+    /* 16px como mínimo: por debajo, iOS hace zoom al enfocar. */
+    font-size: 17px;
+  }
+}

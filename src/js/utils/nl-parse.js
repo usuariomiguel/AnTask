@@ -294,3 +294,26 @@ export function parseNaturalLanguage(rawInput) {
 
   return { text: cleaned, dueDate, priority, recurDays };
 }
+
+/**
+ * Dónde está, en el texto tal cual, cada trozo que el parser reconoce,
+ * para resaltarlo mientras se escribe (captura rápida). Solo lee: usa las
+ * mismas funciones que parseNaturalLanguage y no cambia lo que se
+ * entiende. Si parseNaturalLanguage descarta un dato (p. ej. porque el
+ * texto es solo tokens), aquí tampoco se marca.
+ *
+ * @param {string} rawInput
+ * @returns {{tipo: "fecha"|"repetir"|"prio", inicio: number, fin: number}[]}
+ */
+export function nlRangos(rawInput) {
+  if (!rawInput || typeof rawInput !== "string") return [];
+  const parsed = parseNaturalLanguage(rawInput);
+  const out = [];
+  const r = parsed.recurDays ? parseRecurrence(rawInput) : null;
+  if (r) out.push({ tipo: "repetir", inicio: r.index, fin: r.index + r.removed.length });
+  const d = parsed.dueDate ? parseDate(rawInput) : null;
+  if (d) out.push({ tipo: "fecha", inicio: d.index, fin: d.index + d.removed.length });
+  const p = parsed.priority ? parsePriority(rawInput) : null;
+  if (p) out.push({ tipo: "prio", inicio: p.index, fin: p.index + p.removed.length });
+  return out.sort(function (a, b) { return a.inicio - b.inicio; });
+}

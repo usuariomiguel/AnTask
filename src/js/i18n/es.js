@@ -418,7 +418,10 @@ export const es = {
   "quick_capture.placeholder":"p. ej. Llamar a pablo mañana",
   "quick_capture.hint_type":          "Escribe",
   "quick_capture.hint_autocomplete":  "para autocompletar",
-  "quick_capture.submit":     "Añadir tarea",
+  "quick_capture.submit":     "Añadir",
+  "quick_capture.hint_empty": "Escribe «mañana», «#lista» o «p1» y se entiende solo.",
+  "quick_capture.saved_as":   "Se guarda como {t}.",
+  "quick_capture.also":       "También entiende «cada lunes», «en 3 días» o «cada mes».",
   "quick_capture.added_to":   "Añadida a",
 
   // ── Importar / exportar ───────────────────────────────────

@@ -1,4 +1,4 @@
-// Captura rápida: los chips laten al detectar fecha, prioridad o lista en
+// Captura rápida: los botones del pie laten al detectar fecha, prioridad o lista en
 // el texto; la lista de destino late en la barra lateral si no es la abierta;
 // y la barra de captura desde Hoy lleva a la lista donde ha ido la tarea
 // (antes, siempre al Inbox).
@@ -28,8 +28,8 @@ test("los chips laten al detectar el texto", async ({ page }) => {
     window.__latidos = [];
     const original = Element.prototype.animate;
     Element.prototype.animate = function (...args) {
-      if (this.classList && this.classList.contains("qc-chip")) {
-        window.__latidos.push(["qc-date-trigger", "qc-chip--high", "qc-recur-trigger", "qc-list-trigger"].find((c) => this.classList.contains(c)));
+      if (this.classList && this.classList.contains("qc-herr")) {
+        window.__latidos.push(["qc-date-trigger", "qc-herr--prio", "qc-recur-trigger", "qc-list-trigger"].find((c) => this.classList.contains(c)));
       }
       return original.apply(this, args);
     };
@@ -44,7 +44,7 @@ test("los chips laten al detectar el texto", async ({ page }) => {
   await campo.pressSequentially(" p1");
   await campo.pressSequentially(" #Trabajo");
   await page.waitForTimeout(200);
-  expect(await latidos()).toEqual(["qc-date-trigger", "qc-chip--high", "qc-list-trigger"]);
+  expect(await latidos()).toEqual(["qc-date-trigger", "qc-herr--prio", "qc-list-trigger"]);
   // Seguir escribiendo sin cambiar nada no vuelve a latir.
   await campo.pressSequentially(" ya");
   await page.waitForTimeout(200);

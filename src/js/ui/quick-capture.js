@@ -11,8 +11,8 @@
 
 import { createModalBase, closeModal } from "./modal.js";
 import { escHtml } from "../utils/html.js";
-import { parseNaturalLanguage } from "../utils/nl-parse.js";
-import { buildNLChipsHTML, formatRecurLabel, formatDueLabel } from "../utils/nl-chips.js";
+import { parseNaturalLanguage, nlRangos } from "../utils/nl-parse.js";
+import { formatRecurLabel, formatDueLabel } from "../utils/nl-chips.js";
 import { t, getLang } from "../i18n/index.js";
 import { projectColor } from "../utils/project-color.js";
 import { isSimpleMobile } from "./mode.js";
@@ -110,70 +110,60 @@ export function showQuickCapture(deps) {
   let selectedId    = project.id;
   let manualPick    = false;   // true en cuanto se elige una lista a mano
 
+  // Hoja de la maqueta «hormiga» (movil.html, #captura), también en el PC:
+  // la hormiga posada encima, el campo con lo reconocido resaltado mientras
+  // se escribe, debajo las píldoras con lo que se va a guardar y una pista,
+  // y al pie los botones de cada campo y «Añadir». Sin cabecera: se cierra
+  // con Esc o tocando fuera. Los disparadores conservan sus clases (y su
+  // etiqueta, oculta, que les da nombre accesible) porque el resto del
+  // módulo los busca por ellas.
+  const herr = function (cls, icono, etiquetaCls, etiqueta, extra) {
+    return '<button type="button" class="qc-herr ' + cls + '"' + (extra || "") + '>' +
+      '<i data-lucide="' + icono + '"></i>' +
+      '<span class="qc-oculto ' + etiquetaCls + '">' + etiqueta + '</span>' +
+    '</button>';
+  };
+  const hormigaSvg = document.querySelector(".capture-bar-hormiga");
   box.innerHTML =
-    '<div class="quick-capture-header">' +
-      '<span class="quick-capture-title">' + t("quick_capture.title") + '</span>' +
-      '<span class="quick-capture-spacer"></span>' +
-      '<span class="quick-capture-kbd-hint">' +
-        '<span class="qc-kbd">Ctrl</span><span class="qc-kbd-plus">+</span>' +
-        '<span class="qc-kbd">⇧</span><span class="qc-kbd-plus">+</span>' +
-        '<span class="qc-kbd qc-kbd--wide">' + t("kbd.space") + '</span>' +
-      '</span>' +
-      '<button type="button" class="quick-capture-close" aria-label="' + t("modal.close") + '"><i data-lucide="x"></i></button>' +
+    '<span class="qc-hormiga" aria-hidden="true">' + (hormigaSvg ? hormigaSvg.outerHTML : "") + '</span>' +
+    '<div class="qc-campo">' +
+      '<div class="qc-resaltado" aria-hidden="true"></div>' +
+      '<input class="quick-capture-input" type="text" maxlength="120" autocomplete="off"' +
+        ' aria-label="' + t("quick_capture.title") + '"' +
+        ' placeholder="' + t("quick_capture.placeholder") + '" />' +
     '</div>' +
-    '<input class="quick-capture-input" type="text" maxlength="120" autocomplete="off"' +
-      ' placeholder="' + t("quick_capture.placeholder") + '" />' +
-    '<div class="quick-capture-preview nl-preview" hidden></div>' +
-    '<div class="quick-capture-chips">' +
-      '<div class="qc-date-picker">' +
-        '<button type="button" class="qc-chip qc-date-trigger" aria-expanded="false" aria-haspopup="dialog">' +
-          '<i data-lucide="calendar"></i><span class="qc-date-label">' + t("detail.due_date") + '</span>' +
-        '</button>' +
-      '</div>' +
-      // Prioridad: solo en modo completo — el simple se limita a fecha/repetir.
-      (simple ? "" :
-        '<span class="qc-chip-sep"></span>' +
-        // Ya no hay niveles: un único chip que marca "importante" (bandera roja).
-        '<button type="button" class="qc-chip qc-chip--high" data-prio="high"><i data-lucide="flag"></i>' + t("detail.priority_important") + '</button>'
-      ) +
-      '<span class="qc-chip-sep"></span>' +
-      '<div class="qc-recur-picker">' +
-        '<button type="button" class="qc-chip qc-recur-trigger" aria-expanded="false" aria-haspopup="listbox">' +
-          '<i data-lucide="repeat"></i><span class="qc-recur-label">' + t("detail.recur") + '</span>' +
-        '</button>' +
-      '</div>' +
-      // Selector de lista: solo en modo completo.
-      (simple ? "" :
-        '<span class="qc-chip-sep"></span>' +
-        '<div class="qc-list-picker">' +
-          '<button type="button" class="qc-chip qc-list-trigger" aria-expanded="false" aria-haspopup="listbox">' +
-            '<span class="qc-list-dot"></span><span class="qc-list-label"></span><i data-lucide="chevron-down" class="qc-list-caret"></i>' +
-          '</button>' +
-        '</div>'
-      ) +
-    '</div>' +
+    '<div class="qc-valores" hidden></div>' +
+    '<p class="qc-pista"></p>' +
     '<div class="quick-capture-footer">' +
-      // Solo visible en móvil: en la hoja deslizante el aspa de la cabecera
-      // no se ve, así que la salida es un botón de texto como en v1.
-      '<button type="button" class="quick-capture-cancel">' + t("modal.cancel") + '</button>' +
-      '<span class="quick-capture-hint">' +
-        '<span class="qc-hint-word">' + t("quick_capture.hint_type") + '</span>' +
-        (getLang() === "en"
-          ? (simple ? '<code>today</code><code>every 2 days</code>' : '<code>today</code><code>#list</code><code>p1</code>')
-          : (simple ? '<code>hoy</code><code>cada 2 días</code>' : '<code>hoy</code><code>#lista</code><code>p1</code>')) +
-        '<span class="qc-hint-word">' + t("quick_capture.hint_autocomplete") + '</span>' +
-      '</span>' +
+      '<div class="qc-date-picker">' +
+        herr("qc-date-trigger", "calendar", "qc-date-label", t("detail.due_date"), ' aria-expanded="false" aria-haspopup="dialog"') +
+      '</div>' +
+      (simple ? "" :
+        '<div class="qc-list-picker">' +
+          '<button type="button" class="qc-herr qc-list-trigger" aria-expanded="false" aria-haspopup="listbox">' +
+            '<i data-lucide="tag"></i>' +
+            '<span class="qc-oculto"><span class="qc-list-dot"></span><span class="qc-list-label"></span></span>' +
+          '</button>' +
+        '</div>') +
+      '<div class="qc-recur-picker">' +
+        herr("qc-recur-trigger", "repeat", "qc-recur-label", t("detail.recur"), ' aria-expanded="false" aria-haspopup="listbox"') +
+      '</div>' +
+      (simple ? "" :
+        '<button type="button" class="qc-herr qc-herr--prio" data-prio="high" aria-label="' + t("detail.priority_important") + '">' +
+          '<i data-lucide="flag"></i>' +
+        '</button>') +
       '<span class="quick-capture-spacer"></span>' +
       '<button type="button" class="quick-capture-submit" disabled>' +
-        '<span>' + t("quick_capture.submit") + '</span>' +
-        '<span class="qc-kbd qc-kbd--accent">↵</span>' +
+        '<i data-lucide="arrow-right"></i><span>' + t("quick_capture.submit") + '</span>' +
       '</button>' +
     '</div>';
 
   if (window.lucide) window.lucide.createIcons({ nodes: [box] });
 
   const input        = box.querySelector(".quick-capture-input");
-  const preview      = box.querySelector(".quick-capture-preview");
+  const resaltado    = box.querySelector(".qc-resaltado");
+  const valores      = box.querySelector(".qc-valores");
+  const pista        = box.querySelector(".qc-pista");
   const dateTrigger  = box.querySelector(".qc-date-trigger");
   const dateLabel    = box.querySelector(".qc-date-label");
   const prioBtns     = box.querySelectorAll("[data-prio]");
@@ -470,23 +460,8 @@ export function showQuickCapture(deps) {
     if (!manualPick) selectedId = hashMatch ? hashMatch.project.id : project.id;
     const resolved = findList(selectedId);
 
-    // píldoras detectadas en el texto (solo si no hay override manual del mismo campo)
     const parsed = parseNaturalLanguage(raw);
-    const chips = [];
-    if (parsed.dueDate && !dueOverride) chips.push(buildNLChipsHTML({ dueDate: parsed.dueDate })[0]);
-    if (hashMatch && manualPick) {
-      chips.push('<span class="nl-chip nl-chip-list"><span class="nl-chip-hash">#</span>' + escHtml(hashMatch.project.name) + '</span>');
-    }
-    if (!simple && parsed.priority && !prioOverride) chips.push(buildNLChipsHTML({ priority: parsed.priority })[0]);
-    if (parsed.recurDays && recurOverride == null) chips.push(buildNLChipsHTML({ recurDays: parsed.recurDays })[0]);
-    if (chips.length) {
-      preview.hidden = false;
-      preview.innerHTML = chips.join("");
-      if (window.lucide) window.lucide.createIcons({ nodes: [preview] });
-    } else {
-      preview.hidden = true;
-      preview.innerHTML = "";
-    }
+    pintarResaltado(raw, hashMatch);
 
     const finalPrio  = prioOverride || parsed.priority;
     const finalRecur = recurOverride != null ? recurOverride : parsed.recurDays;
@@ -511,10 +486,68 @@ export function showQuickCapture(deps) {
       listTrigger.style.setProperty("--dot-color", projectColor(resolved));
     }
 
+    // Píldoras con lo que se va a guardar: tocarlas abre su selector. La
+    // lista sale siempre (dice adónde va la tarea); el resto, si hay valor.
+    const pildoras = [];
+    if (finalDue) pildoras.push('<button type="button" class="qc-valor" data-abre="fecha"><i data-lucide="calendar"></i>' + escHtml(formatDueLabel(finalDue)) + '</button>');
+    if (!simple) pildoras.push('<button type="button" class="qc-valor" data-abre="lista" style="--dot-color:' + escHtml(projectColor(resolved)) + '"><span class="qc-valor-punto"></span>' + escHtml(resolved.name) + '</button>');
+    if (!simple && finalPrio === "high") pildoras.push('<button type="button" class="qc-valor qc-valor--prio" data-abre="prio"><i data-lucide="flag"></i>' + t("detail.priority_important") + '</button>');
+    if (finalRecur) pildoras.push('<button type="button" class="qc-valor" data-abre="repetir"><i data-lucide="repeat"></i>' + escHtml(formatRecurLabel(finalRecur)) + '</button>');
+    valores.innerHTML = pildoras.join("");
+    valores.hidden = pildoras.length === 0;
+    if (window.lucide) window.lucide.createIcons({ nodes: [valores] });
+
+    // Pista: con algo reconocido, cómo se guardará el título; si no, qué
+    // se puede escribir.
+    const sinLista = hashMatch ? _stripRange(raw, hashMatch.start, hashMatch.end) : raw;
+    const titulo = parseNaturalLanguage(sinLista).text;
+    const entendido = raw.trim() && titulo && titulo !== raw.trim().replace(/\s+/g, " ");
+    pista.innerHTML = entendido
+      ? t("quick_capture.saved_as").replace("{t}", "<b>«" + escHtml(titulo) + "»</b>") + " " + t("quick_capture.also")
+      : t("quick_capture.hint_empty");
+
     submitBtn.disabled = raw.trim().length === 0;
   }
 
+  /** Copia del texto detrás del campo, con lo reconocido en color. El
+   *  texto del campo va transparente (se ve el cursor), así que lo que se
+   *  lee es esta copia; se desplaza a la par cuando el texto no cabe. */
+  function pintarResaltado(raw, hashMatch) {
+    const rangos = nlRangos(raw).slice();
+    if (hashMatch) {
+      // Sin el espacio de delante que _detectHashList incluye en el trozo.
+      const ini = raw[hashMatch.start] === "#" ? hashMatch.start : hashMatch.start + 1;
+      rangos.push({ tipo: "lista", inicio: ini, fin: hashMatch.end });
+      rangos.sort(function (a, b) { return a.inicio - b.inicio; });
+    }
+    let html = "", pos = 0;
+    rangos.forEach(function (r) {
+      if (r.inicio < pos) return; // solapado con el anterior
+      html += escHtml(raw.slice(pos, r.inicio));
+      const estilo = r.tipo === "lista" && hashMatch ? ' style="--tok-color:' + escHtml(projectColor(hashMatch.project)) + '"' : "";
+      html += '<span class="qc-tok qc-tok--' + r.tipo + '"' + estilo + '>' + escHtml(raw.slice(r.inicio, r.fin)) + "</span>";
+      pos = r.fin;
+    });
+    html += escHtml(raw.slice(pos));
+    resaltado.innerHTML = html;
+    resaltado.scrollLeft = input.scrollLeft;
+  }
+
   input.addEventListener("input", render);
+  input.addEventListener("scroll", function () { resaltado.scrollLeft = input.scrollLeft; });
+  // El cursor mueve el scroll del campo sin evento «input».
+  ["keyup", "click", "select"].forEach(function (ev) {
+    input.addEventListener(ev, function () { resaltado.scrollLeft = input.scrollLeft; });
+  });
+  valores.addEventListener("click", function (e) {
+    const b = e.target.closest("[data-abre]");
+    if (!b) return;
+    const que = b.dataset.abre;
+    if (que === "fecha") dateTrigger.click();
+    else if (que === "lista" && listTrigger) listTrigger.click();
+    else if (que === "repetir") recurTrigger.click();
+    else if (que === "prio") { const pb = box.querySelector("[data-prio]"); if (pb) pb.click(); }
+  });
   prioBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
       const p = btn.dataset.prio;
@@ -566,10 +599,6 @@ export function showQuickCapture(deps) {
   }
 
   overlay._cancel = close;
-  const closeBtn = box.querySelector(".quick-capture-close");
-  if (closeBtn) closeBtn.addEventListener("click", close);
-  const cancelBtn = box.querySelector(".quick-capture-cancel");
-  if (cancelBtn) cancelBtn.addEventListener("click", close);
   submitBtn.addEventListener("click", submit);
 
   input.addEventListener("keydown", function (e) {
