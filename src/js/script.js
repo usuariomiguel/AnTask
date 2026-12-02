@@ -1477,7 +1477,7 @@ function _filterPanelSections() {
   if (!panel) return [];
   return Array.prototype.map.call(panel.querySelectorAll(".filter-panel-section"), function(sec) {
     const headEl = sec.querySelector(".filter-panel-label");
-    const options = Array.prototype.map.call(sec.querySelectorAll("[data-filter]"), function(b) {
+    const options = Array.prototype.map.call(sec.querySelectorAll("[data-filter]:not([hidden])"), function(b) {
       const value = "filter:" + b.dataset.filter;
       return {
         value: value,
@@ -3957,6 +3957,11 @@ function renderTasks() {
   // que no hacen nada.
   var filterSegments = document.getElementById("filter-segments");
   if (filterSegments) filterSegments.classList.toggle("filter-segments--off", activeView === "habits" || activeView === "activity" || activeView === "notes");
+  // «Sin fecha» no tiene sentido en Hoy desde que Hoy no enseña las tareas
+  // sin fecha (v2.56.0): la opción se esconde ahí y se queda en el Inbox y
+  // en las listas.
+  var optSinFecha = document.querySelector('#filter-panel [data-filter="nodate"]');
+  if (optSinFecha) optSinFecha.hidden = activeView === "today";
   // Los de Actividad se pintan de nuevo en cada render; y en Hábitos, sin
   // nada que filtrar, la caja de filtros entera sobra.
   var filaFiltros = document.getElementById("list-filter-row");
