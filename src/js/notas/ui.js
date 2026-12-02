@@ -12,6 +12,20 @@ import { createSheetBase, closeSheet, sheetPick } from "../ui/sheet.js";
 
 const RE_CASILLA = /^- \[( |x|X)\] (.*?)(?:\s\{t:([\w-]+)\})?\s*$/;
 
+/** Cierre del editor abierto (para cambiar de nota o salir de la vista). */
+let cerrarActual = null;
+/** Id de la nota abierta en el panel de PC (para marcar su tarjeta). */
+let abiertaId = null;
+
+/**
+ * Cierra la nota abierta, si la hay, guardando lo pendiente.
+ * @param {boolean} [sinRepintar] — al cambiar de vista o abrir una tarea,
+ *   quien llama ya repinta.
+ */
+export function cerrarNotaAbierta(sinRepintar) {
+  if (cerrarActual) cerrarActual(sinRepintar);
+}
+
 /**
  * Separa el cuerpo en texto libre y casillas.
  * @param {string} body
@@ -107,7 +121,7 @@ export function pintarVista(host, ctx, pestana) {
         '<button type="button" class="nota-casilla" data-casilla="' + i + '" aria-pressed="' + ok + '" aria-label="' + esc(it.text) + '"><i data-lucide="check"></i></button>' +
         '<span class="nota-item-texto">' + esc(it.text) + "</span></li>";
     }).join("");
-    return '<article class="nota-tarjeta' + (n.pinned ? " nota-tarjeta--fijada" : "") + '" data-nota-id="' + esc(n.id) + '" tabindex="0">' +
+    return '<article class="nota-tarjeta' + (n.pinned ? " nota-tarjeta--fijada" : "") + (n.id === abiertaId ? " nota-tarjeta--abierta" : "") + '" data-nota-id="' + esc(n.id) + '" tabindex="0">' +
       (n.pinned ? '<span class="nota-cinta" aria-hidden="true"></span>' : "") +
       '<h3 class="nota-tit">' + esc(titulo) + "</h3>" +
       (textoPrevio.trim() ? '<p class="nota-texto">' + esc(textoPrevio.trim().slice(0, 280)) + "</p>" : "") +
@@ -164,6 +178,7 @@ export function pintarVista(host, ctx, pestana) {
       ctx.repintar();
       return;
     }
+    if (nota.id === abiertaId) { cerrarNotaAbierta(); return; }
     abrirNota(nota, ctx);
   });
   li.addEventListener("keydown", function (e) {
@@ -192,14 +207,22 @@ export function abrirNota(nota, ctx) {
   let texto = p.texto;
   let items = p.items;
 
+  // Otra nota abierta: se guarda y se cierra antes (sin repintar: lo hace
+  // esta al abrirse).
+  if (cerrarActual) cerrarActual(true, true);
+
+  // Móvil: hoja desde abajo. PC: la columna derecha, como el detalle de
+  // una tarea (ctx.panelNota la abre y devuelve el hueco vacío).
   const movil = ctx.esMovil();
-  const base = movil ? createSheetBase() : createModalBase();
-  const overlay = base.overlay;
-  const caja = movil ? base.sheet : base.box;
+  const panel = movil ? null : ctx.panelNota.abrir();
+  const base = panel ? null : (movil ? createSheetBase() : createModalBase());
+  const overlay = base ? base.overlay : null;
+  const caja = panel || (movil ? base.sheet : base.box);
   caja.classList.add("nota-editor");
-  if (!movil) caja.classList.add("modal-box");
+  if (!movil && !panel) caja.classList.add("modal-box");
   let cerrada = false;
   let timer = null;
+  abiertaId = panel ? actual.id : null;
 
   function vacia() {
     return !actual.title.trim() && !texto.trim() && !items.some(function (it) { return it.text.trim(); });
@@ -222,14 +245,30 @@ export function abrirNota(nota, ctx) {
     timer = setTimeout(guardarYa, 400);
   }
 
-  function cerrar() {
+  /** Quita el editor de la pantalla (hoja, modal o panel). */
+  function retirar(paraOtra) {
+    cerrada = true;
+    if (cerrarActual === cerrar) cerrarActual = null;
+    abiertaId = null;
+    if (panel) {
+      caja.removeEventListener("keydown", alEsc);
+      // Si se abre otra nota, el panel se queda abierto y solo se vacía.
+      ctx.panelNota.cerrar(!!paraOtra);
+    } else {
+      (movil ? closeSheet : closeModal)(overlay);
+    }
+  }
+  function cerrar(sinRepintar, paraOtra) {
     if (cerrada) return;
     if (timer) guardarYa();
-    cerrada = true;
-    (movil ? closeSheet : closeModal)(overlay);
-    ctx.repintar();
+    retirar(paraOtra);
+    if (!sinRepintar) ctx.repintar();
   }
-  overlay._cancel = cerrar;
+  cerrarActual = cerrar;
+  if (overlay) overlay._cancel = function () { cerrar(); };
+  // En el panel no hay velo: Esc lo cierra desde dentro.
+  function alEsc(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); cerrar(); } }
+  if (panel) caja.addEventListener("keydown", alEsc);
 
   function filaItem(it, i) {
     const ok = hecha(it, ctx);
@@ -406,16 +445,16 @@ export function abrirNota(nota, ctx) {
       return;
     }
     if (acc === "borrar") {
-      if (!creada) { cerrada = true; (movil ? closeSheet : closeModal)(overlay); return; }
+      if (!creada) { clearTimeout(timer); timer = null; retirar(); ctx.repintar(); return; }
       const ok = await ctx.confirmar(t("notas.confirm_delete"), t("modal.delete"));
       if (!ok) return;
       clearTimeout(timer); timer = null;
       ctx.borrar(actual.id);
-      cerrada = true;
-      (movil ? closeSheet : closeModal)(overlay);
+      retirar();
       ctx.repintar();
     }
   });
 
+  if (panel) ctx.repintar();
   setTimeout(function () { (nueva ? titulo : area).focus(); }, 60);
 }

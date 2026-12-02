@@ -17342,3 +17342,43 @@ body.hoy-arrastrando * {
     white-space: normal;
   }
 }
+
+/* ─── NOTA EN EL PANEL LATERAL (PC) ─────────────────────────────
+   Como la maqueta: la nota abierta ocupa la columna derecha, la del
+   detalle de las tareas, algo más ancha (400px) porque es para escribir.
+   El editor es el mismo que la hoja del móvil (.nota-editor). */
+.nota-panel {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  .task-detail-wrap.task-detail-wrap--open.task-detail-wrap--nota {
+    width: 400px;
+  }
+
+  .task-detail-wrap--nota .task-detail-panel {
+    display: none !important;
+  }
+
+  .task-detail-wrap--nota .nota-panel {
+    display: flex;
+    flex-direction: column;
+    width: 400px;
+    min-width: 400px;
+    height: 100%;
+    padding: 18px 22px 18px;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    border-radius: inherit;
+  }
+
+  .task-detail-wrap--nota .nota-panel .nota-ed-titulo {
+    font-size: 26px;
+  }
+
+  /* La tarjeta de la nota abierta, marcada como la fila de una tarea. */
+  .nota-tarjeta--abierta {
+    outline: 2px solid var(--c-primary-500);
+    outline-offset: -1px;
+  }
+}

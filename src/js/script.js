@@ -76,7 +76,7 @@ import {
 } from "./activity/model.js";
 import { filaActividadHTML, etiquetaDia } from "./activity/render.js";
 import { sanitizeNotas, unirNotas, purgarLapidas, notasVisibles, firmaNotas } from "./notas/model.js";
-import { pintarVista as pintarVistaNotas, abrirNota } from "./notas/ui.js";
+import { pintarVista as pintarVistaNotas, abrirNota, cerrarNotaAbierta } from "./notas/ui.js";
 import {
   IMPORTANT_LABEL,
   RECUR_LABEL,
@@ -1646,8 +1646,10 @@ function activateProject(id) {
 function _marcarVistaHoy(esHoy) {
   if (ctrlBar) ctrlBar.classList.toggle("ctrl-bar--hoy", esHoy);
   // Lo llaman todas las vistas al abrirse: aquí se quita también la marca
-  // de Notas, que activateNotesView vuelve a poner.
+  // de Notas, que activateNotesView vuelve a poner, y se cierra la nota
+  // abierta en el panel.
   if (ctrlBar) ctrlBar.classList.remove("ctrl-bar--notas");
+  cerrarNotaAbierta(true);
   var txt = document.getElementById("capture-bar-text");
   if (txt) {
     var clave = esHoy ? "capture.bar_hint_today" : "capture.bar_hint";
@@ -1879,6 +1881,25 @@ function _notasCtx() {
     },
     toast: _showQuickToast,
     confirmar: modalConfirm,
+    /** PC: la nota en la columna derecha, en lugar del detalle de tarea. */
+    panelNota: {
+      abrir: function() {
+        var wrap = _detailPanelEls.wrap, host = document.getElementById("nota-panel");
+        if (!wrap || !host) return null;
+        if (openDetailTaskId || openDetailHabitId) closeTaskDetail();
+        host.innerHTML = "";
+        host.className = "nota-panel";
+        wrap.classList.add("task-detail-wrap--open", "task-detail-wrap--nota");
+        return host;
+      },
+      cerrar: function(paraOtra) {
+        var host = document.getElementById("nota-panel");
+        if (host) { host.innerHTML = ""; host.className = "nota-panel"; }
+        if (paraOtra) return;
+        var wrap = _detailPanelEls.wrap;
+        if (wrap) wrap.classList.remove("task-detail-wrap--open", "task-detail-wrap--nota");
+      },
+    },
     esMovil: _esMovil,
     repintar: function() { renderSidebar(); if (activeView === "notes") renderTasks(); },
   };
@@ -5058,6 +5079,7 @@ function _getOpenDetailTask() {
 }
 
 function openTaskDetail(taskId, projectId) {
+  cerrarNotaAbierta(true);
   // Abrir con el panel ya abierto es cambiar de tarea, no un relevo con
   // el rail: ahí no hay nada que retirar.
   var yaAbierto = Boolean(_detailPanelEls.wrap)
@@ -5919,6 +5941,7 @@ function _ponerFrecuencia(habit, n) {
 function _abrirDetalleHabito(habit) {
   var els = _detailPanelEls;
   if (!els.wrap) return;
+  cerrarNotaAbierta(true);
   // Pulsar el que ya está abierto lo cierra, como con las tareas.
   if (openDetailHabitId === habit.id) { closeTaskDetail(); return; }
   var yaAbierto = els.wrap.classList.contains("task-detail-wrap--open");
