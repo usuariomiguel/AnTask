@@ -104,6 +104,67 @@ function hormigaSvg() {
   return h ? h.outerHTML.replace("capture-bar-hormiga", "nota-hormiga") : "";
 }
 
+/**
+ * PC: desplegable anclado al botón, el mismo de «Lista» en el detalle de una
+ * tarea (punto de color y ✓ en la elegida). Devuelve el id elegido, "" para
+ * «Sin lista», o null si se cierra sin elegir.
+ * @param {HTMLElement} ancla
+ * @param {{value: string, label: string, color: string, active: boolean}[]} opciones
+ * @param {(s: string) => string} esc
+ * @returns {Promise<string|null>}
+ */
+function desplegableLista(ancla, opciones, esc) {
+  return new Promise(function (resolve) {
+    const pop = document.createElement("div");
+    pop.className = "field-popover field-popover--narrow field-popover--fixed nota-popover";
+    pop.setAttribute("role", "listbox");
+    pop.innerHTML = '<div class="field-popover-list">' + opciones.map(function (o) {
+      return '<button type="button" class="field-popover-row' + (o.active ? " active" : "") + '" data-v="' + esc(o.value) + '"' +
+        ' role="option" aria-selected="' + o.active + '" style="--dot-color:' + esc(o.color) + '">' +
+        '<span class="field-popover-row-dot"></span>' +
+        '<span class="field-popover-row-label">' + esc(o.label) + "</span>" +
+        (o.active ? '<i data-lucide="check"></i>' : "") +
+      "</button>";
+    }).join("") + "</div>";
+    document.body.appendChild(pop);
+    if (window.lucide) window.lucide.createIcons({ nodes: [pop] });
+
+    // Debajo del botón (o encima si no cabe), sin salirse de la pantalla.
+    const M = 8, r = ancla.getBoundingClientRect();
+    pop.style.position = "fixed";
+    pop.style.overflowY = "auto";
+    const w = pop.offsetWidth || 220;
+    pop.style.left = Math.max(M, Math.min(r.left, window.innerWidth - w - M)) + "px";
+    const abajo = window.innerHeight - r.bottom - M, arriba = r.top - M;
+    if (abajo >= Math.min(320, pop.scrollHeight) || abajo >= arriba) {
+      pop.style.top = (r.bottom + 4) + "px";
+      pop.style.maxHeight = Math.min(320, abajo) + "px";
+    } else {
+      pop.style.bottom = (window.innerHeight - r.top + 4) + "px";
+      pop.style.maxHeight = Math.min(320, arriba) + "px";
+    }
+    ancla.setAttribute("aria-expanded", "true");
+
+    function fin(v) {
+      document.removeEventListener("mousedown", fuera, true);
+      document.removeEventListener("keydown", tecla, true);
+      ancla.setAttribute("aria-expanded", "false");
+      pop.remove();
+      resolve(v);
+    }
+    function fuera(e) { if (!pop.contains(e.target) && !ancla.contains(e.target)) fin(null); }
+    function tecla(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fin(null); } }
+    pop.addEventListener("click", function (e) {
+      const b = e.target.closest("[data-v]");
+      if (b) fin(b.dataset.v);
+    });
+    setTimeout(function () {
+      document.addEventListener("mousedown", fuera, true);
+      document.addEventListener("keydown", tecla, true);
+    }, 0);
+  });
+}
+
 /* ─────────────────────────── Vista ─────────────────────────── */
 
 /**
@@ -454,11 +515,21 @@ export function abrirNota(nota, ctx) {
       return;
     }
     if (acc === "lista") {
-      const opciones = [{ value: "", icon: "circle-slash", label: esc(t("notas.no_list")), active: !actual.listId }]
-        .concat(ctx.listas().map(function (l) {
-          return { value: l.id, icon: "tag", label: esc(ctx.nombreLista(l)), active: l.id === actual.listId };
-        }));
-      const v = await sheetPick(esc(t("detail.list")), [{ options: opciones }]);
+      // Abierto: un segundo clic en el botón lo cierra (lo hace «fuera»).
+      if (b.getAttribute("aria-expanded") === "true") return;
+      let v;
+      if (movil) {
+        const opciones = [{ value: "", icon: "circle-slash", label: esc(t("notas.no_list")), active: !actual.listId }]
+          .concat(ctx.listas().map(function (l) {
+            return { value: l.id, icon: "tag", label: esc(ctx.nombreLista(l)), active: l.id === actual.listId };
+          }));
+        v = await sheetPick(esc(t("detail.list")), [{ options: opciones }]);
+      } else {
+        v = await desplegableLista(b, [{ value: "", label: t("notas.no_list"), color: "transparent", active: !actual.listId }]
+          .concat(ctx.listas().map(function (l) {
+            return { value: l.id, label: ctx.nombreLista(l), color: ctx.colorLista(l), active: l.id === actual.listId };
+          })), esc);
+      }
       if (v === null) return;
       actual.listId = v || null;
       pintarCab();
