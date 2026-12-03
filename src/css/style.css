@@ -17119,3 +17119,31 @@ body.hoy-arrastrando * {
     padding-top: 6px;
   }
 }
+
+/* La barra de arriba de la nota (lista, fijar, archivar, eliminar, cerrar)
+   se queda fija al desplazar: con fondo de papel, el texto pasa por debajo.
+   Los márgenes negativos la estiran hasta los bordes de la caja, por encima
+   de su relleno. */
+.nota-editor .nota-ed-cab {
+  position: sticky;
+  z-index: 3;
+  background-color: var(--capa-canvas);
+  background-image: var(--papel-motas);
+  background-size: 320px 320px;
+}
+
+/* PC: el panel lateral (relleno 18px arriba, 22px a los lados). */
+.task-detail-wrap--nota .nota-panel .nota-ed-cab {
+  top: -18px;
+  margin: -18px -22px 4px;
+  padding: 18px 22px 8px;
+}
+
+/* Móvil: la hoja (sin relleno arriba, 20px a los lados). */
+@media (max-width: 768px) {
+  .modal-sheet.nota-editor .nota-ed-cab {
+    top: 0;
+    margin: 0 -20px 4px;
+    padding: 8px 20px;
+  }
+}
