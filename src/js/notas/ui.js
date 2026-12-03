@@ -425,7 +425,17 @@ export function abrirNota(nota, ctx) {
   const area = caja.querySelector(".nota-ed-texto");
   titulo.value = actual.title;
   area.value = texto;
-  function crecer() { area.style.height = "auto"; area.style.height = Math.max(120, area.scrollHeight) + "px"; }
+  // El campo crece con lo escrito. Para medirse se encoge un instante a
+  // «auto»: con la nota desplazada, la caja se quedaba corta, el navegador
+  // subía la vista y al crecer ya no volvía (la vista saltaba al escribir).
+  // Se guarda la posición de la caja que se desplaza y se devuelve.
+  function crecer() {
+    var caja = area.closest(".nota-panel, .nota-editor");
+    var top = caja ? caja.scrollTop : 0;
+    area.style.height = "auto";
+    area.style.height = Math.max(120, area.scrollHeight) + "px";
+    if (caja && caja.scrollTop !== top) caja.scrollTop = top;
+  }
   pintarCab();
   pintarMeta();
   pintarItems();
