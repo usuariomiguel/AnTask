@@ -17379,10 +17379,12 @@ body.hoy-arrastrando * {
     gap: 22px;
     width: auto;
     height: auto;
-    margin: 0 10px;
+    /* Sin línea de abajo: la recta no casaba con los filetes de puntos de
+       los títulos de sección. Solo la raya bajo la activa. Y aire debajo,
+       para que las pestañas no se peguen a las tareas. */
+    margin: 0 10px 14px;
     padding: 12px 12px 0;
     border: 0;
-    border-bottom: 1px solid var(--border-default);
     border-radius: 0;
     background: none;
     box-shadow: none;
@@ -17430,7 +17432,7 @@ body.hoy-arrastrando * {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: -1px;
+    bottom: 2px;
     height: 3px;
     border-radius: 3px;
     background: var(--c-primary-500);
