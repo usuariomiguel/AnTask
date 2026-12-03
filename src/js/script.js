@@ -2906,11 +2906,8 @@ function _animarSegmentoAnillo(fila, projectId, done, total, R, STROKE) {
  * arco antes que hueco: con extremos redondeados un arco casi nulo sigue
  * viéndose como un punto, pero un hueco casi nulo deja de verse del todo.
  */
-// Separación visible entre arcos de los anillos de las listas (sidebar) y de
-// subtareas (casilla), para que los dos se lean igual.
+// Separación visible entre arcos de los anillos de las listas (sidebar).
 var ANILLO_HUECO = 1.8;
-// Máximo de subtareas con anillo en la casilla (ver _pintarAnilloSubtareas).
-var ANILLO_MAX_SUBTAREAS = 8;
 
 function _segmentedRingDash(total, done, C, strokeWidth, huecoVisible) {
   if (total <= 0) return { track: "none", fill: "0 " + C.toFixed(2) };
@@ -8521,22 +8518,19 @@ function _toggleLabel(done) {
 }
 
 /**
- * Anillo de subtareas en la casilla de completar. Con subtareas y sin
- * completar, el borde del círculo pasa a ser un anillo segmentado (un arco
- * por subtarea, las hechas en color de acento), el mismo lenguaje que el
- * anillo de las listas en la sidebar. Sin subtareas o ya hecha, se quita y
- * queda la casilla de siempre. El SVG va encima del input sin tocar su
- * tamaño ni su zona táctil; el borde del input se vuelve transparente.
+ * Anillo de subtareas en la casilla de completar, como la maqueta «hormiga»:
+ * 10 puntos alrededor de la casilla (que conserva su círculo), rellenos en
+ * el acento según la parte de subtareas hechas (2 de 5 → 4 puntos). Al ser
+ * proporcional vale para cualquier número de subtareas. Sin subtareas o ya
+ * hecha, se quita. Al marcar o desmarcar una, los puntos que cambian laten.
+ * El SVG va encima del input sin tocar su tamaño ni su zona táctil.
  */
+var ANILLO_PUNTOS = 10;
 function _pintarAnilloSubtareas(wrap, task) {
   if (!wrap) return;
   var subs = task.subtasks || [];
   var anillo = wrap.querySelector(".task-subring");
-  // Con más de ANILLO_MAX_SUBTAREAS los arcos se quedan en puntitos que no
-  // se leen: queda la casilla normal.
-  if (!subs.length || subs.length > ANILLO_MAX_SUBTAREAS || task.done) {
-    if (wrap._anilloAnim) wrap._anilloAnim.anim.cancel();
-    wrap._anilloAnim = null;
+  if (!subs.length || task.done) {
     if (anillo) anillo.remove();
     wrap.classList.remove("con-subtareas");
     delete wrap.dataset.subtareas;
@@ -8544,81 +8538,44 @@ function _pintarAnilloSubtareas(wrap, task) {
   }
   var total = subs.length;
   var hechas = subs.filter(function(s) { return s.done; }).length;
-  var R = 16, STROKE = 2, HUECO = ANILLO_HUECO;
-  var C = 2 * Math.PI * R;
-  var previo = wrap.dataset.subtareas ? wrap.dataset.subtareas.split("/").map(Number) : null;
-
-  // Una animación en marcha hacia este mismo estado sigue su curso: el panel
-  // de detalle y la lista pueden repintar la misma casilla seguidos.
-  if (wrap._anilloAnim) {
-    if (wrap._anilloAnim.hasta === hechas && wrap._anilloAnim.total === total) return;
-    wrap._anilloAnim.anim.cancel();
-    wrap._anilloAnim.trazo.remove();
-    wrap._anilloAnim = null;
-  }
+  var llenos = Math.round(ANILLO_PUNTOS * hechas / total);
+  // Con alguna hecha, al menos un punto: si no, 1 de 12 no se vería.
+  if (hechas > 0 && llenos === 0) llenos = 1;
+  var antes = wrap.dataset.subtareas ? Number(wrap.dataset.subtareas.split("/")[2]) : null;
 
   if (!anillo) {
     var NS = "http://www.w3.org/2000/svg";
     anillo = document.createElementNS(NS, "svg");
     anillo.setAttribute("class", "task-subring");
-    anillo.setAttribute("viewBox", "0 0 34 34");
+    anillo.setAttribute("viewBox", "0 0 38 38");
     anillo.setAttribute("aria-hidden", "true");
     anillo.setAttribute("focusable", "false");
-    ["task-subring-track", "task-subring-fill"].forEach(function(clase) {
+    for (var i = 0; i < ANILLO_PUNTOS; i++) {
+      var a = -Math.PI / 2 + i * 2 * Math.PI / ANILLO_PUNTOS;
       var c = document.createElementNS(NS, "circle");
-      c.setAttribute("class", clase);
-      c.setAttribute("cx", "17");
-      c.setAttribute("cy", "17");
-      c.setAttribute("r", String(R));
-      c.setAttribute("fill", "none");
-      c.setAttribute("stroke-width", String(STROKE));
-      c.setAttribute("stroke-linecap", "round");
-      c.setAttribute("transform", "rotate(-90 17 17)");
+      c.setAttribute("cx", (19 + 16.5 * Math.cos(a)).toFixed(2));
+      c.setAttribute("cy", (19 + 16.5 * Math.sin(a)).toFixed(2));
+      c.setAttribute("r", "1.5");
       anillo.appendChild(c);
-    });
+    }
     wrap.insertBefore(anillo, wrap.querySelector(".task-check"));
   }
-  var pista = anillo.children[0];
-  var fill = anillo.children[1];
-  // Con 0 hechas el arco de acento mide 0, pero el remate redondeado lo
-  // pintaba como un punto verde arriba: se oculta mientras no haya ninguna.
-  function ponerHechas(n) {
-    fill.setAttribute("stroke-dasharray", _segmentedRingDash(total, n, C, STROKE, HUECO).fill);
-    fill.style.visibility = n ? "" : "hidden";
-  }
-  pista.setAttribute("stroke-dasharray", _segmentedRingDash(total, hechas, C, STROKE, HUECO).track);
-  ponerHechas(hechas);
+  Array.prototype.forEach.call(anillo.children, function(c, i) {
+    c.setAttribute("class", i < llenos ? "task-subring-lleno" : "task-subring-vacio");
+  });
   wrap.classList.add("con-subtareas");
-  wrap.dataset.subtareas = hechas + "/" + total;
+  wrap.dataset.subtareas = hechas + "/" + total + "/" + llenos;
 
-  // Al marcar o desmarcar una subtarea su arco se traza o se recoge, igual
-  // que el anillo de las listas en la sidebar (ver _animarSegmentoAnillo).
-  if (!previo || previo[1] !== total || Math.abs(previo[0] - hechas) !== 1) return;
+  // Latido de los puntos que cambian (no al pintar por primera vez).
+  if (antes === null || antes === llenos) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var sube = hechas > previo[0];
-  var indice = Math.min(hechas, previo[0]);
-  var slot = C / total;
-  var seg = parseFloat(_segmentedRingDash(total, 1, C, STROKE, HUECO).fill.split(" ")[0]);
-  ponerHechas(indice);
-  var trazo = fill.cloneNode(false);
-  trazo.style.visibility = "";
-  trazo.setAttribute("class", "task-subring-fill task-subring-trazo");
-  trazo.setAttribute("stroke-dashoffset", (-(indice * slot)).toFixed(2));
-  anillo.appendChild(trazo);
-  var lleno = seg.toFixed(2) + " " + C.toFixed(2);
-  var vacio = "0 " + C.toFixed(2);
-  var anim = trazo.animate([
-    { strokeDasharray: sube ? vacio : lleno, opacity: sube ? 0 : 1 },
-    { opacity: 1, offset: 0.2 },
-    { strokeDasharray: sube ? lleno : vacio, opacity: sube ? 1 : 0 },
-  ], { duration: 320, easing: "cubic-bezier(0.3, 0.7, 0.2, 1)", fill: "forwards" });
-  var registro = wrap._anilloAnim = { anim: anim, trazo: trazo, hasta: hechas, total: total };
-  anim.onfinish = function() {
-    if (wrap._anilloAnim !== registro) return;
-    ponerHechas(hechas);
-    trazo.remove();
-    wrap._anilloAnim = null;
-  };
+  for (var k = Math.min(antes, llenos); k < Math.max(antes, llenos); k++) {
+    var punto = anillo.children[k];
+    if (!punto || !punto.animate) continue;
+    punto.style.transformOrigin = punto.getAttribute("cx") + "px " + punto.getAttribute("cy") + "px";
+    punto.animate([{ transform: "scale(1)" }, { transform: "scale(1.9)" }, { transform: "scale(1)" }],
+      { duration: 320, easing: "cubic-bezier(0.34, 1.4, 0.64, 1)" });
+  }
 }
 
 function _todayCheckEl(checked, ariaLabel) {

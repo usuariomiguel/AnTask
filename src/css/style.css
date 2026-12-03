@@ -4268,34 +4268,34 @@ button:focus-visible {
    para medir siempre 2px en pantalla, como el borde del círculo. */
 .task-subring {
   --anillo-tam: 34;
+  /* Centrado en la casilla con left/top 50% y no con inset+margin:auto:
+     al ser más grande que su caja, eso lo pegaba a la izquierda. */
   position: absolute;
-  inset: 0;
-  margin: auto;
-  width: calc(var(--anillo-tam) * 1px);
-  height: calc(var(--anillo-tam) * 1px);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  /* Algo mayor que la casilla (como la maqueta: 38 para 24 → ×1,38): los
+     puntos van por fuera de su círculo, sin tocarlo. */
+  width: calc(var(--anillo-tam) * 1.38px);
+  height: calc(var(--anillo-tam) * 1.38px);
   overflow: visible;
   pointer-events: none;
-}
-
-.task-subring circle {
-  stroke-width: calc(68 / var(--anillo-tam));
 }
 
 .task-detail-toggle-wrap .task-subring {
   --anillo-tam: 28;
 }
 
-.task-toggle-wrap.con-subtareas :is(.task-toggle, .today-check):not(:checked) {
-  border-color: transparent;
+.task-subring-vacio {
+  fill: color-mix(in srgb, var(--text-primary) 24%, transparent);
 }
 
-.task-subring-track {
-  stroke: var(--text-tertiary);
-  opacity: 0.7;
+.task-subring-lleno {
+  fill: var(--c-primary-500);
 }
 
-.task-subring-fill {
-  stroke: var(--c-primary-500);
+:root[data-theme="dark"] .task-subring-lleno {
+  fill: var(--c-primary-300);
 }
 
 :root[data-theme="light"] .task-toggle:checked {
@@ -13967,19 +13967,6 @@ button {
      de acento, y sobre el propio círculo asoma el tick como vista previa. */
   :is(.task-item, .today-item):hover :is(.task-toggle, .today-check):not(:checked):not(:disabled) {
     border-color: color-mix(in srgb, var(--c-primary-500) 75%, transparent);
-    opacity: 1;
-  }
-
-  /* Con subtareas el borde lo dibuja el anillo segmentado (ver
-     .task-subring): el del círculo sigue transparente, o asomaba entero por
-     debajo, tapaba los huecos y ya no se veía qué subtareas estaban hechas.
-     Se tiñen los tramos pendientes (65 %), algo menos que los hechos (100 %). */
-  :is(.task-item, .today-item):hover .task-toggle-wrap.con-subtareas :is(.task-toggle, .today-check):not(:checked):not(:disabled) {
-    border-color: transparent;
-  }
-
-  :is(.task-item, .today-item):hover .task-toggle-wrap.con-subtareas .task-subring-track {
-    stroke: color-mix(in srgb, var(--c-primary-500) 65%, transparent);
     opacity: 1;
   }
 
