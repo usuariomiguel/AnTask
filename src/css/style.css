@@ -16386,6 +16386,13 @@ body.hoy-arrastrando * {
   background-size: 320px 320px;
 }
 
+/* Las partes del editor no se encogen: el texto crece con lo escrito y,
+   encogido para caber, se cortaba sin barra propia (no se podía subir).
+   Así crece la caja entera y es ella la que se desplaza. */
+.nota-editor > * {
+  flex-shrink: 0;
+}
+
 .modal-box.nota-editor {
   width: min(640px, calc(100vw - 40px));
   max-height: 86vh;
