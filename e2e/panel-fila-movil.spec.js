@@ -120,7 +120,11 @@ test("subtareas en la hoja: se añaden, se marcan y la casilla de la fila hace e
     await page.locator(".hoja-subtarea-input").press("Enter");
   }
   await expect(page.locator(".hoja-subtareas .subtask-item")).toHaveCount(2);
-  await page.locator(".hoja-subtareas .subtask-item", { hasText: "Firmar" }).locator(".subtask-checkbox").check({ force: true });
+  // La hoja es larga (importante, lista, aviso, nota): la casilla puede
+  // quedar fuera de la pantalla; se lleva a la vista antes de marcarla.
+  const firmar = page.locator(".hoja-subtareas .subtask-item", { hasText: "Firmar" }).locator(".subtask-checkbox");
+  await firmar.scrollIntoViewIfNeeded();
+  await firmar.check({ force: true });
   await expect(page.locator(".hoja-tarea-subtareas .hoja-tarea-rotulo")).toHaveText("Subtareas · 1/2");
   const t = await tarea(page, "a");
   expect(t.subtasks.map((s) => [s.text, s.done])).toEqual([["Firmar", true], ["Leer cláusulas", false]]);
