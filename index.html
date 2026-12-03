@@ -350,17 +350,6 @@
                   </div>
                 </div>
                 <div class="settings-row settings-row--top">
-                  <span class="settings-row-ico"><i data-lucide="rows-3"></i></span>
-                  <div>
-                    <div class="settings-row-label" data-i18n="rowstyle.trigger">Estilo de filas</div>
-                    <div class="settings-row-desc" data-i18n="settings.appearance.rowstyle_desc">Limpio: filas planas. Tarjetas: con fondo y separación.</div>
-                  </div>
-                  <div class="settings-seg" id="settings-rowstyle-seg" role="radiogroup">
-                    <button type="button" class="settings-seg-opt" data-rowstyle-value="limpio" data-i18n="rowstyle.limpio">Limpio</button>
-                    <button type="button" class="settings-seg-opt" data-rowstyle-value="tarjetas" data-i18n="rowstyle.tarjetas">Tarjetas</button>
-                  </div>
-                </div>
-                <div class="settings-row settings-row--top">
                   <span class="settings-row-ico"><i data-lucide="palette"></i></span>
                   <div>
                     <div class="settings-row-label" data-i18n="settings.appearance.accent">Color de acento</div>
@@ -576,27 +565,10 @@
                   <i data-lucide="sun" class="theme-toggle-ico theme-toggle-ico--sun"></i>
                   <i data-lucide="moon" class="theme-toggle-ico theme-toggle-ico--moon"></i>
                 </button>
-                <!-- Estilo de fila (como el prototipo v1): Limpio · Tarjetas -->
-                <div class="row-style-wrap" id="row-style-wrap" style="position:relative">
-                  <button type="button" class="row-style-btn" id="row-style-btn" title="Estilo de filas" data-i18n-title="rowstyle.trigger" aria-haspopup="true" aria-expanded="false">
-                    <i data-lucide="list"></i>
-                  </button>
-                  <div class="row-style-panel" id="row-style-panel" hidden role="menu">
-                    <button type="button" data-row-style="limpio" role="menuitemradio">
-                      <i data-lucide="list"></i><span data-i18n="rowstyle.limpio">Limpio</span><i data-lucide="check" class="row-style-check"></i>
-                    </button>
-                    <button type="button" data-row-style="tarjetas" role="menuitemradio">
-                      <i data-lucide="rows-3"></i><span data-i18n="rowstyle.tarjetas">Tarjetas</span><i data-lucide="check" class="row-style-check"></i>
-                    </button>
-                  </div>
-                </div>
-                <!-- Detalles y columnas: mismo patrón que row-style-wrap — botón +
+                <!-- Detalles y columnas: botón +
                      desplegable anclado, no una ventana modal. Checklist, no radio:
                      cada opción es independiente y alterna su propio check sin
-                     cerrar el panel. El label de dentro deja claro que esto es
-                     "qué se ve en la fila", distinto de "Estilo de filas" (el
-                     desplegable de al lado, Limpio/Tarjetas: cómo se ve la
-                     fila). -->
+                     cerrar el panel. -->
                 <div class="task-prefs-wrap" id="task-prefs-wrap" style="position:relative">
                   <button type="button" class="task-prefs-btn" id="task-prefs-btn" title="Detalles y columnas" data-i18n-title="task_prefs.trigger" aria-label="Detalles y columnas" data-i18n-aria="task_prefs.trigger" aria-haspopup="true" aria-expanded="false">
                     <i data-lucide="sliders-horizontal"></i>
@@ -712,8 +684,7 @@
                 </div>
               </div>
             </div>
-            <!-- Destino móvil de theme-toggle-btn / row-style-wrap /
-                 task-prefs-wrap (ver _placeRowStyleControl en script.js):
+            <!-- Destino móvil de task-prefs-wrap (ver _placeRowStyleControl en script.js):
                  en escritorio viven en .view-nav-right; en móvil bajan
                  aquí, junto a «Filtrar». No suben a .mobile-header: esa
                  barra está apagada en móvil (ver el comentario de

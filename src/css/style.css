@@ -1932,13 +1932,7 @@ body {
     display: none;
   }
 
-  /* Fila sin configurabilidad en el header — pero el estilo (Limpio/
-     Tarjetas) sí se puede elegir, ahora desde Ajustes › Apariencia
-     (#settings-rowstyle-seg en sections-and-profile.js), en ambos modos.
-     El botón del header (#row-style-wrap) se queda oculto igual que
-     siempre (ver "MÓVIL — limpio como única vista" más abajo) — ya no
-     hace falta mostrarlo ahí con Ajustes como acceso alternativo.
-     "Detalles y columnas" se queda oculto del todo. El de tema sí se
+  /* «Detalles y columnas» se queda oculto en el móvil. El de tema sí se
      queda: cambiar de claro a oscuro es de todos los días y tenerlo que
      buscar en Ajustes › Apariencia era un viaje largo para algo tan
      frecuente. Va junto al buscador, a su derecha. */
@@ -2854,14 +2848,7 @@ button:focus-visible {
   opacity: 1;
 }
 
-/* ── Selector de estilo de fila (header) — Limpio·Líneas·Tarjetas·Compacto ── */
-/* En escritorio el control es solo el icono; la etiqueta y el chevron que
-   lleva el marcado son para la píldora de móvil. */
-.row-style-label,
-.row-style-caret {
-  display: none;
-}
-
+/* ── Botón redondo de la cabecera (lo usa el de buscar del móvil) ── */
 .row-style-btn {
   display: inline-flex;
   align-items: center;
@@ -2959,7 +2946,6 @@ button:focus-visible {
   stroke-width: 2;
 }
 
-.row-style-panel,
 .task-prefs-panel {
   position: absolute;
   top: calc(100% + 7px);
@@ -2974,14 +2960,12 @@ button:focus-visible {
   padding: 6px;
 }
 
-:root[data-theme="light"] .row-style-panel,
 :root[data-theme="light"] .task-prefs-panel {
   background: #fffcf1;
   border-color: rgba(80, 55, 10, 0.10);
   box-shadow: 0 12px 34px -10px rgba(80, 55, 10, 0.24), 0 2px 8px rgba(80, 55, 10, 0.10);
 }
 
-.row-style-panel button,
 .task-prefs-panel button {
   display: flex;
   align-items: center;
@@ -2998,35 +2982,29 @@ button:focus-visible {
   text-align: left;
 }
 
-.row-style-panel button>span,
 .task-prefs-panel button>span {
   flex: 1;
 }
 
-.row-style-panel button svg,
 .task-prefs-panel button svg {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
 }
 
-.row-style-check,
 .task-prefs-check {
   opacity: 0;
   color: var(--c-primary-300);
 }
 
-.row-style-opt--active,
 .task-prefs-opt--active {
   color: var(--text-primary);
 }
 
-.row-style-opt--active .row-style-check,
 .task-prefs-opt--active .task-prefs-check {
   opacity: 1;
 }
 
-:root[data-theme="light"] .row-style-check,
 :root[data-theme="light"] .task-prefs-check {
   color: var(--c-primary-500);
 }
@@ -3120,8 +3098,9 @@ button:focus-visible {
 }
 
 /* ─── TASK ITEM ──────────────────────────────────────────────── */
-/* Estilo "tarjetas" del rediseño Tierra: cada fila es una tarjeta
-   elevada (fondo card + borde sutil + sombra pequeña + radio 8px).
+/* Base de la fila: caja con fondo, borde y radio. Las filas son planas
+   (ver «FILAS PLANAS» más abajo, que quita la caja); esta base sigue
+   haciendo falta para el relleno, el radio y el fondo al deslizar.
 
    La fila de Inbox/listas (.task-item) y la de Hoy (.today-item) son el
    mismo componente en dos vistas: lo común va en una sola regla y cada
@@ -3179,13 +3158,11 @@ button:focus-visible {
   box-shadow: var(--shadow-sm);
 }
 
-/* ─── ESTILOS DE FILA (como el prototipo v1) ───────────────────
-   El estilo por defecto de .task-item es "Tarjetas". Estas variantes
-   se activan con data-row-style en #task-list y ganan por orden de
-   cascada tanto en tema claro como oscuro. */
-
-/* Limpio — filas planas sin tarjeta, sólo realce en hover. Sin hueco
-   entre filas (gap: 0), a diferencia de tarjetas (3px). */
+/* ─── FILAS PLANAS («Limpio», el único estilo desde dic-2026) ───
+   La regla base de .task-item de arriba pinta una caja; aquí se quita.
+   Va con data-row-style="limpio" (lo pone applyRowStyle en script.js),
+   que es de lo que cuelgan todas las reglas de las filas planas.
+   Sin caja, sólo realce en hover y sin hueco entre filas. */
 .task-list[data-row-style="limpio"] .task-item,
 .task-list[data-row-style="limpio"] .today-item {
   background: transparent;
@@ -3203,30 +3180,9 @@ button:focus-visible {
   gap: 0;
 }
 
-/* Tarjetas — cada tarea flota como su propia tarjeta, agrupada o no.
-   `.inbox-group-list` y `.hoy-section-list` traen de fábrica una caja
-   compartida (fondo + borde + sombra) pensada para un estilo de filas
-   pegadas que ya no existe — aquí sobra: se veía como un fondo de
-   sección detrás de tarjetas que ya se pintan solas. Limpio (justo
-   abajo) también la quita, por el mismo motivo.
-   Sin margin-bottom añadido a propósito: `.inbox-group-list` ya separa
-   con `gap: 6px` (flex) y `.hoy-section-list` con `margin-top` entre
-   filas — sumarle margin-bottom encima doblaba el hueco a 12px. */
-
-.task-list[data-row-style="tarjetas"] .hoy-section-list .today-item {
-  margin-bottom: 3px;
-}
-
-.task-list[data-row-style="tarjetas"] .hoy-section-list .today-item+.today-item,
-.task-list[data-row-style="tarjetas"] .hoy-section-list .today-item+.hoy-quickadd {
-  margin-top: 0;
-}
-
-.task-list[data-row-style="tarjetas"] .inbox-group-list,
-.task-list[data-row-style="tarjetas"] .hoy-section-list,
-/* Limpio pinta la fila plana (ver más abajo), pero sin esto el grupo
-   entero seguía detrás como una tarjeta — algo que no pasa dentro de
-   una lista suelta, que no usa `.inbox-group-list`/`.hoy-section-list`. */
+/* `.inbox-group-list` y `.hoy-section-list` traen de fábrica una caja
+   compartida (fondo + borde + sombra); con las filas planas sobra: el
+   grupo entero se veía detrás como una tarjeta. */
 .task-list[data-row-style="limpio"] .inbox-group-list,
 .task-list[data-row-style="limpio"] .hoy-section-list {
   background: none;
@@ -3686,15 +3642,6 @@ button:focus-visible {
     white-space: nowrap;
   }
 
-  .row-style-btn .row-style-label {
-    display: inline;
-  }
-
-  .row-style-btn .row-style-caret {
-    width: 13px;
-    height: 13px;
-    opacity: 0.7;
-  }
 }
 
 /* El bloque va pegado al de arriba para que no haya duda de orden: ambos
@@ -5948,7 +5895,7 @@ body.project-dragging .project-item {
        real (tarjetas=3px de fábrica, limpio=0 vía su propio selector
        [data-row-style="limpio"] .task-item, con más especificidad que
        este) — antes esto lo forzaba a 0 siempre porque móvil solo
-       contemplaba "limpio" (ver _rowStyleEfectivo en script.js). */
+       contemplaba "limpio". */
     border-radius: var(--r-md);
     /* El tope de 48px de escritorio (pensado para una sola línea) chocaba
        con el min-height:78px de la fila con chips — min gana sobre max,
@@ -12055,20 +12002,6 @@ button {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   MÓVIL — limpio como única vista
-
-   El handoff móvil solo contempla filas planas: el selector de estilos
-   no se ofrece, `_rowStyleEfectivo()` fija el atributo a «limpio» por
-   debajo del breakpoint y aquí se retira el control. La preferencia de
-   escritorio se conserva intacta.
-   ═══════════════════════════════════════════════════════════════ */
-@media (max-width: 768px) {
-  .row-style-wrap {
-    display: none !important;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════
    MÓVIL — mínimo tipográfico de la ficha
 
    Regla del diseño móvil: «Nada baja de 12px. Es un mínimo firme
@@ -13524,7 +13457,7 @@ button {
   /* La barra de filtros de móvil se pinta con un selector de id (ver
      «FILTROS EN MÓVIL»), así que aquí hace falta el mismo peso. Mismo tono
      que la lista de debajo y con su borde (ver «UN SOLO TONO» abajo). */
-  html[data-mode="simple"] .main-panel:is([data-row-style="limpio"], [data-row-style="tarjetas"]) .list-filter-row--movil #filter-segments {
+  html[data-mode="simple"] .main-panel[data-row-style="limpio"] .list-filter-row--movil #filter-segments {
     background-color: var(--surface-canvas);
   }
 
@@ -13544,9 +13477,8 @@ button {
      el fondo de la lista (--surface-canvas) con su borde. Antes eran tres
      tratamientos seguidos —calendario en blanco hueso, conmutador sin
      fondo y lista en beige— y la pantalla no se leía como una sola.
-     También en «Tarjetas»: ahí las filas ya son tarjetas claras, y el
-     calendario y el conmutador en blanco hueso competían con ellas. */
-  .main-panel:is([data-row-style="limpio"], [data-row-style="tarjetas"]) :is(.hoy-tabs, .hoy-cal-strip):not([hidden]) {
+*/
+  .main-panel[data-row-style="limpio"] :is(.hoy-tabs, .hoy-cal-strip):not([hidden]) {
     background: var(--surface-canvas);
   }
 
@@ -14026,13 +13958,7 @@ button {
     transition: background-color 0.12s ease, border-color 0.12s ease;
   }
 
-  /* Tarjetas: el fondo sube un punto y el borde se marca. */
-  body:not(.task-dragging) .task-list:not([data-row-style="limpio"]) :is(.task-item, .today-item):not(.detail-open):hover {
-    background: color-mix(in srgb, var(--text-primary) 3%, var(--surface-card));
-    border-color: var(--border-strong);
-  }
-
-  /* Limpio: el mismo tinte neutro que la barra lateral. */
+  /* El mismo tinte neutro que la barra lateral. */
   body:not(.task-dragging) .task-list[data-row-style="limpio"] :is(.task-item, .today-item):not(.detail-open):hover {
     background: color-mix(in srgb, var(--text-primary) 5%, var(--capa-canvas));
   }

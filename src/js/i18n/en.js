@@ -61,7 +61,6 @@ export const en = {
   "settings.appearance.auto":          "Auto",
   "settings.appearance.light":         "Light",
   "settings.appearance.dark":          "Dark",
-  "settings.appearance.rowstyle_desc": "Clean: flat rows. Cards: with background and spacing.",
   "settings.appearance.accent":        "Accent color",
   "settings.appearance.accent_desc":   "Sets the character of the interface.",
 
@@ -552,9 +551,6 @@ export const en = {
   "filter.section_when":      "When",
   "filter.section_attrs":     "Attributes",
   "theme.toggle":             "Toggle theme",
-  "rowstyle.trigger":         "Row style",
-  "rowstyle.limpio":          "Clean",
-  "rowstyle.tarjetas":        "Cards",
   "list.search_placeholder":  "Search tasks…",
   "list.search_clear":        "Clear search",
   "task.no_other_projects":   "No other lists available.",

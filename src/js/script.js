@@ -26,7 +26,6 @@ import {
   THEME_KEY,
   SECTIONS_KEY,
   PROFILE_KEY,
-  ROW_STYLE_KEY,
   MODE_KEY,
   HABITS_KEY,
   ACTIVITY_KEY,
@@ -382,74 +381,20 @@ let taskPrefs         = loadTaskPrefs();
 let userProfile       = loadProfile();
 
 // ═══════════════════════════════════════════════════════════════
-// ESTILO DE FILA (Limpio · Líneas · Tarjetas · Compacto) — como en v1.
-// El estilo elegido se refleja como atributo data-row-style en #task-list
-// y sólo cambia el aspecto de las filas (puro CSS). Se persiste aparte.
+// ESTILO DE FILA — siempre «Limpio» (dic-2026). Hubo un segundo estilo,
+// «Tarjetas» (cada fila en su caja), con su selector en la cabecera y en
+// Ajustes; se retiró. El atributo data-row-style="limpio" se sigue poniendo
+// porque las reglas de las filas planas cuelgan de él.
 // ═══════════════════════════════════════════════════════════════
-const ROW_STYLES        = ["limpio", "tarjetas"];
-const DEFAULT_ROW_STYLE = "tarjetas";
-const ROW_STYLE_ICON    = { limpio: "list", tarjetas: "rows-3" };
-let currentRowStyle = (function() {
-  try { const v = localStorage.getItem(ROW_STYLE_KEY); return ROW_STYLES.indexOf(v) !== -1 ? v : DEFAULT_ROW_STYLE; }
-  catch (e) { return DEFAULT_ROW_STYLE; }
-})();
-
-/**
- * Estilo que se pinta de verdad. El selector de Ajustes › Apariencia
- * (ver sections-and-profile.js) sigue ahí, pero DESACTIVADO
- * TEMPORALMENTE en móvil: se fuerza "tarjetas" por debajo del
- * breakpoint sin mirar la preferencia guardada, y su fila en Ajustes
- * se oculta a la vez (ver style.css). Nada se ha borrado, solo
- * desconectado. Revertir: volver a `return currentRowStyle;`.
- */
-// El estilo elegido vale en todas partes. Antes el móvil se quedaba
-// siempre en «Tarjetas»: el ajuste de Apariencia estaba ahí, se podía
-// tocar y no cambiaba nada.
-function _rowStyleEfectivo() {
-  return currentRowStyle;
-}
-
-// El estilo va en la lista (filas) y en el panel entero, para que la
-// cabecera —filtros y botones— también sepa si las filas son planas.
-function _pintarEstiloFila() {
-  var efectivo = _rowStyleEfectivo();
-  if (taskList) taskList.dataset.rowStyle = efectivo;
+function applyRowStyle() {
   var panel = document.getElementById("main-panel");
-  if (panel) panel.dataset.rowStyle = efectivo;
-  // También en la raíz: la sidebar y el detalle no cuelgan del panel, y en
-  // «Limpio» sus botones también van planos (ver escritorio-cajas.css).
-  document.documentElement.dataset.rowStyle = efectivo;
+  if (taskList) taskList.dataset.rowStyle = "limpio";
+  if (panel) panel.dataset.rowStyle = "limpio";
+  // En la raíz también: la sidebar y el detalle lo leen desde ahí.
+  document.documentElement.dataset.rowStyle = "limpio";
 }
-
-function applyRowStyle(style, persist) {
-  if (ROW_STYLES.indexOf(style) === -1) style = DEFAULT_ROW_STYLE;
-  currentRowStyle = style;
-  _pintarEstiloFila();
-  if (persist !== false) { try { localStorage.setItem(ROW_STYLE_KEY, style); } catch (e) {} }
-  _syncRowStylePicker();
-}
-
-function _syncRowStylePicker() {
-  const btn = document.getElementById("row-style-btn");
-  if (btn) {
-    // La etiqueta solo se ve en móvil, donde el control es una píldora
-    // «☰ Limpio ⌄» junto a «Filtrar»; en escritorio el CSS la oculta y queda
-    // el icono suelto de siempre.
-    btn.innerHTML =
-      '<i data-lucide="' + (ROW_STYLE_ICON[currentRowStyle] || "list") + '"></i>' +
-      '<span class="row-style-label">' + escHtml(t("rowstyle." + currentRowStyle)) + "</span>" +
-      '<i data-lucide="chevron-down" class="row-style-caret"></i>';
-    if (window.lucide) lucide.createIcons({ nodes: [btn] });
-  }
-  const panel = document.getElementById("row-style-panel");
-  if (panel) {
-    panel.querySelectorAll("[data-row-style]").forEach(function(b) {
-      const on = b.dataset.rowStyle === currentRowStyle;
-      b.classList.toggle("row-style-opt--active", on);
-      b.setAttribute("aria-checked", on ? "true" : "false");
-    });
-  }
-}
+// La preferencia guardada del estilo ya no sirve de nada.
+try { localStorage.removeItem("antrack-row-style"); } catch (e) { /* sin storage */ }
 
 /* Predicados de los filtros, en tabla y no en una cadena de `if`: con ocho
    casos la cadena se vuelve ilegible y hay que tocarla en tres sitios para
@@ -1359,16 +1304,13 @@ function _syncListSearchVisibility() {
  * redimensionar o girar el teléfono los recoloca.
  */
 function _placeRowStyleControl() {
-  // Al cruzar el breakpoint cambia el estilo efectivo (móvil = limpio fijo),
-  // así que hay que repintar el atributo además de recolocar el control.
-  _pintarEstiloFila();
   const headerActions = document.querySelector(".tasks-header .view-nav-right");
   const filterActions = document.getElementById("list-filter-actions");
   if (!headerActions || !filterActions) return;
   const enMovil = window.matchMedia("(max-width: 768px)").matches;
   const destino = enMovil ? filterActions : headerActions;
 
-  ["row-style-wrap", "task-prefs-wrap"].forEach(function(id) {
+  ["task-prefs-wrap"].forEach(function(id) {
     const el = document.getElementById(id);
     if (el && el.parentElement !== destino) destino.appendChild(el);
   });
@@ -2037,7 +1979,7 @@ function renderActivityView() {
   todos.forEach(function(e) { if (e.lista && !(e.lista in colorDe)) colorDe[e.lista] = e.color || ""; });
 
   // Mismos segmentados que los filtros de una lista (Todas · Pendientes ·
-  // Hechas), con su aspecto en «Tarjetas» y en «Limpio».
+  // Hechas).
   var seg = function(grupo, valor, actual, etiqueta) {
     var on = valor === actual;
     return '<button type="button" class="act-seg-btn' + (on ? " act-seg-btn--on" : "") + '"' +
@@ -9828,10 +9770,6 @@ function undoDelete() {
       filterPanel.hidden = true;
       if (filterTriggerBtn) filterTriggerBtn.classList.remove("open");
     }
-    if (rowStylePanel && rowStylePanel !== excepto) {
-      rowStylePanel.hidden = true;
-      if (rowStyleBtn) rowStyleBtn.setAttribute("aria-expanded", "false");
-    }
     if (taskPrefsPanel && taskPrefsPanel !== excepto) {
       taskPrefsPanel.hidden = true;
       if (taskPrefsBtn) taskPrefsBtn.setAttribute("aria-expanded", "false");
@@ -9880,55 +9818,9 @@ function undoDelete() {
     });
   }
 
-  // ── Row-style panel (estilo de fila: Limpio · Líneas · Tarjetas · Compacto) ──
-  var rowStyleBtn   = document.getElementById("row-style-btn");
-  var rowStylePanel = document.getElementById("row-style-panel");
-  if (rowStyleBtn && rowStylePanel) {
-    rowStyleBtn.addEventListener("click", function(e) {
-      e.stopPropagation();
-
-      // En móvil el desplegable se sustituye por una hoja que sube desde
-      // abajo (handoff móvil v1, «Modo de vista»). Las etiquetas se leen del
-      // propio panel para no duplicar los textos traducidos; los iconos, de
-      // ROW_STYLE_ICON, porque lucide quita `data-lucide` del SVG que genera
-      // y ya no se pueden leer del DOM.
-      if (window.matchMedia("(max-width: 768px)").matches) {
-        var options = Array.prototype.map.call(
-          rowStylePanel.querySelectorAll("[data-row-style]"),
-          function(b) {
-            var v = b.dataset.rowStyle;
-            return {
-              value: v,
-              icon: ROW_STYLE_ICON[v] || "list",
-              label: (b.querySelector("span") || {}).textContent || v,
-              active: v === currentRowStyle,
-            };
-          }
-        );
-        sheetPick(t("rowstyle.trigger"), [{ options: options }]).then(function(picked) {
-          if (picked) applyRowStyle(picked);
-        });
-        return;
-      }
-
-      _closeViewBarPanels(rowStylePanel);
-      var opening = rowStylePanel.hidden;
-      rowStylePanel.hidden = !opening;
-      rowStyleBtn.setAttribute("aria-expanded", opening ? "true" : "false");
-    });
-    rowStylePanel.addEventListener("click", function(e) {
-      var opt = e.target.closest("[data-row-style]");
-      if (!opt) return;
-      applyRowStyle(opt.dataset.rowStyle);
-      rowStylePanel.hidden = true;
-      rowStyleBtn.setAttribute("aria-expanded", "false");
-    });
-  }
-
-  // ── Task-prefs panel (qué detalles se ven en la fila) — mismo patrón
-  // que el de estilo de fila de arriba, pero como checklist: cada opción
-  // es independiente, así que alterna su propio check sin cerrar el
-  // panel (a diferencia de row-style, que es una elección única). ──
+  // ── Task-prefs panel (qué detalles se ven en la fila): un checklist,
+  // cada opción es independiente y alterna su propio check sin cerrar el
+  // panel. ──
   var taskPrefsBtn   = document.getElementById("task-prefs-btn");
   var taskPrefsPanel = document.getElementById("task-prefs-panel");
   if (taskPrefsBtn && taskPrefsPanel) {
@@ -9944,8 +9836,7 @@ function undoDelete() {
     taskPrefsPanel.addEventListener("click", function(e) {
       var opt = e.target.closest("[data-pref-key]");
       if (!opt) return;
-      // A diferencia de row-style (que cierra al elegir), aquí cada click
-      // solo alterna su propio check — sin esto, el listener de "cerrar al
+      // Cada click solo alterna su propio check — sin esto, el listener de "cerrar al
       // hacer click fuera" (en document, más abajo) también se dispara por
       // el burbujeo y cierra el panel en cada toggle.
       e.stopPropagation();
@@ -9966,12 +9857,10 @@ function undoDelete() {
 
 window.activateTodayView = activateTodayView;
 
-/** Barra de filtros, estilo de fila, formulario y rótulo de la vista, a la vista. */
+/** Barra de filtros, formulario y rótulo de la vista, a la vista. */
 function _mostrarControlesLista() {
   var listFilterRow = document.getElementById("list-filter-row");
   if (listFilterRow) listFilterRow.style.display = "";
-  var rowStyleWrap = document.getElementById("row-style-wrap");
-  if (rowStyleWrap) rowStyleWrap.style.display = "";
   var taskFormEl = document.getElementById("task-form");
   if (taskFormEl) taskFormEl.style.display = "";
   var eyebrow = document.getElementById("view-eyebrow");
@@ -11147,7 +11036,7 @@ try { watchSystemTheme(function() { if (window.syncThemeSeg) window.syncThemeSeg
 try { initializeAccent(); } catch(e) { console.error("initializeAccent error:", e); }
 try { initializeMode(); } catch(e) { console.error("initializeMode error:", e); }
 try { applyTaskPrefs(); } catch(e) { console.error("applyTaskPrefs error:", e); }
-try { applyRowStyle(currentRowStyle, false); } catch(e) { console.error("applyRowStyle error:", e); }
+try { applyRowStyle(); } catch(e) { console.error("applyRowStyle error:", e); }
 try { renderSidebar(); } catch(e) { console.error("renderSidebar error:", e); }
 // Vista por defecto: "Hoy" (ya no se muestra la pantalla de estado vacío).
 // Sólo se restaura una lista/proyecto si fue abierto explícitamente (hay una

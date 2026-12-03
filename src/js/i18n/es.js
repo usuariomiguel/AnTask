@@ -61,7 +61,6 @@ export const es = {
   "settings.appearance.auto":          "Automático",
   "settings.appearance.light":         "Claro",
   "settings.appearance.dark":          "Oscuro",
-  "settings.appearance.rowstyle_desc": "Limpio: filas planas. Tarjetas: con fondo y separación.",
   "settings.appearance.accent":        "Color de acento",
   "settings.appearance.accent_desc":   "Define el carácter de la interfaz.",
 
@@ -555,9 +554,6 @@ export const es = {
   "filter.section_when":      "Cuándo",
   "filter.section_attrs":     "Atributos",
   "theme.toggle":             "Cambiar tema",
-  "rowstyle.trigger":         "Estilo de filas",
-  "rowstyle.limpio":          "Limpio",
-  "rowstyle.tarjetas":        "Tarjetas",
   "list.search_placeholder":  "Buscar tareas…",
   "list.search_clear":        "Limpiar búsqueda",
   "task.no_other_projects":   "No hay otras listas disponibles.",

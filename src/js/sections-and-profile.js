@@ -105,17 +105,6 @@ import { loadSync } from "./sync-loader.js";
     _moverPastillaSeg(seg, true);
   }
 
-  function syncRowStyleSeg() {
-    var seg = document.getElementById("settings-rowstyle-seg");
-    var taskList = document.getElementById("task-list");
-    if (!seg || !taskList) return;
-    var cur = taskList.dataset.rowStyle === "limpio" ? "limpio" : "tarjetas";
-    seg.querySelectorAll(".settings-seg-opt").forEach(function(btn) {
-      btn.classList.toggle("active", btn.dataset.rowstyleValue === cur);
-    });
-    _moverPastillaSeg(seg, true);
-  }
-
   // Pastilla que se desliza a la opción elegida de un segmentado de Ajustes,
   // como el indicador de la nav. Mientras existe, la opción activa no pinta
   // su propio fondo. Si el segmentado está oculto (otra pestaña de Ajustes)
@@ -146,7 +135,6 @@ import { loadSync } from "./sync-loader.js";
   function openSettingsModal() {
     if (!settingsOverlay) return;
     syncThemeSeg();
-    syncRowStyleSeg();
     syncAccentDots();
     // En móvil no hay pestañas de navegación (todo va en una sola pantalla
     // con tarjetas, al estilo del handoff): las secciones se muestran todas
@@ -299,23 +287,6 @@ import { loadSync } from "./sync-loader.js";
     syncThemeSeg();
   }
 
-
-  // ─── Estilo de fila (Limpio/Tarjetas) ───────────────────────────
-  // El selector de escritorio (#row-style-btn) vive oculto en móvil (ver
-  // .row-style-wrap en style.css) — aquí es el único sitio para tocarlo
-  // ahí, y ahora también sirve en modo simple. Puramente visual: no hace
-  // falta recargar, applyRowStyle() ya repinta al vuelo.
-  var rowStyleSeg = document.getElementById("settings-rowstyle-seg");
-  if (rowStyleSeg) {
-    rowStyleSeg.querySelectorAll(".settings-seg-opt").forEach(function(btn) {
-      btn.addEventListener("click", function() {
-        var next = btn.dataset.rowstyleValue;
-        if (window.applyRowStyle) window.applyRowStyle(next);
-        syncRowStyleSeg();
-      });
-    });
-    syncRowStyleSeg();
-  }
 
   // ─── Botón claro/oscuro de la barra de tareas (escritorio) ────
   var toolbarThemeBtn = document.getElementById("theme-toggle-btn");

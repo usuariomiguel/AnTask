@@ -9,7 +9,6 @@ export const TASK_PREFS_KEY   = "antrack-task-prefs";
 export const THEME_KEY        = "mis-tareas-theme";
 export const SECTIONS_KEY     = "anso-sections";
 export const PROFILE_KEY      = "antrack-profile";
-export const ROW_STYLE_KEY    = "antrack-row-style";
 export const MODE_KEY         = "antrack-mode";
 export const HABITS_KEY       = "antrack-habits";
 export const ACTIVITY_KEY     = "antrack-activity";
