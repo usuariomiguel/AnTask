@@ -6918,32 +6918,6 @@ function _renderHoyTabs() {
     histBtn.title = t("hist.open");
   }
 
-  // Al final: el botón de historial aparece o desaparece según la pestaña
-  // y desplaza las otras dos, así que se mide con la fila ya asentada.
-  _colocarIndicadorHoy(host);
-}
-
-/**
- * Resaltado del conmutador Tareas/Hábitos: se desliza hasta la pestaña
- * activa en vez de saltar (mismo gesto que la barra de abajo). La primera
- * vez —al entrar en Hoy— se coloca sin viaje.
- */
-var _hoyTabIndicadorEn = null;
-
-function _colocarIndicadorHoy(host) {
-  var activo = host.querySelector(".hoy-tab--active");
-  if (!activo || !activo.offsetParent) return;
-  var ind = host.querySelector(".hoy-tabs-indicador");
-  if (!ind) {
-    ind = document.createElement("span");
-    ind.className = "hoy-tabs-indicador";
-    ind.setAttribute("aria-hidden", "true");
-    host.insertBefore(ind, host.firstChild);
-    host.classList.add("con-indicador");
-  }
-  var viaja = _hoyTabIndicadorEn !== null && _hoyTabIndicadorEn !== _hoyTab && !_sinAnimarFilas();
-  _moverIndicador(host, ind, activo, viaja);
-  _hoyTabIndicadorEn = _hoyTab;
 }
 
 /**
@@ -7383,7 +7357,6 @@ function renderTodayView() {
       { weekday: "short", day: "numeric", month: "short" });
     var secD = _hoySectionEl("today", capitalizeFirst(fechaCorta), String(delDia.length),
       t("hoy.back_to_today"), function() { _hoySelectedDate = null; renderTasks(); });
-    _ayudaSeccion(secD, "hoy.help_day");
     delDia.forEach(function(it) {
       secD.list.appendChild(renderTodayItem(it.task, it.project, today,
         it.task.dueDate < today ? "overdue" : it.task.dueDate === today ? "today" : "nodate"));
@@ -7428,7 +7401,6 @@ function renderTodayView() {
     var secHD = _hoySectionEl("habits", capitalizeFirst(fechaCortaH),
       tocanH.length ? hechosH + "/" + tocanH.length : null,
       t("hoy.back_to_today"), function() { _hoySelectedDate = null; renderTasks(); });
-    _ayudaSeccion(secHD, futuroH ? "hoy.help_day_habits_future" : "hoy.help_day_habits");
     tocanH.forEach(function(h) {
       secHD.list.appendChild(_renderHabitItem(h, diaH, false, futuroH));
     });
@@ -7456,7 +7428,6 @@ function renderTodayView() {
     // la misma línea que la cabecera y la partía en dos.
     var secV = _hoySectionEl("overdue", t("hoy.overdue"), String(overdue.length),
       t(isSimpleMobile() ? "hoy.all_to_today" : "hoy.move_all"), function() { _hoySetDueToday(overdue); });
-    _ayudaSeccion(secV, "hoy.help_overdue");
     overdue.forEach(function(it) { filaHoy(secV, it, "overdue"); });
     taskList.appendChild(secV.li);
   }
@@ -7465,7 +7436,6 @@ function renderTodayView() {
   if (verTareas) {
   // Sin contador: el «X de Y hechas» de la cabecera de Hoy ya lo dice.
   var secH = _hoySectionEl("today", t("hoy.for_today"), null, null, null);
-  _ayudaSeccion(secH, "hoy.help_today");
   todays.forEach(function(it) { filaHoy(secH, it, "today"); });
   // Fuera de la lista, no dentro: la lista es la tarjeta redondeada y su
   // `overflow: hidden` le comía el borde. El quick-add es su propia caja
@@ -7496,7 +7466,6 @@ function renderTodayView() {
   // Con el conmutador puesto, la pestaña "Hábitos" ya hace de rótulo
   // justo encima y la cabecera de la sección lo repetía.
   if (conTabs) secHab.li.classList.add("hoy-section--headless");
-  _ayudaSeccion(secHab, "hoy.help_habits");
   taskList.appendChild(secHab.li);
   }
 
@@ -7926,36 +7895,6 @@ function _guardarOrdenLista(ids) {
   // y desde ahí cada una se asienta en su sitio nuevo.
   taskList.classList.add("lista-con-hueco");
   saveAndRender();
-}
-
-/** Ayudas de sección abiertas (clave i18n → true). Solo en memoria. */
-var _ayudasAbiertas = {};
-function _ayudaSeccion(sec, clave) {
-  if (!isSimpleMobile() || !sec || !sec.li) return;
-  // Plegada tras un «?» junto al rótulo: abierta, cada sección perdía dos
-  // líneas de pantalla con algo que solo hace falta leer una vez.
-  var p = document.createElement("p");
-  p.className = "hoy-section-ayuda";
-  p.id = "ayuda-" + clave.replace(/\./g, "-");
-  p.textContent = t(clave);
-  p.hidden = !_ayudasAbiertas[clave];
-  var btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "hoy-section-ayuda-btn";
-  btn.innerHTML = '<i data-lucide="circle-question-mark"></i>';
-  btn.setAttribute("aria-label", t("hoy.help_toggle"));
-  btn.setAttribute("aria-controls", p.id);
-  btn.setAttribute("aria-expanded", String(!p.hidden));
-  btn.addEventListener("click", function() {
-    p.hidden = !p.hidden;
-    btn.setAttribute("aria-expanded", String(!p.hidden));
-    // Se recuerda mientras dure la sesión: la vista se repinta con cada
-    // cambio y, si no, se cerraría sola al marcar una tarea.
-    if (p.hidden) delete _ayudasAbiertas[clave]; else _ayudasAbiertas[clave] = true;
-  });
-  var head = sec.li.querySelector(".hoy-section-head");
-  head.insertBefore(btn, head.querySelector(".hoy-section-rule"));
-  sec.li.insertBefore(p, sec.list);
 }
 
 /** Acción masiva del prototipo: fija dueDate=hoy en las tareas dadas. */

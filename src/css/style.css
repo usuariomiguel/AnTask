@@ -3513,13 +3513,6 @@ button:focus-visible {
   border-color: color-mix(in srgb, var(--c-primary-600) 30%, transparent);
 }
 
-.list-chip-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
 /* "+" al final de la fila de chips, como en WhatsApp: crear una lista
    nueva es un chip más, redondo y solo icono, no un botón aparte. */
 .list-chip--add {
@@ -3766,37 +3759,6 @@ button:focus-visible {
   :root[data-theme="dark"] .hoy-tab--active .hoy-tab-count {
     background: color-mix(in srgb, var(--accent-on) 20%, transparent);
     color: var(--accent-on);
-  }
-
-  /* Resaltado deslizante (ver _colocarIndicadorHoy): una pieza aparte que
-     va de una pestaña a otra, por debajo del texto. Con él puesto, la
-     pestaña activa ya no pinta su fondo. */
-  .hoy-tabs.con-indicador {
-    position: relative;
-  }
-
-  .hoy-tabs-indicador {
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 1;
-    border-radius: var(--r-pill);
-    background: var(--c-primary-500);
-    pointer-events: none;
-    transition: transform 0.3s cubic-bezier(0.25, 1, 0.3, 1), width 0.3s cubic-bezier(0.25, 1, 0.3, 1);
-  }
-
-  .hoy-tabs-indicador.sin-transicion {
-    transition: none;
-  }
-
-  .hoy-tabs.con-indicador .hoy-tab > * {
-    position: relative;
-    z-index: 2;
-  }
-
-  .hoy-tabs.con-indicador .hoy-tab--active {
-    background: transparent;
   }
 
   .hoy-section--headless>.hoy-section-head {
@@ -7828,23 +7790,6 @@ label.profile-avatar-picker-label {
   margin: 0.28rem 0;
 }
 
-/* Calendario/Buscar del dropdown de perfil: solo en móvil, ya
-   que en escritorio viven en la sidebar (ver barra inferior). */
-.profile-mobile-only,
-.profile-sep.profile-mobile-only {
-  display: none;
-}
-
-@media (max-width: 768px) {
-  .profile-item.profile-mobile-only {
-    display: flex;
-  }
-
-  .profile-sep.profile-mobile-only {
-    display: block;
-  }
-}
-
 .profile-item {
   display: flex;
   align-items: center;
@@ -10696,66 +10641,8 @@ button {
   overflow: hidden auto;
 }
 
-.quick-capture-header {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  padding: 13px 18px;
-  border-bottom: 2px solid var(--border-default);
-}
-
-.quick-capture-title {
-  font-size: 13.5px;
-  font-weight: var(--fw-semibold);
-  letter-spacing: -0.01em;
-  color: var(--text-secondary);
-}
-
 .quick-capture-spacer {
   flex: 1;
-}
-
-/* Recordatorio del atajo en la cabecera: Ctrl + ⇧ + Espacio */
-.quick-capture-kbd-hint {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-.quick-capture-kbd-hint .qc-kbd-plus {
-  font-size: 11px;
-  color: var(--text-tertiary);
-}
-
-.qc-kbd {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 26px;
-  height: 26px;
-  padding: 0 7px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  background: var(--surface-input);
-  border: 2px solid var(--border-default);
-  border-radius: 24px;
-  box-shadow: 0 1.5px 0 var(--border-default);
-  line-height: 1;
-}
-
-.qc-kbd--wide {
-  min-width: 64px;
-  padding: 0 12px;
-}
-
-.qc-kbd--accent {
-  color: var(--accent-on);
-  background: rgba(0, 0, 0, 0.14);
-  border-color: rgba(0, 0, 0, 0.2);
-  box-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.2);
 }
 
 .quick-capture-close {
@@ -10800,86 +10687,6 @@ button {
   color: var(--text-tertiary);
 }
 
-/* Preview de chips dentro del modal de captura rápida.
- * Hereda los estilos base de .nl-preview (chips + arrow + texto). */
-.quick-capture-preview {
-  justify-content: center;
-  margin: 0;
-  padding: 2px 18px 0;
-}
-
-.nl-chip-list {
-  background: var(--accent-tint);
-  border-color: transparent;
-  color: var(--c-primary-300);
-}
-
-.nl-chip-list .nl-chip-hash {
-  font-weight: 800;
-}
-
-:root[data-theme="light"] .nl-chip-list {
-  color: var(--c-primary-600);
-}
-
-/* ── Chips de acción: fecha, prioridad, lista ── */
-.quick-capture-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 7px;
-  padding: 14px 18px 6px;
-  justify-content: center;
-}
-
-.qc-chip-sep {
-  width: 1px;
-  height: 18px;
-  background: var(--border-default);
-  margin: 0 2px;
-}
-
-.qc-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 11px;
-  border-radius: var(--r-pill);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  border: 2px solid var(--border-default);
-  background: transparent;
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-.qc-chip .lucide {
-  width: 13px;
-  height: 13px;
-  stroke-width: 2;
-}
-
-.qc-chip.active {
-  background: var(--accent-tint);
-  border-color: color-mix(in srgb, var(--c-primary-500) 40%, transparent);
-  color: var(--c-primary-300);
-}
-
-:root[data-theme="light"] .qc-chip.active {
-  color: var(--c-primary-600);
-}
-
-/* Sin niveles: un único chip de "importante" en rojo. */
-.qc-chip--high.active {
-  border-color: rgba(224, 122, 106, 0.45);
-  color: #f2b3a8;
-}
-
-:root[data-theme="light"] .qc-chip--high.active {
-  color: #884640;
-}
-
 .qc-list-picker,
 .qc-recur-picker {
   position: relative;
@@ -10914,10 +10721,6 @@ button {
   text-overflow: ellipsis;
 }
 
-.qc-list-trigger[aria-expanded="true"] .qc-list-caret {
-  transform: rotate(180deg);
-}
-
 /* ── Pie: chuleta de autocompletado + botón de guardar ── */
 .quick-capture-footer {
   display: flex;
@@ -10931,28 +10734,6 @@ button {
 
 :root[data-theme="light"] .quick-capture-footer {
   background: rgba(80, 55, 10, 0.02);
-}
-
-.quick-capture-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 12px;
-  color: var(--text-tertiary);
-}
-
-.quick-capture-hint .qc-hint-word {
-  opacity: 0.85;
-}
-
-.quick-capture-hint code {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  padding: 2px 6px;
-  border-radius: 23px;
-  background: var(--surface-input);
-  color: var(--text-secondary);
 }
 
 .quick-capture-submit {
@@ -10970,20 +10751,10 @@ button {
   color: var(--accent-on);
 }
 
-.quick-capture-submit .qc-kbd {
-  color: var(--accent-on);
-}
-
 .quick-capture-submit:disabled {
   background: var(--surface-input);
   color: var(--text-tertiary);
   cursor: not-allowed;
-}
-
-.quick-capture-submit:disabled .qc-kbd {
-  color: var(--text-tertiary);
-  background: transparent;
-  box-shadow: none;
 }
 
 /* ── Toast de confirmación ─────────────────────────────────── */
@@ -12406,11 +12177,6 @@ button {
    0.26s, velo `rgba(20,14,6,0.42)` con fade de 0.2s, asa de 38×5 y
    `paddingBottom: max(22px, env(safe-area-inset-bottom))`.
    ═══════════════════════════════════════════════════════════════ */
-/* En escritorio la salida es el aspa de la cabecera; en la hoja, el botón.
-   Va antes del bloque de móvil para que allí pueda ganarle. */
-.quick-capture-cancel {
-  display: none;
-}
 
 @media (max-width: 768px) {
   .modal-overlay:has(.modal-box-quick) {
@@ -12444,13 +12210,6 @@ button {
     margin: 9px auto 4px;
   }
 
-  /* La cabecera es de escritorio: título, atajo de teclado y aspa. En la
-     hoja no pinta nada — el asa ya dice que se arrastra y la salida es
-     el botón «Cancelar». */
-  .quick-capture-header {
-    display: none;
-  }
-
   /* El campo pasa a ser la caja con borde de acento del prototipo. */
   .quick-capture-input {
     /* Un `input` no estira con `width: auto` —usa su ancho intrínseco—, y
@@ -12472,24 +12231,6 @@ button {
     letter-spacing: normal;
   }
 
-  .quick-capture-preview {
-    justify-content: flex-start;
-  }
-
-  .quick-capture-preview {
-    margin: 10px 20px 0;
-  }
-
-  /* El prototipo v1 solo tiene sintaxis escrita (#lista, p1…), pero para
-     alguien nuevo escribir un `#` antes que nada no es intuitivo — se
-     pidió que también aquí se pueda elegir tocando, igual que en
-     escritorio. Los chips ya son los mismos, solo hacía falta no
-     ocultarlos; `flex-wrap: wrap` (regla base) ya los adapta al ancho
-     estrecho. */
-  .quick-capture-chips {
-    padding: 12px 20px 4px;
-  }
-
   .quick-capture-footer {
     flex-wrap: wrap;
     align-items: center;
@@ -12499,40 +12240,11 @@ button {
     border: none;
   }
 
-  .quick-capture-hint {
-    order: -1;
-    flex: 0 0 100%;
-    font-size: 12px;
-    /* 10px de aire bajo el campo y 4 sobre los botones, como el prototipo:
-       la línea de ayuda pertenece al campo, no a la fila de acciones. */
-    margin: 10px 0 4px;
-    justify-content: center;
-  }
-
-  .quick-capture-cancel {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 11px 16px;
-    border: none;
-    background: none;
-    color: var(--text-secondary);
-    font-family: inherit;
-    font-size: 14.5px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
   .quick-capture-submit {
     padding: 11px 22px;
     border-radius: 999px;
     font-size: 14.5px;
     font-weight: 700;
-  }
-
-  /* El recordatorio de la tecla ↵ no aplica sin teclado físico. */
-  .quick-capture-submit .qc-kbd {
-    display: none;
   }
 }
 
@@ -14051,8 +13763,7 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
   .task-detail-wrap,
-  .task-detail-wrap.task-detail-wrap--open,
-  .hoy-tabs-indicador {
+  .task-detail-wrap.task-detail-wrap--open {
     transition: none !important;
   }
 }
@@ -15072,42 +14783,6 @@ body,
     padding: 5px 11px;
     font-size: 12.5px;
   }
-
-  .hoy-section-ayuda {
-    margin: -2px 4px 10px;
-    font-size: 13px;
-    line-height: 1.4;
-    color: var(--text-tertiary);
-  }
-
-  .hoy-section-ayuda[hidden] {
-    display: none;
-  }
-
-  /* El «?» que despliega la ayuda: icono pequeño junto al rótulo, con área
-     de toque de 32 px sin empujar la cabecera (márgenes negativos). */
-  .hoy-section-ayuda-btn {
-    display: inline-grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    margin: -8px -6px -8px -4px;
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--text-tertiary);
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  .hoy-section-ayuda-btn svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  .hoy-section-ayuda-btn[aria-expanded="true"] {
-    color: var(--text-secondary);
-  }
 }
 
 /* Barra de abajo con su nombre bajo cada icono (Hoy, Inbox, Ajustes): en
@@ -15506,12 +15181,6 @@ body.hoy-arrastrando * {
     font-weight: 700;
     color: var(--text-primary);
   }
-}
-
-/* Sin el «?» de ayuda junto a los rótulos de sección (lo pidió el
-   usuario, dic-2026). La explicación queda plegada y ya no se abre. */
-.hoy-section-ayuda-btn {
-  display: none;
 }
 
 /* Móvil: el filete de puntos también tras el rótulo (lo pidió el usuario,
@@ -17365,7 +17034,7 @@ body.hoy-arrastrando * {
     display: none !important;
   }
 
-  html .task-list-scroll :is(#filter-segments, #hoy-tabs) :is(.seg-indicador, .hoy-tabs-indicador) {
+  html .task-list-scroll #filter-segments .seg-indicador {
     display: none !important;
   }
 
