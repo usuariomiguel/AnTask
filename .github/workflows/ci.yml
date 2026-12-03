@@ -9,7 +9,10 @@ on:
 jobs:
   build-and-test:
     name: Build & Test
-    runs-on: ubuntu-latest
+    # Fijo y no ubuntu-latest: GitHub mueve esa etiqueta a la versión nueva
+    # de Ubuntu, y «playwright install --with-deps» se niega en una que aún
+    # no conoce. Así falló todo push desde finales de octubre de 2026.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
