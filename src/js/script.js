@@ -7058,8 +7058,7 @@ function _renderHoyCalStrip() {
   var modoHabitos = _hoyTab === "habits";
   // Aquí y no arriba del archivo: el primer render llega antes de que se
   // evalúen las variables de nivel superior, y saldrían undefined.
-  var HOY_CAL_MAX_TRAMOS = 8;   // hasta cuántos hábitos el anillo va por tramos
-  var HOY_CAL_HUECO = 4;        // hueco entre tramos, en % de la vuelta
+  var HOY_CAL_PUNTOS = 10;      // puntos del anillo de hábitos (como el de subtareas)
   var tareasPorDia = modoHabitos ? null : _hoyCalTareasPorDia();
 
   // Abreviaturas de tres letras (Lun, Mar, Mié…), empezando en lunes
@@ -7093,28 +7092,20 @@ function _renderHoyCalStrip() {
     var anilloHtml = "";
     var hab = modoHabitos && iso <= todayISO ? _hoyCalHabitosDelDia(iso) : null;
     if (hab && hab.tocan > 0) {
-      // Anillo alrededor del número: la vuelta entera es «todos hechos».
-      // pathLength=100 deja el trazo en porcentaje sin calcular radios.
+      // Anillo de 10 puntos alrededor del número, como el de las subtareas
+      // en la casilla: se encienden según la parte de los hábitos de ese día
+      // que se hizo (con alguno hecho, al menos uno). Por fuera del círculo
+      // del número, para no pisar el relleno del día elegido.
       var pct = Math.round(hab.hechos / hab.tocan * 100);
-      var circulo = '<circle cx="20" cy="20" r="18.5" pathLength="100"';
-      var trazos = "";
-      if (hab.tocan >= 2 && hab.tocan <= HOY_CAL_MAX_TRAMOS) {
-        // Un tramo por hábito, con un hueco entre tramos: se cuenta «2 de
-        // 5» de un vistazo. Los hechos se rellenan desde arriba.
-        var paso = 100 / hab.tocan;
-        var largo = paso - HOY_CAL_HUECO;
-        for (var t2 = 0; t2 < hab.tocan; t2++) {
-          trazos += circulo + ' class="' + (t2 < hab.hechos ? "hoy-cal-ring-arc" : "hoy-cal-ring-track") + ' hoy-cal-ring-tramo"' +
-            ' stroke-dasharray="' + largo.toFixed(2) + ' 100"' +
-            ' stroke-dashoffset="' + (-(t2 * paso + HOY_CAL_HUECO / 2)).toFixed(2) + '"></circle>';
-        }
-      } else {
-        // Con uno solo no hay nada que partir, y con más de
-        // HOY_CAL_MAX_TRAMOS los tramos serían migas: línea continua.
-        trazos = circulo + ' class="hoy-cal-ring-track"></circle>' +
-          (pct > 0 ? circulo + ' class="hoy-cal-ring-arc" stroke-dasharray="' + pct + ' 100"></circle>' : "");
+      var llenos = Math.round(HOY_CAL_PUNTOS * hab.hechos / hab.tocan);
+      if (hab.hechos > 0 && llenos === 0) llenos = 1;
+      var puntos = "";
+      for (var t2 = 0; t2 < HOY_CAL_PUNTOS; t2++) {
+        var ang = -Math.PI / 2 + t2 * 2 * Math.PI / HOY_CAL_PUNTOS;
+        puntos += '<circle cx="' + (24 + 22 * Math.cos(ang)).toFixed(2) + '" cy="' + (24 + 22 * Math.sin(ang)).toFixed(2) + '" r="1.7"' +
+          ' class="' + (t2 < llenos ? "hoy-cal-punto-lleno" : "hoy-cal-punto-vacio") + '"></circle>';
       }
-      anilloHtml = '<svg class="hoy-cal-ring" viewBox="0 0 40 40" aria-hidden="true">' + trazos + '</svg>';
+      anilloHtml = '<svg class="hoy-cal-ring" viewBox="0 0 48 48" aria-hidden="true">' + puntos + '</svg>';
       if (pct === 100) cls.push("hoy-cal-day--completo");
     }
     if (modoHabitos) {
