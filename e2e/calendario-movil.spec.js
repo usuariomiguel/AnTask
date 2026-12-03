@@ -17,7 +17,7 @@ async function carga(page) {
   await page.evaluate(() => {
     localStorage.clear();
     localStorage.setItem("antrack_consent", "essential");
-    localStorage.setItem("antrack-onboarded", "1");
+    localStorage.setItem("antrack-onboarded", "1"); localStorage.setItem("antrack-novedades", "2026-12-notas");
     localStorage.setItem("antrack_lang", "es");
     localStorage.setItem("antrack-mode", "full");
     const d = (n) => { const x = new Date(); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
@@ -88,7 +88,7 @@ async function cargaHabitos(page) {
   await page.evaluate(() => {
     localStorage.clear();
     localStorage.setItem("antrack_consent", "essential");
-    localStorage.setItem("antrack-onboarded", "1");
+    localStorage.setItem("antrack-onboarded", "1"); localStorage.setItem("antrack-novedades", "2026-12-notas");
     localStorage.setItem("antrack_lang", "es");
     localStorage.setItem("antrack-mode", "simple");
     localStorage.setItem("antrack_swipe_hinted", "1");
@@ -110,11 +110,10 @@ test("en Hábitos el calendario marca la parte hecha de cada día", async ({ pag
   page.on("pageerror", (e) => errores.push(e.message));
   await cargaHabitos(page);
   await expect(page.locator("#hoy-cal-strip")).toBeVisible();
-  // Anteayer, los dos: día completo. Ayer, uno de dos: dos tramos, uno
-  // relleno y otro vacío.
+  // Anteayer, los dos: día completo. Ayer, uno de dos: 5 de los 10 puntos.
   await expect(page.locator(`[data-cal-day="${iso(-2)}"]`)).toHaveClass(/hoy-cal-day--completo/);
-  await expect(page.locator(`[data-cal-day="${iso(-1)}"] .hoy-cal-ring-tramo`)).toHaveCount(2);
-  await expect(page.locator(`[data-cal-day="${iso(-1)}"] .hoy-cal-ring-tramo.hoy-cal-ring-arc`)).toHaveCount(1);
+  await expect(page.locator(`[data-cal-day="${iso(-1)}"] .hoy-cal-ring circle`)).toHaveCount(10);
+  await expect(page.locator(`[data-cal-day="${iso(-1)}"] .hoy-cal-punto-lleno`)).toHaveCount(5);
   expect(await page.locator(`[data-cal-day="${iso(-1)}"]`).getAttribute("aria-label")).toContain("1 de 2 hábitos");
   // Los días por venir no llevan anillo.
   expect(await page.locator(`[data-cal-day="${iso(1)}"] .hoy-cal-ring`).count()).toBe(0);
@@ -146,12 +145,12 @@ test("en Hábitos, elegir un día pasado deja apuntar lo que se hizo", async ({ 
   await expect(page.locator(".hoy-quickadd--habit")).toBeVisible();
 });
 
-test("con más de 8 hábitos el anillo vuelve a ser continuo", async ({ page }) => {
+test("con muchos hábitos el anillo sigue siendo de 10 puntos", async ({ page }) => {
   await page.goto("/");
   await page.evaluate((ayer) => {
     localStorage.clear();
     localStorage.setItem("antrack_consent", "essential");
-    localStorage.setItem("antrack-onboarded", "1");
+    localStorage.setItem("antrack-onboarded", "1"); localStorage.setItem("antrack-novedades", "2026-12-notas");
     localStorage.setItem("antrack_lang", "es");
     localStorage.setItem("antrack-mode", "simple");
     const hs = Array.from({ length: 9 }, (_, i) => ({ id: "h" + i, name: "Hábito " + i, schedule: "daily", everyNDays: null, createdAt: new Date(Date.now() - 10 * 864e5).toISOString(), archived: false, log: i < 3 ? { [ayer]: 1 } : {} }));
@@ -162,6 +161,7 @@ test("con más de 8 hábitos el anillo vuelve a ser continuo", async ({ page }) 
   await page.locator("[data-hoy-tab='habits']").click();
   await page.waitForTimeout(400);
   const dia = page.locator(`[data-cal-day="${iso(-1)}"]`);
-  await expect(dia.locator(".hoy-cal-ring-tramo")).toHaveCount(0);
-  await expect(dia.locator(".hoy-cal-ring-arc")).toHaveAttribute("stroke-dasharray", "33 100");
+  // 3 de 9 → 3 puntos.
+  await expect(dia.locator(".hoy-cal-ring circle")).toHaveCount(10);
+  await expect(dia.locator(".hoy-cal-punto-lleno")).toHaveCount(3);
 });
