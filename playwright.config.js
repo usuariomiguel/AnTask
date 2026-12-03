@@ -10,7 +10,9 @@ export default defineConfig({
   // tardaba 1,5–2 min y caía por tiempo, y la batería entera iba a 24 min
   // con una docena de «flaky». Con 2, los mismos tests pasan todos y antes.
   workers: process.env.CI ? undefined : 2,
-  reporter: "list",
+  // En GitHub, además, cada prueba fallida sale como aviso en la página de
+  // la ejecución: sin esto había que descargar los registros para saber cuál.
+  reporter: process.env.CI ? [["list"], ["github"]] : "list",
 
   use: {
     baseURL: "http://localhost:5173",
