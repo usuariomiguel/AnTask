@@ -1303,7 +1303,29 @@ function _syncListSearchVisibility() {
  * estados que sincronizar. Se reevalúa al cruzar el breakpoint, así que
  * redimensionar o girar el teléfono los recoloca.
  */
+/**
+ * Móvil: las pestañas (Todas/Pendientes/Hechas y Notas/Archivadas, que viven
+ * en #list-filter-row, y Tareas/Hábitos en #hoy-tabs) van DENTRO de la caja
+ * de la lista, arriba, como pestañas subrayadas (ver «PESTAÑAS SUBRAYADAS»
+ * en style.css). En el PC vuelven a su sitio de siempre, encima de la caja.
+ */
+function _colocarPestanasMovil() {
+  var caja = document.querySelector(".task-list-scroll");
+  var fila = document.getElementById("list-filter-row");
+  var tabs = document.getElementById("hoy-tabs");
+  if (!caja || !taskList || !fila || !tabs || !tasksPanel) return;
+  if (_esMovil()) {
+    if (fila.parentElement !== caja) caja.insertBefore(fila, taskList);
+    if (tabs.parentElement !== caja) caja.insertBefore(tabs, taskList);
+  } else {
+    var chips = document.getElementById("list-chips");
+    if (fila.parentElement !== tasksPanel) tasksPanel.insertBefore(fila, chips || caja);
+    if (tabs.parentElement !== tasksPanel) tasksPanel.insertBefore(tabs, caja);
+  }
+}
+
 function _placeRowStyleControl() {
+  _colocarPestanasMovil();
   const headerActions = document.querySelector(".tasks-header .view-nav-right");
   const filterActions = document.getElementById("list-filter-actions");
   if (!headerActions || !filterActions) return;

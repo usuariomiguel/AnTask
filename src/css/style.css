@@ -15578,10 +15578,9 @@ body.hoy-arrastrando * {
 
 /* ─── MÓVIL: CABECERA Y CALENDARIO SOBRE EL FONDO ──────────────
    Como movil.html de la maqueta (dic-2026): la cabecera y la tira del
-   calendario dejan de ser cajas y van sueltas sobre el fondo, y las
-   pestañas (Tareas/Hábitos en Hoy, los filtros en el Inbox) pasan a ser
-   el borde de arriba de la caja de la lista, pegadas a ella. El borde se
-   queda (transparente) para que nada cambie de sitio. */
+   calendario dejan de ser cajas y van sueltas sobre el fondo. El borde
+   se queda (transparente) para que nada cambie de sitio. Las pestañas
+   van dentro de la caja de la lista: ver «PESTAÑAS SUBRAYADAS». */
 @media (max-width: 768px) {
   /* El calendario con id: «UN SOLO TONO» (estilos de fila) le pone fondo
      con un selector de más peso que la clase. */
@@ -15593,148 +15592,11 @@ body.hoy-arrastrando * {
     box-shadow: none;
   }
 
-  /* Filtros del Inbox (Todas/Pendientes/Hechas): solapas de carpeta, como
-     las pestañas de Hoy (ver «PESTAÑAS DE CARPETA» más abajo). Los filtros
-     del móvil se pintan con dos ids (ver «FILTROS EN MÓVIL» y el resaltado
-     deslizante): aquí hace falta más peso, de ahí los dos ids. */
-  html #list-filter-row #filter-segments {
-    position: relative;
-    z-index: 1;
-    align-items: flex-end;
-    justify-content: flex-start;
-    gap: 4px;
-    width: calc(100% - 12px);
-    margin: 0 auto -2px;
-    padding: 0 0 0 30px;
-    background: none;
-    border: 0;
-    border-radius: 0;
-  }
-
-  html #list-filter-row #filter-segments .seg-indicador {
-    display: none;
-  }
-
-  html #list-filter-row #filter-segments .filter-segment {
-    flex: 0 0 auto;
-    height: 36px;
-    min-height: 0;
-    margin-bottom: 2px;
-    padding: 0 16px;
-    border: 2px solid var(--border-default);
-    border-bottom: 0;
-    border-radius: 14px 14px 0 0;
-    background: color-mix(in srgb, var(--text-primary) 7%, var(--capa-canvas));
-    color: var(--text-secondary);
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  /* Con !important: el resaltado deslizante (#filter-segments.con-indicador)
-     deja la activa transparente y en blanco con !important. */
-  html #list-filter-row #filter-segments .filter-segment.filter-opt--active {
-    height: 38px;
-    margin-bottom: 0;
-    /* --capa-canvas y no --surface-canvas: en oscuro este es translúcido y
-       se veía el borde de la lista a través de la solapa. */
-    background-color: var(--capa-canvas) !important;
-    background-image: var(--papel-motas) !important;
-    background-size: 320px 320px;
-    border-color: var(--border-default) !important;
-    color: var(--c-primary-600) !important;
-  }
-
-  :root[data-theme="dark"] #list-filter-row #filter-segments .filter-segment.filter-opt--active {
-    color: var(--c-primary-300) !important;
-  }
 }
 
-/* ─── MÓVIL: PESTAÑAS DE CARPETA Y DÍAS DEL CALENDARIO ─────────
-   Como movil.html de la maqueta (dic-2026).
-
-   Pestañas (Tareas/Hábitos de Hoy): solapas de carpeta encima de la caja
-   de la lista. La activa es del mismo papel que la lista y tapa su borde
-   de arriba, así que se lee como parte de ella; las otras, un tono más
-   oscuras y por detrás. Sin el resaltado deslizante (.hoy-tabs-indicador).
-   Los selectores llevan `html` delante para ganar a los de la barra
-   segmentada y a los de los estilos de fila («Limpio», «Tarjetas»). */
+/* ─── MÓVIL: DÍAS DEL CALENDARIO ──────────────────────────────
+   Como movil.html de la maqueta (dic-2026). */
 @media (max-width: 768px) {
-  html .main-panel .tasks-panel .hoy-tabs:not([hidden]) {
-    position: relative;
-    z-index: 1;
-    align-items: flex-end;
-    justify-content: flex-start;
-    gap: 4px;
-    margin: 6px auto -2px;
-    /* Desde donde acaba la esquina redonda de la lista (32px): más a la
-       izquierda, la solapa quedaba volando sobre la curva. */
-    padding: 0 0 0 30px;
-    background: none;
-    border: 0;
-    border-radius: 0;
-  }
-
-  html .hoy-tabs .hoy-tabs-indicador {
-    display: none;
-  }
-
-  /* :not(--active) para ganar a la regla de «Limpio» que deja las
-     inactivas sin fondo ni borde. */
-  html .main-panel .hoy-tabs .hoy-tab,
-  html .main-panel .hoy-tabs .hoy-tab:not(.hoy-tab--active) {
-    flex: 0 0 auto;
-    height: 36px;
-    min-height: 0;
-    margin-bottom: 2px;
-    padding: 0 16px;
-    border: 2px solid var(--border-default);
-    border-bottom: 0;
-    border-radius: 14px 14px 0 0;
-    background: color-mix(in srgb, var(--text-primary) 7%, var(--capa-canvas));
-    color: var(--text-secondary);
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  /* La activa: 2px más alta y sin el margen de abajo, para tapar el borde
-     de la lista justo debajo de ella. */
-  html .main-panel .hoy-tabs .hoy-tab.hoy-tab--active {
-    height: 38px;
-    margin-bottom: 0;
-    /* --capa-canvas y no --surface-canvas: en oscuro este es translúcido y
-       se veía el borde de la lista a través de la solapa. */
-    background-color: var(--capa-canvas);
-    background-image: var(--papel-motas);
-    background-size: 320px 320px;
-    color: var(--c-primary-600);
-  }
-
-  :root[data-theme="dark"] .main-panel .hoy-tabs .hoy-tab.hoy-tab--active {
-    color: var(--c-primary-300);
-  }
-
-  html .hoy-tabs .hoy-tab .hoy-tab-count {
-    font-family: var(--font-sans);
-    font-size: 11.5px;
-    font-weight: 700;
-    background: color-mix(in srgb, var(--text-primary) 9%, transparent);
-    color: var(--text-secondary);
-  }
-
-  html .hoy-tabs .hoy-tab.hoy-tab--active .hoy-tab-count {
-    background: color-mix(in srgb, var(--c-primary-500) 14%, transparent);
-    color: var(--c-primary-600);
-  }
-
-  :root[data-theme="dark"] .hoy-tabs .hoy-tab.hoy-tab--active .hoy-tab-count {
-    color: var(--c-primary-300);
-  }
-
-  /* El historial de Hábitos se queda a la derecha, fuera de las solapas. */
-  html .hoy-tabs .hoy-tabs-hist {
-    margin: 0 6px 6px auto;
-  }
-
   /* ── Días de la semana: letra, número y puntos en una celda; el día
      elegido (o hoy, si no se ha elegido otro) es una tarjeta de papel.
      Solo en la vista de semana: el mes sigue como estaba. */
@@ -16330,7 +16192,7 @@ body.hoy-arrastrando * {
 }
 
 /* ─── MÓVIL SIN MODO SIMPLE: CHIPS DE LISTAS COMO LA MAQUETA ────
-   (dic-2026) Encima de las carpetas del Inbox: «Todas 17» y cada lista con
+   (dic-2026) Encima de la caja del Inbox: «Todas 17» y cada lista con
    su anillo de 10 puntos (lo hecho, en su color), el nombre y «4/8». Sin
    borde: fondo del papel oscurecido; el chip abierto es una tarjeta de
    papel con sombra, como el día de hoy en el calendario. */
@@ -16401,7 +16263,7 @@ body.hoy-arrastrando * {
   }
 }
 
-/* Móvil: los chips de listas van encima de las carpetas (Todas/Pendientes/
+/* Móvil: los chips de listas van encima de la caja y de sus pestañas (Todas/Pendientes/
    Hechas), como en la maqueta. En el DOM van después de la fila de filtros. */
 @media (max-width: 768px) {
   #list-chips {
@@ -16865,55 +16727,7 @@ body.hoy-arrastrando * {
   opacity: 0.7;
 }
 
-/* Móvil: solapas de carpeta, como las del Inbox. */
 @media (max-width: 768px) {
-  html #list-filter-row #notas-pestanas {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-start;
-    gap: 4px;
-    width: calc(100% - 12px);
-    margin: 0 auto -2px;
-    padding: 0 0 0 30px;
-    background: none;
-    border: 0;
-    border-radius: 0;
-  }
-
-  html #list-filter-row #notas-pestanas .filter-segment {
-    display: inline-flex;
-    align-items: center;
-    flex: 0 0 auto;
-    height: 36px;
-    min-height: 0;
-    margin-bottom: 2px;
-    padding: 0 16px;
-    border: 2px solid var(--border-default);
-    border-bottom: 0;
-    border-radius: 14px 14px 0 0;
-    background: color-mix(in srgb, var(--text-primary) 7%, var(--capa-canvas));
-    color: var(--text-secondary);
-    font-family: var(--font-sans);
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  html #list-filter-row #notas-pestanas .filter-segment.filter-opt--active {
-    height: 38px;
-    margin-bottom: 0;
-    background-color: var(--capa-canvas) !important;
-    background-image: var(--papel-motas) !important;
-    background-size: 320px 320px;
-    border-color: var(--border-default) !important;
-    color: var(--c-primary-600) !important;
-  }
-
-  :root[data-theme="dark"] #list-filter-row #notas-pestanas .filter-segment.filter-opt--active {
-    color: var(--c-primary-300) !important;
-  }
-
   .notas-rejilla {
     column-gap: 10px;
   }
@@ -17530,4 +17344,129 @@ body.hoy-arrastrando * {
 
 @media (prefers-reduced-motion: reduce) {
   .novedades { transition: none; transform: none; }
+}
+
+/* ─── MÓVIL: PESTAÑAS SUBRAYADAS DENTRO DE LA CAJA (dic-2026) ───
+   Todas/Pendientes/Hechas (Inbox y listas), Tareas/Hábitos (Hoy) y
+   Notas/Archivadas: texto, con una raya bajo la activa, arriba dentro de
+   la caja de la lista (script.js las mete ahí en el móvil, ver
+   _colocarPestanasMovil). Sustituyen a las solapas de carpeta: con los
+   chips de listas encima se leían como dos formatos distintos.
+   Selectores con ids para ganar a los de la barra segmentada, el modo de
+   móvil y el resaltado deslizante, que llevan !important. */
+@media (max-width: 768px) {
+  /* Solo donde hay pestañas que enseñar (Inbox, listas y Notas: la clase
+     la pone _syncFiltrosMovil). En Hoy, Hábitos y Actividad la fila no va. */
+  html .task-list-scroll #list-filter-row:not(.list-filter-row--movil) {
+    display: none !important;
+  }
+
+  html .task-list-scroll #list-filter-row {
+    display: block;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  html .task-list-scroll #list-filter-row #filter-segments,
+  html .task-list-scroll #list-filter-row #notas-pestanas,
+  html .task-list-scroll #hoy-tabs:not([hidden]) {
+    position: static;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 22px;
+    width: auto;
+    height: auto;
+    margin: 0 10px;
+    padding: 12px 12px 0;
+    border: 0;
+    border-bottom: 1px solid var(--border-default);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  html .task-list-scroll #list-filter-row #filter-segments.filter-segments--off {
+    display: none !important;
+  }
+
+  html .task-list-scroll :is(#filter-segments, #hoy-tabs) :is(.seg-indicador, .hoy-tabs-indicador) {
+    display: none !important;
+  }
+
+  html .task-list-scroll #list-filter-row .filter-segment,
+  html .task-list-scroll #hoy-tabs .hoy-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    flex: 0 0 auto;
+    gap: 5px;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 6px 0 11px;
+    border: 0 !important;
+    border-radius: 0;
+    background: none !important;
+    box-shadow: none;
+    color: var(--text-secondary) !important;
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+
+  html .task-list-scroll #list-filter-row .filter-segment.filter-opt--active,
+  html .task-list-scroll #hoy-tabs .hoy-tab.hoy-tab--active {
+    color: var(--text-primary) !important;
+  }
+
+  /* La raya de la activa, sobre la línea de abajo. */
+  html .task-list-scroll #list-filter-row .filter-segment.filter-opt--active::after,
+  html .task-list-scroll #hoy-tabs .hoy-tab.hoy-tab--active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--c-primary-500);
+  }
+
+  /* Contadores: texto pequeño, sin píldora. */
+  html .task-list-scroll #hoy-tabs .hoy-tab .hoy-tab-count,
+  html .task-list-scroll #list-filter-row .notas-pestana-n {
+    margin: 0;
+    padding: 0;
+    background: none !important;
+    color: var(--text-tertiary) !important;
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    opacity: 1;
+  }
+
+  html .task-list-scroll #hoy-tabs .hoy-tab.hoy-tab--active .hoy-tab-count,
+  html .task-list-scroll #list-filter-row .filter-opt--active .notas-pestana-n {
+    color: var(--c-primary-600) !important;
+  }
+
+  :root[data-theme="dark"] .task-list-scroll #hoy-tabs .hoy-tab.hoy-tab--active .hoy-tab-count,
+  :root[data-theme="dark"] .task-list-scroll #list-filter-row .filter-opt--active .notas-pestana-n {
+    color: var(--c-primary-300) !important;
+  }
+
+  /* El historial de Hábitos, a la derecha y centrado en la fila. */
+  html .task-list-scroll #hoy-tabs .hoy-tabs-hist {
+    align-self: center;
+    margin: 0 0 4px auto;
+  }
+
+  /* Aire entre las pestañas y lo de debajo. */
+  html .task-list-scroll :is(#list-filter-row, #hoy-tabs) + .task-list {
+    padding-top: 6px;
+  }
 }
