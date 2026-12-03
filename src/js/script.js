@@ -9758,12 +9758,13 @@ function undoDelete() {
     });
   }
 
-  // ── Móvil: deslizar para pasar de lista (dic-2026) ──
-  // En la vista de una lista, deslizar a la izquierda va a la siguiente y a
-  // la derecha a la anterior, en el orden de los chips (Todas, y las listas).
-  // Solo fuera de las tareas —que tienen su propio deslizamiento (hoy /
-  // eliminar)— y fuera de la fila de chips, que se desplaza a los lados.
-  // La lista sigue al dedo; si no se llega al umbral, vuelve a su sitio.
+  // ── Móvil: deslizar para pasar de vista (dic-2026) ──
+  // Hoy ↔ Inbox ↔ Notas, en el orden de la barra de abajo: deslizar a la
+  // izquierda va a la siguiente y a la derecha a la anterior. Una lista
+  // (Trabajo…) cuenta como el Inbox. Solo fuera de las tareas —que tienen
+  // su propio deslizamiento (hoy / eliminar)— y fuera de la fila de chips,
+  // que se desplaza a los lados. La vista sigue al dedo; si no se llega al
+  // umbral, vuelve a su sitio.
   (function() {
     var panel = document.getElementById("main-panel");
     if (!panel) return;
@@ -9771,10 +9772,18 @@ function undoDelete() {
     var x0 = 0, y0 = 0, dx = 0, estado = null; // null | "dudando" | "lista" | "no"
     var caja = null;
 
-    function ordenListas() {
-      var ids = [INBOX_ID];
-      projects.forEach(function(p) { if (p.id !== INBOX_ID) ids.push(p.id); });
-      return ids;
+    var VISTAS = ["today", "inbox", "notes"];
+    function vistaActual() {
+      if (activeView === "today") return 0;
+      if (activeView === "notes") return 2;
+      if (activeView === "project") return 1;
+      return -1; // Hábitos, Actividad: sin gesto
+    }
+    function abrirVista(i) {
+      if (VISTAS[i] === "today") activateTodayView();
+      else if (VISTAS[i] === "notes") activateNotesView();
+      else activateProject(INBOX_ID);
+      if (typeof window.syncBnavActive === "function") window.syncBnavActive();
     }
     function sinMovimiento() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
     function mover(x, conTransicion) {
@@ -9786,7 +9795,7 @@ function undoDelete() {
 
     panel.addEventListener("touchstart", function(e) {
       estado = null;
-      if (!_esMovil() || activeView !== "project" || e.touches.length !== 1) return;
+      if (!_esMovil() || vistaActual() < 0 || e.touches.length !== 1) return;
       var t0 = e.target;
       if (t0.closest(".task-item, .today-item, #list-chips, input, textarea, [contenteditable='true'], .modal-overlay")) return;
       caja = document.querySelector(".task-list-scroll");
@@ -9804,25 +9813,23 @@ function undoDelete() {
         if (estado === "no") return;
       }
       dx = mx;
-      var ids = ordenListas(), i = ids.indexOf(activeProjectId);
+      var i = vistaActual();
       // En los extremos (no hay anterior / siguiente) el arrastre se frena.
-      var tope = (dx > 0 && i <= 0) || (dx < 0 && i >= ids.length - 1);
+      var tope = (dx > 0 && i <= 0) || (dx < 0 && i >= VISTAS.length - 1);
       if (!sinMovimiento()) mover(tope ? dx * 0.2 : dx * 0.6, false);
     }, { passive: true });
 
     function soltar() {
       if (estado !== "lista") { estado = null; return; }
       estado = null;
-      var ids = ordenListas(), i = ids.indexOf(activeProjectId);
+      var i = vistaActual();
       var destino = dx <= -UMBRAL ? i + 1 : dx >= UMBRAL ? i - 1 : i;
-      if (i < 0 || destino === i || destino < 0 || destino >= ids.length) { mover(0, true); return; }
+      if (i < 0 || destino === i || destino < 0 || destino >= VISTAS.length) { mover(0, true); return; }
       var dir = dx < 0 ? -1 : 1;
       var cajaVieja = caja;
       var cambiar = function() {
         if (cajaVieja) { cajaVieja.style.transition = "none"; cajaVieja.style.transform = ""; cajaVieja.style.opacity = ""; }
-        activateProject(ids[destino]);
-        var chip = document.querySelector('#list-chips [data-chip-target="' + ids[destino] + '"]');
-        if (chip && chip.scrollIntoView) chip.scrollIntoView({ inline: "center", block: "nearest", behavior: sinMovimiento() ? "auto" : "smooth" });
+        abrirVista(destino);
         var nueva = document.querySelector(".task-list-scroll");
         if (nueva && !sinMovimiento()) {
           nueva.animate([

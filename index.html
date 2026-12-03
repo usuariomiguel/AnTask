@@ -1012,7 +1012,8 @@
       var bnavSearch   = document.getElementById("bnav-search-btn");
       var bnavProfile  = document.getElementById("bnav-profile-btn");
       var bnavSettings = document.getElementById("bnav-settings-btn");
-      var allBnavBtns  = [bnavInbox, bnavToday, bnavSearch, bnavProfile, bnavSettings];
+      // Notas también: si no, al ir a una lista (sin botón propio) se quedaba marcada.
+      var allBnavBtns  = [bnavInbox, bnavToday, document.getElementById("bnav-notas-btn"), bnavSearch, bnavProfile, bnavSettings];
 
       // Resaltado del botón activo como pieza aparte que se desliza de uno
       // a otro al cambiar de vista, en vez de saltar (ver .bnav-indicador).
