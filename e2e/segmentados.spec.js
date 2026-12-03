@@ -44,34 +44,17 @@ test.describe("móvil", () => {
     await expect(hab).toHaveClass(/hoy-tab-count--hecho/);
   });
 
-  test("los filtros del Inbox deslizan el resaltado y la lista entra por su lado", async ({ page }) => {
+  // Pestañas subrayadas en el móvil (v2.60.0): sin resaltado que se desliza.
+  test("los filtros del Inbox son pestañas subrayadas y filtran", async ({ page }) => {
     const errores = []; page.on("pageerror", (e) => errores.push(e.message));
     await carga(page, "simple");
     await page.locator("#bnav-inbox-btn").tap();
     await page.waitForTimeout(600);
-    const ind = page.locator("#filter-segments .seg-indicador");
-    const pos = () => page.evaluate(() => ({
-      ind: Math.round(document.querySelector("#filter-segments .seg-indicador").getBoundingClientRect().left),
-      act: Math.round(document.querySelector("#filter-segments .filter-opt--active").getBoundingClientRect().left),
-    }));
-    await expect(ind).toBeVisible();
-    const inicio = await pos();
-    expect(inicio.ind).toBe(inicio.act);
-    await page.evaluate(() => {
-      window.__anims = [];
-      const orig = Element.prototype.animate;
-      Element.prototype.animate = function (k, o) { window.__anims.push({ id: this.id, k: JSON.stringify(k) }); return orig.call(this, k, o); };
-    });
-    const viaje = recorrido(page, "#filter-segments .seg-indicador", 900);
+    await expect(page.locator("#filter-segments .seg-indicador")).toBeHidden();
     await page.locator('.filter-segment[data-filter="done"]').tap();
-    const xs = await viaje;
-    const fin = await pos();
-    expect(fin.ind).toBe(fin.act);
-    expect(xs.some((x) => x > inicio.ind && x < fin.ind)).toBe(true);
-    // Hechas está a la derecha: la lista llega desde la derecha.
-    const lista = await page.evaluate(() => window.__anims.find((a) => a.id === "task-list"));
-    expect(lista.k).toContain("translateX(28px)");
-    await expect(page.locator(".task-item", { hasText: "Cuatro" })).toBeVisible();
+    await expect(page.locator('.filter-segment[data-filter="done"]')).toHaveClass(/filter-opt--active/);
+    await expect(page.locator(".task-item", { hasText: "Dos" })).toBeVisible();
+    await expect(page.locator(".task-item", { hasText: "Tres" })).toHaveCount(0);
     expect(errores).toEqual([]);
   });
 

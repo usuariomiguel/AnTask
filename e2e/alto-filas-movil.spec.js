@@ -16,10 +16,18 @@ for (const modo of ["simple", "full"]) test(`alto ${modo}`, async ({ page }) => 
   await page.goto("/");
   await page.waitForSelector(".today-item, .task-item", { timeout: 15000 });
   await page.waitForTimeout(600);
-  const hoy = await page.evaluate(() => [...document.querySelectorAll(".today-item")].map((el) => el.querySelector(".today-text, .task-text, .title-ink")?.textContent.trim().slice(0, 16) + "=" + Math.round(el.getBoundingClientRect().height)));
+  // Solo las filas de una línea (sin línea de lista/bandera/repetir debajo).
+  // Una fila tiene segunda línea si algo visible de su línea de metadatos
+  // queda por debajo del título.
+  const unaLinea = (sel, meta) => page.evaluate(([sel, meta]) => [...document.querySelectorAll(sel)].filter((el) => {
+    const tit = el.querySelector(".today-text, .task-text");
+    const debajo = [...el.querySelectorAll(meta + " > *")].some((h) => { const r = h.getBoundingClientRect(); return r.height > 0 && r.top >= tit.getBoundingClientRect().bottom - 2; });
+    return !debajo;
+  }).map((el) => el.textContent.trim().slice(0, 16) + "=" + Math.round(el.getBoundingClientRect().height)), [sel, meta]);
+  const hoy = await unaLinea(".today-item", ".today-meta");
   await page.locator("#bnav-inbox-btn").tap();
   await page.waitForTimeout(600);
-  const lista = await page.evaluate(() => [...document.querySelectorAll(".task-item")].map((el) => el.querySelector(".task-text")?.textContent.trim().slice(0, 16) + "=" + Math.round(el.getBoundingClientRect().height)));
+  const lista = await unaLinea(".task-item", ".task-chips");
   const alturas = (xs) => new Set(xs.map((x) => x.split("=").pop()));
   expect(alturas(hoy).size).toBe(1);
   expect(alturas(lista).size).toBe(1);

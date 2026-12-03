@@ -40,7 +40,8 @@ for (const tema of ["light", "dark"]) test(`hoja de tarea en móvil (${tema})`, 
   await expect(page.locator(".hoja-chip[data-fecha]").first()).toHaveClass(/hoja-chip--on/);   // Hoy
 
   // Solo lo del móvil: nada de importante, listas ni detalle completo.
-  await expect(page.locator(".hoja-tarea [data-accion]")).toHaveCount(3);   // repetir, duplicar y eliminar
+  // repetir, importante, lista, recordatorio, duplicar y eliminar (v2.49.0)
+  await expect(page.locator(".hoja-tarea [data-accion]")).toHaveCount(6);
 
   // Título, enlace y repetir a medida, sin cerrar la hoja.
   await page.locator(".hoja-tarea-titulo").fill("Llamar al proveedor hoy");

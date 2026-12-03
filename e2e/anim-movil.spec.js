@@ -35,19 +35,12 @@ const recorrido = (page, sel, ms) => page.evaluate(([sel, ms]) => new Promise((r
   })();
 }), [sel, ms]);
 
-test("el resaltado del conmutador de Hoy se desliza", async ({ page }) => {
+// Las pestañas del móvil son subrayadas (v2.60.0): sin resaltado que se
+// desliza. Cambiar de pestaña marca la nueva y enseña los hábitos.
+test("las pestañas de Hoy cambian a Hábitos", async ({ page }) => {
   await carga(page, "simple");
-  const pos = () => page.evaluate(() => ({
-    ind: Math.round(document.querySelector(".hoy-tabs-indicador").getBoundingClientRect().left),
-    act: Math.round(document.querySelector(".hoy-tab--active").getBoundingClientRect().left),
-  }));
-  const inicio = await pos();
-  expect(inicio.ind).toBe(inicio.act);
-  const viaje = recorrido(page, ".hoy-tabs-indicador", 1200);
+  await expect(page.locator(".hoy-tabs-indicador")).toBeHidden();
   await page.locator("[data-hoy-tab='habits']").tap();
-  const xs = await viaje;
-  const fin = await pos();
-  expect(fin.ind).toBe(fin.act);
-  expect(xs.some((x) => x > inicio.ind && x < fin.ind)).toBe(true);
+  await expect(page.locator("[data-hoy-tab='habits']")).toHaveClass(/hoy-tab--active/);
   await expect(page.locator(".today-item--habit", { hasText: "Leer 20 minutos" })).toBeVisible();
 });

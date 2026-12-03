@@ -85,8 +85,9 @@ test("el parser NL acepta tokens de fecha y prioridad en la captura", async ({ p
   await page.fill(".quick-capture-input", "Informe urgente hoy p1");
   await expect(page.locator(".quick-capture-input")).toHaveValue("Informe urgente hoy p1");
 
-  // La preview de chips NL debe reaccionar a los tokens.
-  await expect(page.locator(".quick-capture-preview")).toBeVisible();
+  // Lo entendido sale en las píldoras de debajo del campo (v2.48.0).
+  await expect(page.locator(".qc-valores")).toBeVisible();
+  await expect(page.locator(".qc-valores")).toContainText(/Importan/);
 
   await page.press(".quick-capture-input", "Enter");
 

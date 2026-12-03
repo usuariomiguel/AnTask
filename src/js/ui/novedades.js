@@ -30,6 +30,9 @@ export function marcarNovedadesVistas() {
  */
 export function mostrarNovedades(ctx) {
   if (novedadesVistas() || document.getElementById("novedades")) return;
+  // No en navegadores automatizados (las pruebas de navegador): la tarjeta
+  // flota encima y tapa los clics. A una persona nunca le afecta.
+  if (navigator.webdriver) return;
   const t = ctx.t, esc = ctx.escHtml;
   const items = [
     ["notebook-pen", "novedades.notas"],

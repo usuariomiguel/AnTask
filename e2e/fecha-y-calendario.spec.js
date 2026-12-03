@@ -38,7 +38,10 @@ test("la fecha personalizada no se asigna sola al abrir el selector", async ({ p
   const errores = [];
   page.on("pageerror", (e) => errores.push(e.message));
   await carga(page);
-  await page.locator(".today-item", { hasText: "Sin fecha" }).locator(".today-text").tap();
+  // Hoy ya no enseña las sin fecha (v2.56.0): se abre desde el Inbox.
+  await page.locator("#bnav-inbox-btn").tap();
+  await page.waitForTimeout(400);
+  await page.locator(".task-item", { hasText: "Sin fecha" }).locator(".task-text").tap();
   await page.waitForTimeout(400);
 
   // Lo que hace el selector nativo del móvil al abrirse: escribe hoy y avisa.

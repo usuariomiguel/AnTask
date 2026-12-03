@@ -1,7 +1,6 @@
-// La cabecera de Hoy en móvil no repite la cuenta de hechas: el
-// conmutador Tareas/Hábitos que va justo debajo ya la lleva en cada
-// pestaña. El anillo y las vencidas sí se quedan — las vencidas no están
-// en ninguna otra parte de la pantalla.
+// Cabecera de Hoy en el móvil (v2.44.4, maqueta «hormiga»): bajo el día de
+// la semana, «N/M hechas · N vencidas»; sin el anillo ni el bloque de la
+// derecha, que dicen lo mismo. En escritorio sigue el anillo con la cuenta.
 import { test, expect } from "@playwright/test";
 
 const dia = (desplazamiento) => {
@@ -37,43 +36,17 @@ const T = (id, text, dueDate, done) => ({
 
 const PARA_HOY = [T("a", "Una", dia(0)), T("b", "Dos", dia(0), true)];
 
-/**
- * Lo que no puede verse es la CUENTA, no un elemento concreto: comprobar
- * solo que `.hoy-stats-done` está oculto pasaba igual cuando ese
- * elemento ni siquiera existía. Y con `useInnerText`, porque
- * `textContent` incluye también lo que está en display:none.
- */
-async function sinCuentaDeHechas(page) {
-  await expect(page.locator(".hoy-header-extra"))
-    .not.toContainText("hechas", { useInnerText: true });
-}
-
-test("en móvil la cabecera de Hoy no repite «N de M hechas»", async ({ page }) => {
+test("en móvil la cuenta va bajo el día, sin anillo", async ({ page }) => {
   await carga(page, 390, PARA_HOY);
-
-  await sinCuentaDeHechas(page);
-  await expect(page.locator(".hoy-stats-done")).toBeHidden();
-  // El anillo se queda: dice lo mismo sin palabras.
-  await expect(page.locator(".hoy-ring")).toBeVisible();
-  // Y la cuenta sigue estando a la vista, en la pestaña.
-  await expect(page.locator(".hoy-tabs")).toContainText("1/2");
+  await expect(page.locator(".hoy-fecha-resumen")).toBeVisible();
+  await expect(page.locator(".hoy-fecha-resumen")).toContainText("1/2");
+  await expect(page.locator(".hoy-header-extra")).toBeHidden();
 });
 
-test("sin vencidas, el bloque de stats no deja hueco al lado del anillo", async ({ page }) => {
-  await carga(page, 390, PARA_HOY);
-
-  await expect(page.locator(".hoy-stats")).toBeHidden();
-  const ancho = await page.locator(".hoy-header-extra").evaluate((e) => e.getBoundingClientRect().width);
-  const anillo = await page.locator(".hoy-ring").evaluate((e) => e.getBoundingClientRect().width);
-  expect(ancho).toBeCloseTo(anillo, 0);
-});
-
-test("las vencidas sí siguen en la cabecera móvil", async ({ page }) => {
+test("las vencidas van en la misma línea", async ({ page }) => {
   await carga(page, 390, PARA_HOY.concat([T("c", "Vieja", dia(-1))]));
-
-  await sinCuentaDeHechas(page);
-  await expect(page.locator(".hoy-stats-overdue")).toBeVisible();
-  await expect(page.locator(".hoy-stats-overdue")).toContainText("1");
+  await expect(page.locator(".hoy-fecha-resumen .subtitle-vencidas")).toBeVisible();
+  await expect(page.locator(".hoy-fecha-resumen .subtitle-vencidas")).toContainText("1");
 });
 
 test("en escritorio la cuenta sigue en la cabecera", async ({ page }) => {

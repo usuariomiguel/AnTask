@@ -1,6 +1,6 @@
-// En modo simple, Ajustes deja activar y desactivar el compartir datos de
-// uso: el resto del panel «Datos» (exportar, importar, borrar todo) sigue
-// siendo cosa del modo completo.
+// En el móvil, Ajustes deja activar y desactivar el compartir datos de uso.
+// Desde v2.49.0 (sin modo simple) el panel «Datos» se ve entero: también
+// exportar e importar.
 import { test, expect } from "@playwright/test";
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 test("analítica en modo simple", async ({ page }) => {
@@ -25,6 +25,6 @@ test("analítica en modo simple", async ({ page }) => {
   await sw.tap();
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => localStorage.getItem("antrack_consent"))).toBe("essential");
-  expect(await page.locator("#pf-export-btn").isVisible()).toBe(false);
+  expect(await page.locator("#pf-export-btn").isVisible()).toBe(true);
   expect(errores).toEqual([]);
 });

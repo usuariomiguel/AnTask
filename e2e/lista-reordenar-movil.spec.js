@@ -60,15 +60,17 @@ async function arrastrar(page, desde, hastaY) {
   return medio;
 }
 
-test("modo simple: se reordena como en Hoy y se guarda", async ({ page }) => {
+// Desde v2.49.0 el Inbox del móvil va agrupado por lista: primero Trabajo
+// (Cuatro, Cinco) y luego lo que no tiene lista (Uno, Dos, Tres).
+test("se reordena como en Hoy y se guarda", async ({ page }) => {
   await preparar(page, "simple");
-  expect(await textos(page)).toEqual(["Uno", "Dos", "Tres", "Cuatro", "Cinco"]);
+  expect(await textos(page)).toEqual(["Cuatro", "Cinco", "Uno", "Dos", "Tres"]);
   const c = await page.locator(".task-item[data-task-id='c']").boundingBox();
   const medio = await arrastrar(page, "a", c.y + c.height * 0.8);
   // A medio gesto: la fila va levantada y las de debajo se apartan.
   expect(medio.levantada).toBe(true);
   expect(medio.apartadas).toBeGreaterThan(0);
-  await expect.poll(() => textos(page)).toEqual(["Dos", "Tres", "Uno", "Cuatro", "Cinco"]);
+  await expect.poll(() => textos(page)).toEqual(["Cuatro", "Cinco", "Dos", "Tres", "Uno"]);
   expect(await guardado(page)).toEqual([["Dos", "Tres", "Uno"], ["Cuatro", "Cinco"]]);
   await page.waitForTimeout(400);
   await expect(page.locator(".hoja-tarea").filter({ visible: true })).toHaveCount(0);
@@ -77,15 +79,15 @@ test("modo simple: se reordena como en Hoy y se guarda", async ({ page }) => {
   await page.reload();
   await page.waitForTimeout(800);
   await page.locator("#bnav-inbox-btn").tap();
-  await expect.poll(() => textos(page)).toEqual(["Dos", "Tres", "Uno", "Cuatro", "Cinco"]);
+  await expect.poll(() => textos(page)).toEqual(["Cuatro", "Cinco", "Dos", "Tres", "Uno"]);
 });
 
 test("no se mezcla con las tareas de otra lista", async ({ page }) => {
   await preparar(page, "simple");
-  const e = await page.locator(".task-item[data-task-id='e']").boundingBox();
-  await arrastrar(page, "a", e.y + e.height * 0.9);
+  const c = await page.locator(".task-item[data-task-id='c']").boundingBox();
+  await arrastrar(page, "d", c.y + c.height * 0.9);
   // Llega como mucho al final de las suyas.
-  await expect.poll(() => guardado(page)).toEqual([["Dos", "Tres", "Uno"], ["Cuatro", "Cinco"]]);
+  await expect.poll(() => guardado(page)).toEqual([["Uno", "Dos", "Tres"], ["Cinco", "Cuatro"]]);
 });
 
 test("modo completo: dentro de su grupo", async ({ page }) => {
