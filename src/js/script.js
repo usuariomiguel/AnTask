@@ -9758,6 +9758,87 @@ function undoDelete() {
     });
   }
 
+  // ── Móvil: deslizar para pasar de lista (dic-2026) ──
+  // En la vista de una lista, deslizar a la izquierda va a la siguiente y a
+  // la derecha a la anterior, en el orden de los chips (Todas, y las listas).
+  // Solo fuera de las tareas —que tienen su propio deslizamiento (hoy /
+  // eliminar)— y fuera de la fila de chips, que se desplaza a los lados.
+  // La lista sigue al dedo; si no se llega al umbral, vuelve a su sitio.
+  (function() {
+    var panel = document.getElementById("main-panel");
+    if (!panel) return;
+    var UMBRAL = 70;
+    var x0 = 0, y0 = 0, dx = 0, estado = null; // null | "dudando" | "lista" | "no"
+    var caja = null;
+
+    function ordenListas() {
+      var ids = [INBOX_ID];
+      projects.forEach(function(p) { if (p.id !== INBOX_ID) ids.push(p.id); });
+      return ids;
+    }
+    function sinMovimiento() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+    function mover(x, conTransicion) {
+      if (!caja) return;
+      caja.style.transition = conTransicion ? "transform 0.22s ease, opacity 0.22s ease" : "none";
+      caja.style.transform = x ? "translateX(" + x + "px)" : "";
+      caja.style.opacity = x ? String(Math.max(0.55, 1 - Math.abs(x) / 400)) : "";
+    }
+
+    panel.addEventListener("touchstart", function(e) {
+      estado = null;
+      if (!_esMovil() || activeView !== "project" || e.touches.length !== 1) return;
+      var t0 = e.target;
+      if (t0.closest(".task-item, .today-item, #list-chips, input, textarea, [contenteditable='true'], .modal-overlay")) return;
+      caja = document.querySelector(".task-list-scroll");
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0;
+      estado = "dudando";
+    }, { passive: true });
+
+    panel.addEventListener("touchmove", function(e) {
+      if (!estado || estado === "no") return;
+      var mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+      if (estado === "dudando") {
+        if (Math.abs(mx) < 12 && Math.abs(my) < 12) return;
+        // Si el gesto es más vertical que horizontal, es un scroll: fuera.
+        estado = Math.abs(mx) > Math.abs(my) * 1.3 ? "lista" : "no";
+        if (estado === "no") return;
+      }
+      dx = mx;
+      var ids = ordenListas(), i = ids.indexOf(activeProjectId);
+      // En los extremos (no hay anterior / siguiente) el arrastre se frena.
+      var tope = (dx > 0 && i <= 0) || (dx < 0 && i >= ids.length - 1);
+      if (!sinMovimiento()) mover(tope ? dx * 0.2 : dx * 0.6, false);
+    }, { passive: true });
+
+    function soltar() {
+      if (estado !== "lista") { estado = null; return; }
+      estado = null;
+      var ids = ordenListas(), i = ids.indexOf(activeProjectId);
+      var destino = dx <= -UMBRAL ? i + 1 : dx >= UMBRAL ? i - 1 : i;
+      if (i < 0 || destino === i || destino < 0 || destino >= ids.length) { mover(0, true); return; }
+      var dir = dx < 0 ? -1 : 1;
+      var cajaVieja = caja;
+      var cambiar = function() {
+        if (cajaVieja) { cajaVieja.style.transition = "none"; cajaVieja.style.transform = ""; cajaVieja.style.opacity = ""; }
+        activateProject(ids[destino]);
+        var chip = document.querySelector('#list-chips [data-chip-target="' + ids[destino] + '"]');
+        if (chip && chip.scrollIntoView) chip.scrollIntoView({ inline: "center", block: "nearest", behavior: sinMovimiento() ? "auto" : "smooth" });
+        var nueva = document.querySelector(".task-list-scroll");
+        if (nueva && !sinMovimiento()) {
+          nueva.animate([
+            { transform: "translateX(" + (-dir * 60) + "px)", opacity: 0.4 },
+            { transform: "translateX(0)", opacity: 1 },
+          ], { duration: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+        }
+      };
+      if (sinMovimiento() || !caja) { cambiar(); return; }
+      mover(dir * window.innerWidth * 0.5, true);
+      setTimeout(cambiar, 150);
+    }
+    panel.addEventListener("touchend", soltar);
+    panel.addEventListener("touchcancel", function() { if (estado === "lista") mover(0, true); estado = null; });
+  })();
+
   // Cierra los desplegables de la barra de vista, menos el que se le pase.
   //
   // Los tres frenan la propagación del click en su botón para que el
