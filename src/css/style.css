@@ -16070,6 +16070,13 @@ body.hoy-arrastrando * {
    queda quieto mientras las filas pasan por debajo hacia la barra de
    navegación. Las motas del papel son tan tenues que no se nota la capa. */
 @media (max-width: 768px) {
+  /* Solo si la lista desborda (la clase la pone script.js): si no, el
+     degradado quedaba detrás de la última tarea y su borde cortaba el
+     papel a media pantalla. */
+  .task-list-scroll:not(.lista-desborda)::after {
+    display: none !important;
+  }
+
   .task-list-scroll::after {
     content: "";
     position: sticky;

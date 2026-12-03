@@ -547,6 +547,23 @@ window.addEventListener("antrack:reminderfired", function () {
   setTimeout(function () { showOnboarding(); }, 700);
 })();
 
+// ─── DIFUMINADO DEL PIE DE LA LISTA (móvil) ──────────────────
+// El degradado del pie solo tiene sentido si la lista no cabe y se
+// desplaza: con pocas tareas se quedaba detrás de la última, a media
+// pantalla, y su borde de abajo cortaba el papel (ver «lista-desborda» en
+// style.css). Se vigila el tamaño de la lista y de su caja.
+(function () {
+  var caja = document.querySelector(".task-list-scroll");
+  if (!caja || typeof ResizeObserver !== "function") return;
+  function revisar() {
+    caja.classList.toggle("lista-desborda", caja.scrollHeight > caja.clientHeight + 1);
+  }
+  var ro = new ResizeObserver(revisar);
+  ro.observe(caja);
+  if (taskList) ro.observe(taskList);
+  revisar();
+})();
+
 // ─── NOVEDADES ───────────────────────────────────────────────
 function _hayVentanaAbierta() {
   return Array.prototype.some.call(document.querySelectorAll(".modal-overlay"), function(o) {
