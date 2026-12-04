@@ -7014,6 +7014,17 @@ function _ordenFiltro(f) {
   });
 })();
 
+/** «Diciembre 2026» (sin el «de» de es-ES). */
+function _hoyCalMesAnio(d, locale) {
+  return d.toLocaleDateString(locale, { month: "long" }) + " " + d.getFullYear();
+}
+
+/** Día de la semana en tres letras y mayúsculas («LUN», «MIÉ»), sin el punto
+ *  final que ponen algunas locales («lun.»). */
+function _hoyCalDiaCorto(d, locale) {
+  return d.toLocaleDateString(locale, { weekday: "short" }).replace(/\.$/, "").slice(0, 3).toUpperCase();
+}
+
 function _renderHoyCalStrip() {
   var host = document.getElementById("hoy-cal-strip");
   if (!host) return;
@@ -7108,7 +7119,7 @@ function _renderHoyCalStrip() {
       (esHoy ? ' aria-current="date"' : "") + '>' +
       // La letra del día dentro de la celda (maqueta movil.html); solo se
       // ve en la vista de semana, en la de mes manda la fila de cabecera.
-      '<span class="hoy-cal-day-l" aria-hidden="true">' + escHtml(d.toLocaleDateString(localeD, { weekday: "narrow" })) + '</span>' +
+      '<span class="hoy-cal-day-l" aria-hidden="true">' + escHtml(_hoyCalDiaCorto(d, localeD)) + '</span>' +
       '<span class="hoy-cal-day-num">' + anilloHtml + '<span class="hoy-cal-day-txt">' + num + '</span></span>' +
       dotsHtml +
     '</button>';
@@ -7119,7 +7130,7 @@ function _renderHoyCalStrip() {
     var vd    = new Date(viewISO + "T00:00");
     var vy    = vd.getFullYear(), vm = vd.getMonth();
     var first = new Date(vy, vm, 1);
-    titulo    = first.toLocaleDateString(localeD, { month: "long", year: "numeric" });
+    titulo    = _hoyCalMesAnio(first, localeD);
     var offset = (first.getDay() + 6) % 7;
     var nDays  = new Date(vy, vm + 1, 0).getDate();
     // Las semanas se completan con los días de los meses vecinos, en
@@ -7139,11 +7150,11 @@ function _renderHoyCalStrip() {
   } else {
     var lunes = _hoyCalMondayOf(viewISO);
     var finde = _hoyCalAddDays(lunes, 6);
-    var dl = new Date(lunes + "T00:00"), df = new Date(finde + "T00:00");
-    // Si la semana cruza de mes, se nombran los dos.
-    titulo = dl.getMonth() === df.getMonth()
-      ? dl.toLocaleDateString(localeD, { month: "long", year: "numeric" })
-      : dl.toLocaleDateString(localeD, { month: "short" }) + " – " + df.toLocaleDateString(localeD, { month: "short", year: "numeric" });
+    // Un solo mes: el del día elegido si está en esta semana; si no, el de
+    // la mayoría de la semana (el del jueves). Antes, al cruzar de mes, salía
+    // «Nov – dic 2026».
+    var refISO = _hoySelectedDate >= lunes && _hoySelectedDate <= finde ? _hoySelectedDate : _hoyCalAddDays(lunes, 3);
+    titulo = _hoyCalMesAnio(new Date(refISO + "T00:00"), localeD);
     for (var k = 0; k < 7; k++) {
       var isoS = _hoyCalAddDays(lunes, k);
       cellsHtml += celda(isoS, new Date(isoS + "T00:00").getDate(), false);
@@ -7158,14 +7169,15 @@ function _renderHoyCalStrip() {
 
   host.innerHTML =
     '<div class="hoy-cal-head">' +
-      '<span class="hoy-cal-title">' + escHtml(capitalizeFirst(titulo)) + '</span>' +
-      (fueraDeHoy ? '<button type="button" class="hoy-cal-volver" data-cal-today>' + escHtml(t("date.today")) + '</button>' : "") +
-      '<button type="button" class="hoy-cal-nav" data-cal-step="-1" aria-label="' + escHtml(t("hoy.cal_prev")) + '"><i data-lucide="chevron-left"></i></button>' +
-      '<button type="button" class="hoy-cal-nav" data-cal-step="1" aria-label="' + escHtml(t("hoy.cal_next")) + '"><i data-lucide="chevron-right"></i></button>' +
+      // Desplegar a la izquierda del título; las flechas, a la derecha.
       '<button type="button" class="hoy-cal-toggle" data-cal-toggle aria-label="' +
         escHtml(t(_hoyCalExpanded ? "hoy.cal_collapse" : "hoy.cal_expand")) + '">' +
         '<i data-lucide="' + (_hoyCalExpanded ? "chevron-up" : "chevron-down") + '"></i>' +
       '</button>' +
+      '<span class="hoy-cal-title">' + escHtml(capitalizeFirst(titulo)) + '</span>' +
+      (fueraDeHoy ? '<button type="button" class="hoy-cal-volver" data-cal-today>' + escHtml(t("date.today")) + '</button>' : "") +
+      '<button type="button" class="hoy-cal-nav" data-cal-step="-1" aria-label="' + escHtml(t("hoy.cal_prev")) + '"><i data-lucide="chevron-left"></i></button>' +
+      '<button type="button" class="hoy-cal-nav" data-cal-step="1" aria-label="' + escHtml(t("hoy.cal_next")) + '"><i data-lucide="chevron-right"></i></button>' +
     '</div>' +
     '<div class="hoy-cal-grid ' + (_hoyCalExpanded ? "hoy-cal-grid--mes" : "hoy-cal-grid--semana") + '">' +
       dowNames.map(function(d) { return '<span class="hoy-cal-dow">' + d + '</span>'; }).join("") +

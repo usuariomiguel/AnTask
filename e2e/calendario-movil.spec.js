@@ -51,8 +51,11 @@ test("el título lleva una sola mayúscula y hoy se distingue del día elegido",
   await page.waitForTimeout(400);
   await expect(hoyCelda).toHaveClass(/hoy-cal-day--today/);
   await expect(page.locator(`[data-cal-day="${iso(1)}"]`)).toHaveAttribute("aria-pressed", "true");
-  expect(await page.evaluate((s) => getComputedStyle(document.querySelector(s + " .hoy-cal-day-num")).borderTopColor,
-    `[data-cal-day="${iso(0)}"]`)).not.toBe("rgba(0, 0, 0, 0)");
+  // Hoy lleva un filete (sombra interior) en su pieza; el elegido, relleno.
+  expect(await page.evaluate((s) => getComputedStyle(document.querySelector(s)).boxShadow,
+    `[data-cal-day="${iso(0)}"]`)).toContain("inset");
+  const fondo = (s) => page.evaluate((s) => getComputedStyle(document.querySelector(s)).backgroundColor, s);
+  expect(await fondo(`[data-cal-day="${iso(1)}"]`)).not.toBe(await fondo(`[data-cal-day="${iso(0)}"]`));
   expect(errores).toEqual([]);
 });
 
