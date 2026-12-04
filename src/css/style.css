@@ -17617,3 +17617,12 @@ body.hoy-arrastrando * {
   flex-shrink: 0;
   color: var(--text-tertiary);
 }
+
+/* Hoja de tarea (móvil): sin líneas entre secciones, como el panel de PC;
+   los títulos con sus puntos ya separan. */
+.hoja-tarea-filas,
+.hoja-tarea-acciones,
+.hoja-tarea-subtareas,
+.hoja-tarea-enlaces {
+  border-top: 0;
+}
