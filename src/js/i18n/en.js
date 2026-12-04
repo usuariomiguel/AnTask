@@ -190,6 +190,7 @@ export const en = {
   "sidebar.show_less":        "Show less",
   "detail.links":             "Links",
   "hoja.pick_date":           "Pick a date",
+  "detail.other_date":        "Other",
   "hoja.habit_month":         "Last month",
   "hoja.habit_since":         "Since",
   "hoja.habit_last_days":     "Last 14 days",

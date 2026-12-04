@@ -5072,6 +5072,7 @@ const _detailPanelEls = {
   dateField:    document.getElementById("task-detail-date-field"),
   dateBtn:      document.getElementById("task-detail-date-btn"),
   dateText:     document.getElementById("task-detail-date-text"),
+  dateRapidas:  document.getElementById("task-detail-date-rapidas"),
   recurField:   document.getElementById("task-detail-recur-field"),
   recurBtn:     document.getElementById("task-detail-recur-btn"),
   recurText:    document.getElementById("task-detail-recur-text"),
@@ -6242,7 +6243,7 @@ function _openProjectPopover(fieldEl, anchorBtn) {
   if (!openTask) return;
   const currentProjectId = openTask.project.id;
 
-  _openFieldPopover(fieldEl, anchorBtn, "up", function(pop, close) {
+  _openFieldPopover(fieldEl, anchorBtn, "down", function(pop, close) {
     const rowsHtml = projects.map(function(p) {
       const active = p.id === currentProjectId;
       return '<button type="button" class="field-popover-row' + (active ? " active" : "") + '" data-project-id="' + p.id + '"' +
@@ -6518,7 +6519,26 @@ function _renderTaskDetail() {
   // como "importante").
   els.priority.classList.toggle("active", !!task.priority);
 
-  els.dateText.textContent     = task.dueDate    ? formatDueLabel(task.dueDate)     : t("detail.no_date");
+  // Fecha: Hoy / Mañana / En 1 semana a la vista; «Otra» abre el
+  // calendario y, si la fecha no es una de las rápidas, la muestra.
+  var _rapidas = [0, 1, 7].map(function(n, i) {
+    var d = new Date(); d.setDate(d.getDate() + n);
+    return [_localDateISO(d), t(["date.today", "date.tomorrow", "date.in_week"][i])];
+  });
+  var fechaRapida = _rapidas.some(function(r) { return r[0] === task.dueDate; });
+  var fechaOtra = !!task.dueDate && !fechaRapida;
+  if (els.dateRapidas) {
+    els.dateRapidas.innerHTML = _rapidas.map(function(r) {
+      var on = r[0] === task.dueDate;
+      return '<button type="button" class="task-detail-chip' + (on ? " task-detail-chip--on" : "") + '" data-fecha-rapida="' + r[0] + '" aria-pressed="' + on + '">' + escHtml(r[1]) + "</button>";
+    }).join("");
+  }
+  els.dateText.textContent     = fechaOtra ? formatDueLabel(task.dueDate) : t("detail.other_date");
+  // Sin otra fecha, el botón es solo el icono (no cabía en una línea con
+  // los tres rápidos); con ella, muestra la fecha.
+  els.dateBtn.classList.toggle("task-detail-chip--icono", !fechaOtra);
+  els.dateBtn.setAttribute("aria-label", fechaOtra ? formatDueLabel(task.dueDate) : t("hoja.pick_date"));
+  els.dateBtn.title = t("hoja.pick_date");
   els.recurText.textContent    = task.recurDays  ? formatRecurLabel(task.recurDays) : t("detail.no_recur");
   els.reminderText.textContent = task.reminderAt ? _formatReminderLabel(task.reminderAt) : t("detail.no_reminder");
   els.projectText.textContent  = project.name;
@@ -6535,7 +6555,7 @@ function _renderTaskDetail() {
     if (task.dueDate) els.dateField.style.setProperty("--proj-color", _projectColor(project));
     else els.dateField.style.removeProperty("--proj-color");
   }
-  [[els.dateBtn, !!task.dueDate]].forEach(function(pair) {
+  [[els.dateBtn, fechaOtra]].forEach(function(pair) {
     var btn = pair[0], active = pair[1];
     btn.classList.toggle("task-detail-field-btn--has-value", active);
     btn.classList.toggle("task-detail-field-btn--due-today", active && !!dueState && dueState.cls === "due-today");
@@ -6704,6 +6724,19 @@ function _initTaskDetailPanel() {
     els.dateBtn.addEventListener("click", function(e) {
       e.stopPropagation();
       _openDatePopover(els.dateField, els.dateBtn);
+    });
+  }
+  // Botones rápidos de fecha: tocar la que ya está puesta la quita.
+  if (els.dateField) {
+    els.dateField.addEventListener("click", function(e) {
+      var b = e.target.closest("[data-fecha-rapida]");
+      if (!b) return;
+      var open = _getOpenDetailTask();
+      if (!open) return;
+      _closeFieldPopover();
+      var v = b.dataset.fechaRapida;
+      open.task.dueDate = open.task.dueDate === v ? null : v;
+      saveAndRender();
     });
   }
 

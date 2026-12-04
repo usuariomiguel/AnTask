@@ -57,7 +57,13 @@ test("detalle: propiedades, subtareas, lista y nota se editan y persisten", asyn
     const d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }));
-  await expect(page.locator("#task-detail-date-text")).toHaveText("Hoy");
+  // Hoy es una de las rápidas: se marca su botón y el del calendario queda libre.
+  await expect(page.locator("#task-detail-date-rapidas [aria-pressed='true']")).toHaveText("Hoy");
+  // Los botones rápidos, a la vista: Mañana la cambia; tocarla otra vez la quita.
+  await page.locator("#task-detail-date-rapidas button", { hasText: "Mañana" }).click();
+  await expect(page.locator("#task-detail-date-rapidas [aria-pressed='true']")).toHaveText("Mañana");
+  await page.locator("#task-detail-date-rapidas button", { hasText: "Mañana" }).click();
+  expect((await guardada(page, "a")).dueDate).toBeNull();
 
   // Repetir
   await page.click("#task-detail-recur-btn");

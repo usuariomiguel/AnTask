@@ -192,6 +192,7 @@ export const es = {
   "sidebar.show_less":        "Mostrar menos",
   "detail.links":             "Enlaces",
   "hoja.pick_date":           "Otra fecha",
+  "detail.other_date":        "Otra",
   "hoja.habit_month":         "Último mes",
   "hoja.habit_since":         "Desde",
   "hoja.habit_last_days":     "Últimos 14 días",

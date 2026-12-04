@@ -17413,3 +17413,168 @@ body.hoy-arrastrando * {
     font-size: 13px;
   }
 }
+
+
+/* ─── DETALLE DE TAREA: FECHA A LA VISTA Y TÍTULOS EN MINÚSCULA ───
+   De la maqueta «hormiga» (docs/disenos/hormiga/detalle.png): bajo el
+   título, la sección «Fecha» con Hoy · Mañana · En 1 semana · Otra fecha
+   (abre el calendario de siempre). La elegida, rellena de oliva; tocarla
+   otra vez quita la fecha. Los
+   títulos de sección del detalle, de la hoja del móvil y del sidebar
+   (Vistas, Listas) pasan de versalitas a minúscula, como los grupos del
+   panel de tareas, con la línea de puntos detrás en el detalle. */
+:root .task-detail-panel .task-detail-cuando {
+  gap: 10px;
+  margin: 2px 0 4px;
+}
+:root .task-detail-panel .task-detail-cuando .task-detail-date-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.task-detail-date-rapidas {
+  display: contents;
+}
+:root .task-detail-panel .task-detail-cuando .task-detail-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: 31px;
+  min-height: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 11px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+:root .task-detail-panel .task-detail-cuando .task-detail-chip:hover {
+  border-color: color-mix(in srgb, var(--c-primary-500) 45%, var(--border-default));
+}
+:root .task-detail-panel .task-detail-cuando .task-detail-chip .lucide {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  color: currentColor;
+}
+:root .task-detail-panel .task-detail-cuando .task-detail-chip--icono {
+  width: 31px;
+  padding: 0;
+  justify-content: center;
+}
+:root .task-detail-panel .task-detail-cuando .task-detail-chip--icono > span {
+  display: none;
+}
+:root .task-detail-panel .task-detail-cuando .task-detail-chip--on,
+:root .task-detail-panel .task-detail-cuando #task-detail-date-btn.task-detail-field-btn--has-value {
+  background: var(--c-primary-500);
+  border-color: transparent;
+  color: var(--accent-on);
+}
+:root .task-detail-panel .task-detail-cuando #task-detail-date-btn.task-detail-field-btn--has-value * {
+  color: var(--accent-on);
+}
+
+/* Títulos de sección del detalle (Fecha, Subtareas, Enlaces, Lista, Nota)
+   y de la hoja de tarea del móvil: en minúscula, con puntos detrás. */
+:root .task-detail-panel .task-detail-section > .task-detail-label,
+.hoja-tarea-rotulo {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-sans) !important;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0 !important;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+:root .task-detail-panel .task-detail-section > .task-detail-label::after,
+.hoja-tarea-rotulo::after {
+  content: "";
+  flex: 1;
+  height: 6px;
+  background: radial-gradient(circle, var(--border-default) 1.25px, transparent 1.7px) 0 50% / 9px 6px repeat-x;
+}
+
+/* Sidebar: «Vistas» y «Listas». */
+.sidebar-section-label {
+  font-family: var(--font-sans) !important;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0 !important;
+  text-transform: none;
+}
+
+/* ─── DETALLE DE TAREA: LA LISTA EN LA CABECERA ─────────────────
+   Como en la maqueta «hormiga»: arriba a la izquierda, una píldora con el
+   punto de color de la lista y una flecha; abre el selector de siempre.
+   Sustituye a la cejilla «Detalle de tarea», que vuelve en los hábitos
+   (allí no hay lista). */
+:root .task-detail-panel:not(.task-detail-panel--habito) .task-detail-eyebrow,
+:root .task-detail-panel.task-detail-panel--habito .task-detail-cab-lista {
+  display: none;
+}
+:root .task-detail-panel .task-detail-cab-lista {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0 auto 0 0;
+  padding: 0;
+}
+:root .task-detail-panel .task-detail-cab-lista > .task-detail-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+:root .task-detail-panel .task-detail-cab-lista #task-detail-project-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  max-width: 100%;
+  height: 34px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 12px 0 13px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+:root .task-detail-panel .task-detail-cab-lista #task-detail-project-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root .task-detail-panel .task-detail-cab-lista .task-detail-list-mark {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+:root .task-detail-panel .task-detail-cab-lista #task-detail-project-btn .lucide {
+  margin-left: 0;
+  width: 15px;
+  height: 15px;
+}
+:root .task-detail-panel .task-detail-cab-lista .field-popover {
+  left: 0;
+  right: auto;
+  width: 280px;
+}
