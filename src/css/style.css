@@ -13327,10 +13327,9 @@ button {
 }
 
 /* Las propiedades cierran la cabecera de la tarea; lo que viene después
-   es el cuerpo. Una línea fina lo separa. */
+   es el cuerpo. Sin línea: el título «Subtareas» con sus puntos ya separa. */
 :root .task-detail-props + .task-detail-section {
-  padding-top: 22px;
-  border-top: 2px solid var(--border-subtle);
+  padding-top: 14px;
 }
 
 /* Títulos de sección: pequeños y secundarios, sin icono. */
@@ -17577,4 +17576,44 @@ body.hoy-arrastrando * {
   left: 0;
   right: auto;
   width: 280px;
+}
+
+/* ─── HOJA DE TAREA (móvil): LA LISTA EN LA CABECERA ───────────
+   Como en la maqueta «hormiga» y el panel de PC: encima del título, una
+   píldora con el punto de color de la lista; abre el selector de listas.
+   Sustituye a la fila «Lista» de abajo. */
+.hoja-tarea-lista {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: 36px;
+  margin: 0 0 6px;
+  padding: 0 12px 0 14px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hoja-tarea-lista-punto {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--proj-color, var(--c-primary-500));
+}
+.hoja-tarea-lista-nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hoja-tarea-lista .lucide {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--text-tertiary);
 }

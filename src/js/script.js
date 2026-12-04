@@ -5439,6 +5439,12 @@ function _abrirHojaTarea(task, project) {
 
     var html =
       '<div class="hoja-tarea-cab">' +
+        // La lista, arriba como en la maqueta: píldora con su color.
+        '<button type="button" class="hoja-tarea-lista" data-accion="lista" aria-label="' + escHtml(t("detail.list") + ": " + project.name) + '" style="--proj-color:' + escHtml(_projectColor(project)) + '">' +
+          '<span class="hoja-tarea-lista-punto" aria-hidden="true"></span>' +
+          '<span class="hoja-tarea-lista-nombre">' + escHtml(project.name) + '</span>' +
+          '<i data-lucide="chevron-down"></i>' +
+        '</button>' +
         '<input type="text" class="hoja-tarea-titulo" maxlength="120" aria-label="' + escHtml(t("action.rename")) + '">' +
       '</div>' +
       '<div class="hoja-tarea-seccion">' +
@@ -5464,12 +5470,6 @@ function _abrirHojaTarea(task, project) {
           '<span class="hoja-accion-ico"><i data-lucide="flag"></i></span>' +
           '<span class="hoja-fila-texto">' + escHtml(t("detail.priority_important")) + '</span>' +
           '<span class="hoja-interruptor" aria-hidden="true"></span>' +
-        '</button>' +
-        '<button type="button" class="hoja-fila" data-accion="lista">' +
-          '<span class="hoja-accion-ico"><i data-lucide="tag"></i></span>' +
-          '<span class="hoja-fila-texto">' + escHtml(t("detail.list")) + '</span>' +
-          '<span class="hoja-fila-valor hoja-fila-valor--lista" style="--proj-color:' + escHtml(_projectColor(project)) + '">' + escHtml(project.name) + '</span>' +
-          '<i data-lucide="chevron-right" class="hoja-fila-flecha"></i>' +
         '</button>' +
         '<button type="button" class="hoja-fila" data-accion="recordatorio">' +
           '<span class="hoja-accion-ico"><i data-lucide="bell"></i></span>' +
