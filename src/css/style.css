@@ -17398,29 +17398,18 @@ body.hoy-arrastrando * {
   }
 }
 
-/* Notas en PC: la letra de las tarjetas se quedaba pequeña al lado de la de
-   las tareas (13px frente a 17,5px). Se sube en proporción; el móvil sigue
-   como estaba. */
+/* Notas en PC: el contenido de la nota abierta en el panel, a 13px (a
+   16,5px se veía muy grande al lado del resto del panel), con renglones de
+   24px para que el texto siga asentado en la línea. El móvil sigue igual. */
 @media (min-width: 769px) {
-  .nota-tit {
-    font-size: 18px;
+  .nota-panel .nota-ed-texto {
+    font-size: 13px;
+    line-height: 24px;
+    background: repeating-linear-gradient(transparent 0 23px, var(--border-default) 23px 24px);
+    background-position: 0 -3px;
   }
 
-  .nota-texto,
-  .nota-item {
-    font-size: 15px;
-  }
-
-  .nota-casilla {
-    width: 18px;
-    height: 18px;
-  }
-
-  .nota-mas {
-    font-size: 13.5px;
-  }
-
-  .nota-pie {
-    font-size: 12.5px;
+  .nota-panel .nota-ed-item-texto {
+    font-size: 13px;
   }
 }
