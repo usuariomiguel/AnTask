@@ -293,6 +293,11 @@ export function abrirNota(nota, ctx) {
   if (!movil && !panel) caja.classList.add("modal-box");
   let cerrada = false;
   let timer = null;
+  // En PC el panel es siempre el mismo elemento: los oyentes de esta nota se
+  // quitan al retirarla, o se sumaban uno por nota abierta (borrar pedía
+  // confirmar tantas veces como notas se hubieran abierto).
+  const oyentes = new AbortController();
+  const sig = { signal: oyentes.signal };
   abiertaId = panel ? actual.id : null;
 
   function vacia() {
@@ -320,8 +325,8 @@ export function abrirNota(nota, ctx) {
     cerrada = true;
     if (cerrarActual === cerrar) cerrarActual = null;
     abiertaId = null;
+    oyentes.abort();
     if (panel) {
-      caja.removeEventListener("keydown", alEsc);
       // Si se abre otra nota, el panel se queda abierto y solo se vacía.
       ctx.panelNota.cerrar(!!paraOtra);
     } else {
@@ -338,7 +343,7 @@ export function abrirNota(nota, ctx) {
   if (overlay) overlay._cancel = function () { cerrar(); };
   // En el panel no hay velo: Esc lo cierra desde dentro.
   function alEsc(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); cerrar(); } }
-  if (panel) caja.addEventListener("keydown", alEsc);
+  if (panel) caja.addEventListener("keydown", alEsc, sig);
 
   function filaItem(it, i) {
     const ok = hecha(it, ctx);
@@ -441,16 +446,16 @@ export function abrirNota(nota, ctx) {
   pintarItems();
   requestAnimationFrame(crecer);
 
-  titulo.addEventListener("input", function () { actual.title = titulo.value; programar(); });
-  titulo.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); area.focus(); } });
-  area.addEventListener("input", function () { texto = area.value; crecer(); programar(); });
+  titulo.addEventListener("input", function () { actual.title = titulo.value; programar(); }, sig);
+  titulo.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); area.focus(); } }, sig);
+  area.addEventListener("input", function () { texto = area.value; crecer(); programar(); }, sig);
 
   caja.addEventListener("input", function (e) {
     const i = e.target.dataset && e.target.dataset.texto;
     if (i === undefined) return;
     items[Number(i)].text = e.target.value;
     programar();
-  });
+  }, sig);
   caja.addEventListener("keydown", function (e) {
     const i = e.target.dataset && e.target.dataset.texto;
     if (i === undefined) return;
@@ -471,7 +476,7 @@ export function abrirNota(nota, ctx) {
       const ant = caja.querySelector('[data-texto="' + Math.max(0, n - 1) + '"]');
       if (ant) ant.focus(); else area.focus();
     }
-  });
+  }, sig);
 
   caja.addEventListener("click", async function (e) {
     const marcar = e.target.closest("[data-marcar]");
@@ -555,7 +560,7 @@ export function abrirNota(nota, ctx) {
       retirar();
       ctx.repintar();
     }
-  });
+  }, sig);
 
   if (panel) ctx.repintar();
   setTimeout(function () { (nueva ? titulo : area).focus(); }, 60);
