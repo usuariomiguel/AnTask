@@ -17147,3 +17147,19 @@ body.hoy-arrastrando * {
     padding: 8px 20px;
   }
 }
+
+/* Hábitos (móvil): el día elegido no se rellena si lleva anillo de puntos.
+   El círculo oliva tapaba los puntos del progreso, del mismo color. Lo
+   marca su caja (semana) o su borde (mes), y el número va en acento. */
+@media (max-width: 768px) {
+  html .hoy-cal-strip .hoy-cal-day--selected .hoy-cal-day-num:has(.hoy-cal-ring) {
+    background: transparent;
+    color: var(--c-primary-600);
+    font-weight: 700;
+    outline: none;
+  }
+
+  :root[data-theme="dark"] .hoy-cal-strip .hoy-cal-day--selected .hoy-cal-day-num:has(.hoy-cal-ring) {
+    color: var(--c-primary-300);
+  }
+}

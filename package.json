@@ -1,6 +1,6 @@
 {
   "name": "antask",
-  "version": "2.61.10",
+  "version": "2.61.11",
   "private": true,
   "type": "module",
   "description": "Tareas y hábitos — sin servidores, sin cuentas, sin rastro.",
