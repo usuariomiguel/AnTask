@@ -17109,9 +17109,13 @@ body.hoy-arrastrando * {
   }
 
   /* El historial de Hábitos, a la derecha y centrado en la fila. */
+  /* Más pequeño que las pestañas, para que la fila no crezca al pasar a
+     Hábitos (antes 40px + 4px de margen: la fila ganaba 8px). */
   html .task-list-scroll #hoy-tabs .hoy-tabs-hist {
     align-self: center;
-    margin: 0 0 4px auto;
+    width: 32px;
+    height: 32px;
+    margin: 0 0 0 auto;
   }
 
   /* Aire entre las pestañas y lo de debajo. */
