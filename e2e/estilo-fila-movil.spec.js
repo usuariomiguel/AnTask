@@ -62,13 +62,15 @@ test("en «Limpio» el móvil se ve como el PC: sin cápsula, botones planos y f
   await page.locator("#bnav-inbox-btn").tap();   // la cápsula de filtros vive en la vista de lista
   await page.waitForTimeout(600);
   const fondo = (sel) => page.evaluate((s) => { const el = document.querySelector(s); return el ? getComputedStyle(el).backgroundColor : "(no existe)"; }, sel);
-  const borde = (sel) => page.evaluate((s) => { const el = document.querySelector(s); return el ? getComputedStyle(el).borderTopColor : "(no existe)"; }, sel);
   // Las pestañas van sin fondo, dentro de la caja de la lista (v2.60.0).
   expect(await fondo("#filter-segments")).toBe("rgba(0, 0, 0, 0)");
-  expect(await fondo("#mobile-search-btn")).toBe("rgba(0, 0, 0, 0)");
-  // Sin fondo pero con borde: sin él los iconos flotaban sueltos.
-  expect(await borde("#mobile-search-btn")).not.toBe("rgba(0, 0, 0, 0)");
-  expect(await fondo("#theme-toggle-btn")).toBe("rgba(0, 0, 0, 0)");
+  // Buscar y tema son piezas con relieve, como las flechas del calendario
+  // (v2.63.0): fondo de papel y sombra, sin borde.
+  const sombra = (sel) => page.evaluate((s) => getComputedStyle(document.querySelector(s)).boxShadow, sel);
+  for (const b of ["#mobile-search-btn", "#theme-toggle-btn"]) {
+    expect(await fondo(b)).not.toBe("rgba(0, 0, 0, 0)");
+    expect(await sombra(b)).toContain("inset");
+  }
   // Fecha futura en texto; la vencida conserva su color, que ES el dato.
   expect(await fondo(".task-item:last-of-type .due-badge")).toBe("rgba(0, 0, 0, 0)");
 });
