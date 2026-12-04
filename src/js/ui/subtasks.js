@@ -112,7 +112,9 @@ function botonMas(task, subtaskList, cbs, abierto, ocultas) {
     renderSubtasks(task, subtaskList, cbs);
     if (window.lucide) window.lucide.createIcons({ nodes: [subtaskList] });
     const otra = subtaskList.querySelector(".subtask-more-btn");
-    if (otra) otra.focus();
+    // Sin mover la vista: el botón pasa al final de la lista y, al darle el
+    // foco, el navegador bajaba hasta la última subtarea.
+    if (otra) otra.focus({ preventScroll: true });
     // Las que aparecen entran escalonadas con un fundido.
     if (abierto || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     subtaskList.querySelectorAll(".subtask-item").forEach(function (el, i) {
