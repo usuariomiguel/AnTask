@@ -17397,3 +17397,30 @@ body.hoy-arrastrando * {
     box-shadow: var(--cal-relieve) !important;
   }
 }
+
+/* Notas en PC: la letra de las tarjetas se quedaba pequeña al lado de la de
+   las tareas (13px frente a 17,5px). Se sube en proporción; el móvil sigue
+   como estaba. */
+@media (min-width: 769px) {
+  .nota-tit {
+    font-size: 18px;
+  }
+
+  .nota-texto,
+  .nota-item {
+    font-size: 15px;
+  }
+
+  .nota-casilla {
+    width: 18px;
+    height: 18px;
+  }
+
+  .nota-mas {
+    font-size: 13.5px;
+  }
+
+  .nota-pie {
+    font-size: 12.5px;
+  }
+}

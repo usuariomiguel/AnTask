@@ -826,7 +826,10 @@ function _createProjectWithTasks(name, taskSpecs, opts) {
   projects.push(project);
   saveProjects();
   renderSidebar();
-  activateProject(project.id);
+  // Desde el selector de lista de una tarea no se salta a la lista nueva:
+  // la tarea se mueve a ella y los detalles siguen abiertos.
+  if (!(opts && opts.sinActivar)) activateProject(project.id);
+  return project;
 }
 
 /* Extraído del handler del botón del drawer para que la pantalla «Perfil»
@@ -5650,7 +5653,15 @@ function _abrirHojaTarea(task, project) {
       var opcionesLista = projects.map(function(p) {
         return { value: p.id, icon: p.id === INBOX_ID ? "inbox" : "tag", label: escHtml(p.name), active: p.id === project.id };
       });
+      // Al final, crear una lista sin salir de la tarea: la hoja de nombre y
+      // color (la del «+» del Inbox), y la tarea pasa a ella.
+      opcionesLista.push({ value: "__nueva__", icon: "plus", label: escHtml(t("sheet.new_list.title")), active: false });
       var destinoId = await sheetPick(escHtml(t("detail.list")), [{ options: opcionesLista }]);
+      if (destinoId === "__nueva__") {
+        var nuevaLista = await showNewListSheet();
+        if (!nuevaLista) return;
+        destinoId = _createProjectWithTasks(nuevaLista.name, [], { color: nuevaLista.color, sinActivar: true }).id;
+      }
       if (!destinoId || destinoId === project.id) return;
       var destino = projects.find(function(p) { return p.id === destinoId; });
       var idxT = project.tasks.findIndex(function(tk) { return tk.id === task.id; });
@@ -6241,24 +6252,51 @@ function _openProjectPopover(fieldEl, anchorBtn) {
         (active ? '<i data-lucide="check"></i>' : "") +
       '</button>';
     }).join("");
-    pop.innerHTML = '<div class="field-popover-list">' + rowsHtml + '</div>';
+    pop.innerHTML = '<div class="field-popover-list">' + rowsHtml + '</div>' +
+      // Crear una lista sin salir de la tarea: al terminar, la tarea pasa a ella.
+      '<div class="field-popover-sep"></div>' +
+      '<button type="button" class="field-popover-row field-popover-row--nueva" data-new-project>' +
+        '<i data-lucide="plus"></i>' +
+        '<span class="field-popover-row-label">' + escHtml(t("sheet.new_list.title")) + '</span>' +
+      '</button>';
+
+    function moverA(targetId) {
+      if (targetId === currentProjectId) return;
+      const stillOpen = _getOpenDetailTask();
+      if (!stillOpen) return;
+      const target = projects.find(function(p) { return p.id === targetId; });
+      if (!target) return;
+      const idx = stillOpen.project.tasks.findIndex(function(tk) { return tk.id === stillOpen.task.id; });
+      if (idx === -1) return;
+      const moved = stillOpen.project.tasks.splice(idx, 1)[0];
+      target.tasks.unshift(moved);
+      openDetailProjectId = target.id;
+      saveAndRender();
+    }
 
     pop.querySelectorAll("[data-project-id]").forEach(function(btn) {
       btn.addEventListener("click", function() {
         const targetId = btn.dataset.projectId;
         close();
-        if (targetId === currentProjectId) return;
-        const stillOpen = _getOpenDetailTask();
-        if (!stillOpen) return;
-        const target = projects.find(function(p) { return p.id === targetId; });
-        if (!target) return;
-        const idx = stillOpen.project.tasks.findIndex(function(tk) { return tk.id === stillOpen.task.id; });
-        if (idx === -1) return;
-        const moved = stillOpen.project.tasks.splice(idx, 1)[0];
-        target.tasks.unshift(moved);
-        openDetailProjectId = target.id;
-        saveAndRender();
+        moverA(targetId);
       });
+    });
+
+    // Móvil: la hoja de nombre y color (la del «+» del Inbox). PC: el nombre,
+    // como «Nueva lista» en blanco.
+    pop.querySelector("[data-new-project]").addEventListener("click", async function() {
+      close();
+      let nombre, color = "";
+      if (window.matchMedia("(max-width: 768px)").matches) {
+        const picked = await showNewListSheet();
+        if (!picked) return;
+        nombre = picked.name; color = picked.color;
+      } else {
+        nombre = await modalPrompt(t("project.new_prompt"), "", t("project.new_placeholder"));
+        if (!nombre) return;
+      }
+      const nueva = _createProjectWithTasks(nombre, [], { color: color, sinActivar: true });
+      moverA(nueva.id);
     });
   });
 }
