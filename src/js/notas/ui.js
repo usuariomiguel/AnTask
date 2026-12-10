@@ -269,6 +269,27 @@ export function pintarVista(host, ctx, pestana) {
  * @param {any|null} nota
  * @param {any} ctx
  */
+/**
+ * Trocea un texto pegado en líneas para casillas: quita las viñetas
+ * («- », «• », «1. ») y la casilla («[ ]», «[x]», que la deja hecha) y
+ * descarta las líneas vacías. `marca` dice si la línea traía viñeta o
+ * casilla (para saber si lo pegado era una lista).
+ * @param {string} pegado
+ * @returns {{hecha: boolean, marca: boolean, text: string}[]}
+ */
+export function trocearPegado(pegado) {
+  const CASILLA = /^\s*(?:[-*•]\s+)?\[([ xX]?)\]\s*/;
+  const VINETA = /^\s*(?:[-*•·]|\d+[.)])\s+/;
+  return pegado.split(/\r?\n|\r/).map(function (l) {
+    const m = CASILLA.exec(l);
+    return {
+      hecha: !!(m && /x/i.test(m[1])),
+      marca: !!m || VINETA.test(l),
+      text: l.replace(CASILLA, "").replace(VINETA, "").trim(),
+    };
+  }).filter(function (l) { return l.text; });
+}
+
 export function abrirNota(nota, ctx) {
   const esc = ctx.escHtml, t = ctx.t;
   const nueva = !nota;
@@ -420,8 +441,10 @@ export function abrirNota(nota, ctx) {
     '<p class="nota-ed-meta"><span class="nota-ed-editada"></span><span class="nota-ed-meta-sep" aria-hidden="true">·</span><span class="nota-ed-creada"></span></p>' +
     '<input type="text" class="nota-ed-titulo" maxlength="120" placeholder="' + esc(t("notas.title_ph")) + '" aria-label="' + esc(t("notas.title_ph")) + '">' +
     '<textarea class="nota-ed-texto" placeholder="' + esc(t("notas.body_ph")) + '" aria-label="' + esc(t("notas.body_ph")) + '"></textarea>' +
-    '<ul class="nota-ed-items"></ul>' +
+    // Añadir casilla, encima de la lista como en las subtareas: la nueva
+    // entra la primera.
     '<button type="button" class="nota-ed-anadir" data-acc="anadir"><i data-lucide="square-check"></i>' + esc(t("notas.add_item")) + "</button>" +
+    '<ul class="nota-ed-items"></ul>' +
     '<div class="nota-ed-aviso" hidden>' + hormigaSvg() + '<span class="nota-ed-aviso-texto"></span></div>' +
     '<p class="nota-ed-guardada" aria-live="polite"><i></i>' + esc(t("notas.saved")) + "</p>");
   if (window.lucide) window.lucide.createIcons({ nodes: [caja] });
@@ -478,23 +501,29 @@ export function abrirNota(nota, ctx) {
     }
   }, sig);
 
-  // Pegar varias líneas en una casilla: una casilla por línea. Se quitan
-  // las viñetas («- », «• », «1. ») y «[x]» la deja hecha; las líneas
-  // vacías no cuentan. Lo que había en la casilla se respeta: lo pegado
-  // entra donde está el cursor.
+  // Pegar varias líneas en una casilla: una casilla por línea. Lo que había
+  // en la casilla se respeta: lo pegado entra donde está el cursor.
+  // En el texto de la nota, solo si lo pegado es una lista (todas las líneas
+  // con viñeta o casilla): entonces van como casillas arriba de las demás,
+  // como «Añadir casilla». Un texto normal se pega como texto.
   caja.addEventListener("paste", function (e) {
+    const enTexto = e.target === area;
     const i = e.target.dataset && e.target.dataset.texto;
-    if (i === undefined) return;
+    if (i === undefined && !enTexto) return;
     const pegado = (e.clipboardData && e.clipboardData.getData("text")) || "";
     if (!/[\r\n]/.test(pegado)) return;
-    const lineas = pegado.split(/\r?\n|\r/).map(function (l) {
-      const m = /^\s*(?:[-*•]\s+)?\[([ xX]?)\]\s*/.exec(l);
-      return {
-        hecha: !!(m && /x/i.test(m[1])),
-        text: l.replace(/^\s*(?:[-*•]\s+)?\[[ xX]?\]\s*/, "").replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, "").trim(),
-      };
-    }).filter(function (l) { return l.text; });
+    const lineas = trocearPegado(pegado);
     if (!lineas.length) return;
+    if (enTexto) {
+      if (lineas.length < 2 || !lineas.every(function (l) { return l.marca; })) return;
+      e.preventDefault();
+      items.unshift.apply(items, lineas.map(function (l) { return { done: l.hecha, text: l.text.slice(0, 200), taskId: null }; }));
+      pintarItems();
+      guardarYa();
+      const ult = caja.querySelector('[data-texto="' + (lineas.length - 1) + '"]');
+      if (ult) ult.focus();
+      return;
+    }
     e.preventDefault();
     const n = Number(i);
     const campo = e.target;
@@ -552,10 +581,10 @@ export function abrirNota(nota, ctx) {
     const acc = b.dataset.acc;
     if (acc === "cerrar") { cerrar(); return; }
     if (acc === "anadir") {
-      items.push({ done: false, text: "", taskId: null });
+      items.unshift({ done: false, text: "", taskId: null });
       pintarItems();
-      const ult = caja.querySelector('[data-texto="' + (items.length - 1) + '"]');
-      if (ult) ult.focus();
+      const prim = caja.querySelector('[data-texto="0"]');
+      if (prim) prim.focus();
       return;
     }
     if (acc === "fijar") { actual.pinned = !actual.pinned; pintarCab(); guardarYa(); return; }
