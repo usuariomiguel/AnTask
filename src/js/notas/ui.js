@@ -478,6 +478,44 @@ export function abrirNota(nota, ctx) {
     }
   }, sig);
 
+  // Pegar varias líneas en una casilla: una casilla por línea. Se quitan
+  // las viñetas («- », «• », «1. ») y «[x]» la deja hecha; las líneas
+  // vacías no cuentan. Lo que había en la casilla se respeta: lo pegado
+  // entra donde está el cursor.
+  caja.addEventListener("paste", function (e) {
+    const i = e.target.dataset && e.target.dataset.texto;
+    if (i === undefined) return;
+    const pegado = (e.clipboardData && e.clipboardData.getData("text")) || "";
+    if (!/[\r\n]/.test(pegado)) return;
+    const lineas = pegado.split(/\r?\n|\r/).map(function (l) {
+      const m = /^\s*(?:[-*•]\s+)?\[([ xX]?)\]\s*/.exec(l);
+      return {
+        hecha: !!(m && /x/i.test(m[1])),
+        text: l.replace(/^\s*(?:[-*•]\s+)?\[[ xX]?\]\s*/, "").replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, "").trim(),
+      };
+    }).filter(function (l) { return l.text; });
+    if (!lineas.length) return;
+    e.preventDefault();
+    const n = Number(i);
+    const campo = e.target;
+    const antes = campo.value.slice(0, campo.selectionStart);
+    const despues = campo.value.slice(campo.selectionEnd);
+    const nuevas = lineas.map(function (l, k) {
+      let texto = l.text;
+      if (k === 0) texto = antes + texto;
+      if (k === lineas.length - 1) texto = texto + despues;
+      return { done: l.hecha, text: texto.slice(0, 200), taskId: null };
+    });
+    // La primera ocupa la casilla actual (conserva su tarea, si la tiene).
+    items[n].text = nuevas[0].text;
+    if (nuevas[0].done && !items[n].taskId) items[n].done = true;
+    items.splice.apply(items, [n + 1, 0].concat(nuevas.slice(1)));
+    pintarItems();
+    guardarYa();
+    const ult = caja.querySelector('[data-texto="' + (n + nuevas.length - 1) + '"]');
+    if (ult) { ult.focus(); ult.setSelectionRange(ult.value.length - despues.length, ult.value.length - despues.length); }
+  }, sig);
+
   caja.addEventListener("click", async function (e) {
     const marcar = e.target.closest("[data-marcar]");
     if (marcar) {
