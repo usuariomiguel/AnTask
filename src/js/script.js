@@ -1568,6 +1568,19 @@ function _updateFilterTriggerLabel() {
   }
 }
 
+// ─── BARRAS DE SCROLL: SOLO AL DESPLAZAR ─────────────────────
+// En PC la barra se ve con el ratón encima de la zona o mientras se
+// desplaza (ver «BARRAS DE SCROLL SOLO CUANDO HACEN FALTA» en style.css).
+// Esta marca cubre el desplazamiento sin el ratón encima (teclado, rueda
+// que acaba de salir) y se quita al poco de parar.
+document.addEventListener("scroll", function(e) {
+  var el = e.target === document ? document.scrollingElement : e.target;
+  if (!el || !el.classList) return;
+  el.classList.add("desplazando");
+  clearTimeout(el._finDesplazar);
+  el._finDesplazar = setTimeout(function() { el.classList.remove("desplazando"); }, 900);
+}, { capture: true, passive: true });
+
 // ─── STORAGE EVENT ───────────────────────────────────────────
 window.addEventListener("storage", function(event) {
   if (event.key === PROJECTS_KEY) {

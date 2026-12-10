@@ -17626,3 +17626,20 @@ body.hoy-arrastrando * {
 .hoja-tarea-enlaces {
   border-top: 0;
 }
+
+/* ─── BARRAS DE SCROLL SOLO CUANDO HACEN FALTA (PC) ────────────
+   La barra fina oliva se veía siempre que una lista no cabía, aunque no se
+   estuviera haciendo nada. Ahora es transparente y aparece con el ratón
+   encima de la zona que se desplaza o mientras se desplaza (la clase
+   .desplazando la pone script.js). El hueco que reserva no cambia: nada se
+   mueve al aparecer. En el móvil siguen ocultas del todo (más arriba). Con
+   !important porque varias listas fijan su propio color de barra. */
+@media (min-width: 769px) {
+  *:not(:hover):not(.desplazando) {
+    scrollbar-color: transparent transparent !important;
+  }
+
+  *:not(:hover):not(.desplazando)::-webkit-scrollbar-thumb {
+    background: transparent !important;
+  }
+}
