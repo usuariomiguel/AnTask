@@ -16,6 +16,18 @@ const RE_CASILLA = /^- \[( |x|X)\] (.*?)(?:\s\{t:([\w-]+)\})?\s*$/;
 let cerrarActual = null;
 /** Id de la nota abierta en el panel de PC (para marcar su tarjeta). */
 let abiertaId = null;
+/** Nota nueva abierta y aún sin guardar (vacía): se ve en la rejilla. */
+let borrador = null;
+
+/** Repinta en su sitio la tarjeta de una nota (al escribir en ella). */
+function refrescarTarjeta(n, ctx) {
+  const vieja = document.querySelector('.notas-vista [data-nota-id="' + (window.CSS && CSS.escape ? CSS.escape(n.id) : n.id) + '"]');
+  if (!vieja) return;
+  vieja.insertAdjacentHTML("afterend", tarjetaHtml(n, ctx));
+  const nueva = vieja.nextElementSibling;
+  vieja.remove();
+  if (window.lucide) window.lucide.createIcons({ nodes: [nueva] });
+}
 
 /**
  * Cierra la nota abierta, si la hay, guardando lo pendiente.
@@ -167,6 +179,32 @@ function desplegableLista(ancla, opciones, esc) {
 
 /* ─────────────────────────── Vista ─────────────────────────── */
 
+/** HTML de la tarjeta de una nota en la rejilla. */
+function tarjetaHtml(n, ctx) {
+  const esc = ctx.escHtml, t = ctx.t;
+  const p = trocear(n.body);
+  const titulo = n.title.trim() || (p.texto.split("\n")[0] || "").slice(0, 60) || t("notas.untitled");
+  const textoPrevio = n.title.trim() ? p.texto : p.texto.split("\n").slice(1).join("\n");
+  const lst = n.listId ? ctx.lista(n.listId) : null;
+  const MAX = 5;
+  const items = p.items.slice(0, MAX).map(function (it, i) {
+    const ok = hecha(it, ctx);
+    return '<li class="nota-item' + (ok ? " nota-item--ok" : "") + '">' +
+      '<button type="button" class="nota-casilla" data-casilla="' + i + '" aria-pressed="' + ok + '" aria-label="' + esc(it.text) + '"><i data-lucide="check"></i></button>' +
+      '<span class="nota-item-texto">' + esc(it.text) + "</span></li>";
+  }).join("");
+  return '<article class="nota-tarjeta' + (n.pinned ? " nota-tarjeta--fijada" : "") + (n.id === abiertaId ? " nota-tarjeta--abierta" : "") + '" data-nota-id="' + esc(n.id) + '" tabindex="0">' +
+    (n.pinned ? '<span class="nota-cinta" aria-hidden="true"></span>' : "") +
+    '<h3 class="nota-tit">' + esc(titulo) + "</h3>" +
+    (textoPrevio.trim() ? '<p class="nota-texto">' + esc(textoPrevio.trim().slice(0, 280)) + "</p>" : "") +
+    (items ? '<ul class="nota-items">' + items + "</ul>" : "") +
+    (p.items.length > MAX ? '<p class="nota-mas">' + esc(t("notas.more").replace("{n}", String(p.items.length - MAX))) + "</p>" : "") +
+    '<div class="nota-pie">' +
+      (lst ? '<span class="nota-lista" style="--proj-color:' + esc(ctx.colorLista(lst)) + '">' + esc(lst.name) + "</span>" : "<span></span>") +
+      "<span>" + esc(fechaCorta(n.updatedAt, ctx)) + "</span>" +
+    "</div></article>";
+}
+
 /**
  * Pinta las tarjetas en `host` (el <ul> de la lista de tareas).
  * @param {HTMLElement} host
@@ -176,33 +214,13 @@ function desplegableLista(ancla, opciones, esc) {
 export function pintarVista(host, ctx, pestana) {
   const esc = ctx.escHtml, t = ctx.t;
   const todas = ctx.notas().filter(function (n) { return !n.deleted; });
+  // La nota nueva que se está escribiendo sale ya, aunque aún no se guarde.
+  if (borrador && pestana !== "archivadas" && !todas.some(function (n) { return n.id === borrador.id; })) todas.unshift(borrador);
   const lista = todas
     .filter(function (n) { return pestana === "archivadas" ? n.archived : !n.archived; })
     .sort(function (a, b) { return (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0); });
 
-  function tarjeta(n) {
-    const p = trocear(n.body);
-    const titulo = n.title.trim() || (p.texto.split("\n")[0] || "").slice(0, 60) || t("notas.untitled");
-    const textoPrevio = n.title.trim() ? p.texto : p.texto.split("\n").slice(1).join("\n");
-    const lst = n.listId ? ctx.lista(n.listId) : null;
-    const MAX = 5;
-    const items = p.items.slice(0, MAX).map(function (it, i) {
-      const ok = hecha(it, ctx);
-      return '<li class="nota-item' + (ok ? " nota-item--ok" : "") + '">' +
-        '<button type="button" class="nota-casilla" data-casilla="' + i + '" aria-pressed="' + ok + '" aria-label="' + esc(it.text) + '"><i data-lucide="check"></i></button>' +
-        '<span class="nota-item-texto">' + esc(it.text) + "</span></li>";
-    }).join("");
-    return '<article class="nota-tarjeta' + (n.pinned ? " nota-tarjeta--fijada" : "") + (n.id === abiertaId ? " nota-tarjeta--abierta" : "") + '" data-nota-id="' + esc(n.id) + '" tabindex="0">' +
-      (n.pinned ? '<span class="nota-cinta" aria-hidden="true"></span>' : "") +
-      '<h3 class="nota-tit">' + esc(titulo) + "</h3>" +
-      (textoPrevio.trim() ? '<p class="nota-texto">' + esc(textoPrevio.trim().slice(0, 280)) + "</p>" : "") +
-      (items ? '<ul class="nota-items">' + items + "</ul>" : "") +
-      (p.items.length > MAX ? '<p class="nota-mas">' + esc(t("notas.more").replace("{n}", String(p.items.length - MAX))) + "</p>" : "") +
-      '<div class="nota-pie">' +
-        (lst ? '<span class="nota-lista" style="--proj-color:' + esc(ctx.colorLista(lst)) + '">' + esc(lst.name) + "</span>" : "<span></span>") +
-        "<span>" + esc(fechaCorta(n.updatedAt, ctx)) + "</span>" +
-      "</div></article>";
-  }
+  function tarjeta(n) { return tarjetaHtml(n, ctx); }
 
   function seccion(tituloSec, notas) {
     if (!notas.length) return "";
@@ -320,6 +338,7 @@ export function abrirNota(nota, ctx) {
   const oyentes = new AbortController();
   const sig = { signal: oyentes.signal };
   abiertaId = panel ? actual.id : null;
+  borrador = nueva ? actual : null;
 
   function vacia() {
     return !actual.title.trim() && !texto.trim() && !items.some(function (it) { return it.text.trim(); });
@@ -332,6 +351,8 @@ export function abrirNota(nota, ctx) {
     const cambios = { title: actual.title, body: componer(texto, items), listId: actual.listId, pinned: actual.pinned, archived: actual.archived };
     actual = ctx.guardar(actual, cambios);
     creada = true;
+    if (borrador) borrador = null;
+    refrescarTarjeta(actual, ctx);
     pintarMeta();
     const g = caja.querySelector(".nota-ed-guardada");
     if (g) { g.classList.remove("nota-ed-guardada--si"); void g.offsetWidth; g.classList.add("nota-ed-guardada--si"); }
@@ -346,6 +367,7 @@ export function abrirNota(nota, ctx) {
     cerrada = true;
     if (cerrarActual === cerrar) cerrarActual = null;
     abiertaId = null;
+    borrador = null;
     oyentes.abort();
     if (panel) {
       // Si se abre otra nota, el panel se queda abierto y solo se vacía.
@@ -629,6 +651,6 @@ export function abrirNota(nota, ctx) {
     }
   }, sig);
 
-  if (panel) ctx.repintar();
+  if (panel || nueva) ctx.repintar();
   setTimeout(function () { (nueva ? titulo : area).focus(); }, 60);
 }
