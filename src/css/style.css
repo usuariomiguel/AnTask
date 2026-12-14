@@ -17699,3 +17699,42 @@ body.hoy-arrastrando * {
     background-image: url("../img/papel-hoja-claro.png") !important;
   }
 }
+
+/* ─── FONDO DE LA MAQUETA EN EL MÓVIL ───────────────────────────
+   Lo mismo que en el PC (bloque anterior), con el reparto del móvil: aquí
+   el kraft con fibras es el propio panel principal (cabecera, calendario,
+   alrededor) y la hoja crema con motas es la caja de la lista. Sustituye
+   al papel con manchas del móvil. */
+@media (max-width: 768px) {
+  :root {
+    --surface-desk: #211a15;
+  }
+  :root[data-theme="light"] {
+    --surface-desk: #e7cf9b;
+    --surface-canvas: #fbf4df;
+  }
+
+  body,
+  .main-panel {
+    background-color: var(--surface-desk) !important;
+    background-image: url("../img/papel-kraft-oscuro.png") !important;
+    background-size: 300px 300px !important;
+    background-repeat: repeat !important;
+    background-position: 0 0 !important;
+  }
+  :root[data-theme="light"] :is(body, .main-panel) {
+    background-image: url("../img/papel-kraft-claro.png") !important;
+  }
+
+  .task-list-scroll {
+    background-color: #352b23 !important;
+    background-image: url("../img/papel-hoja-oscuro.png") !important;
+    background-size: 260px 260px !important;
+    background-repeat: repeat !important;
+    background-position: 0 0 !important;
+  }
+  :root[data-theme="light"] .task-list-scroll {
+    background-color: #fbf4df !important;
+    background-image: url("../img/papel-hoja-claro.png") !important;
+  }
+}
