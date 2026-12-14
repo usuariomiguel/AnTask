@@ -404,11 +404,11 @@ export const en = {
 
   // ── Quick capture ─────────────────────────────────────────
   "novedades.eyebrow":        "What's new",
-  "novedades.title":          "The ant brings new things",
-  "novedades.notas":          "Notes.|Jot down what isn't a task, and turn its checkboxes into tasks in one tap.",
-  "novedades.movil":          "Everything on mobile.|Lists, important, reminders and notes, right from your phone.",
-  "novedades.captura":        "Capture that gets you.|Type “tomorrow”, “#list” or “p1” and see it highlighted as you go.",
-  "novedades.aspecto":        "A fresh look.|The big date in Today, folder tabs and a clearer calendar.",
+  "novedades.title":          "The ant keeps carrying",
+  "novedades.fecha":          "Dates in one tap.|In a task's details, Today, Tomorrow or In 1 week right there, and the list at the top to change it.",
+  "novedades.notas":          "Faster notes.|Paste a list and each line becomes a checkbox. New ones show up at the top straight away.",
+  "novedades.calendario":     "A calendar with depth.|On mobile, every day is a tile: today outlined and the chosen one in olive.",
+  "novedades.aspecto":        "Real paper.|Kraft background with fibres and a lighter cream sheet, on desktop and mobile.",
   "novedades.ok":             "Got it",
   "novedades.see_notes":      "See Notes",
   "notas.title":              "Notes",

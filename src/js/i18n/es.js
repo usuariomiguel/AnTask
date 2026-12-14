@@ -406,11 +406,11 @@ export const es = {
 
   // ── Captura rápida ────────────────────────────────────────
   "novedades.eyebrow":        "Novedades",
-  "novedades.title":          "La hormiga trae cosas nuevas",
-  "novedades.notas":          "Notas.|Apunta lo que no es una tarea y pasa sus casillas a tareas con un toque.",
-  "novedades.movil":          "Todo en el móvil.|Listas, importante, recordatorio y nota, también desde el teléfono.",
-  "novedades.captura":        "Captura que te entiende.|Escribe «mañana», «#lista» o «p1» y lo verás marcado al momento.",
-  "novedades.aspecto":        "Nuevo aspecto.|La fecha en grande en Hoy, pestañas de carpeta y un calendario más claro.",
+  "novedades.title":          "La hormiga sigue cargando",
+  "novedades.fecha":          "Fecha a un toque.|En el detalle de una tarea, Hoy, Mañana o En 1 semana a la vista, y la lista arriba para cambiarla.",
+  "novedades.notas":          "Notas más rápidas.|Pega una lista y cada línea será una casilla. Las nuevas salen arriba al momento.",
+  "novedades.calendario":     "Calendario con relieve.|En el móvil, cada día es una pieza: hoy con su filete y el elegido en oliva.",
+  "novedades.aspecto":        "Papel de verdad.|Fondo kraft con fibras y una hoja crema más clara, en el ordenador y en el móvil.",
   "novedades.ok":             "Entendido",
   "novedades.see_notes":      "Ver Notas",
   "notas.title":              "Notas",

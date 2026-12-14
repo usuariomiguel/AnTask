@@ -12,7 +12,7 @@
 import { NOVEDADES_KEY } from "../state/keys.js";
 
 /** Tanda de novedades actual. */
-export const NOVEDADES_ID = "2026-12-notas";
+export const NOVEDADES_ID = "2026-12-papel";
 
 /** ¿Ya se vio esta tanda en este dispositivo? */
 export function novedadesVistas() {
@@ -35,9 +35,9 @@ export function mostrarNovedades(ctx) {
   if (navigator.webdriver) return;
   const t = ctx.t, esc = ctx.escHtml;
   const items = [
+    ["calendar-check", "novedades.fecha"],
     ["notebook-pen", "novedades.notas"],
-    ["smartphone", "novedades.movil"],
-    ["sparkles", "novedades.captura"],
+    ["calendar-days", "novedades.calendario"],
     ["palette", "novedades.aspecto"],
   ];
   const hormiga = document.querySelector(".capture-bar-hormiga");
