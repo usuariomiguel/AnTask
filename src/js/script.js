@@ -2210,7 +2210,6 @@ function renderPinnedItems(inboxProject) {
       '<span class="project-item-name">' + t("sidebar.activity") + '</span>' +
     '</div>';
   act.addEventListener("click", function() { activateActivityView(); });
-  projectListEl.appendChild(act);
 
   // ── Item "Notas" ──
   var notasItem = document.createElement("li");
@@ -2224,7 +2223,9 @@ function renderPinnedItems(inboxProject) {
       (nNotasSide ? '<span class="project-item-count">' + nNotasSide + '</span>' : '') +
     '</div>';
   notasItem.addEventListener("click", function() { activateNotesView(); });
+  // Notas antes que Actividad: se usan más a diario.
   projectListEl.appendChild(notasItem);
+  projectListEl.appendChild(act);
 
   // ── Separador visual ───────────────────────────────────────────
   var sep = document.createElement("li");
