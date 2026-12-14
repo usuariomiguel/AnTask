@@ -17643,3 +17643,18 @@ body.hoy-arrastrando * {
     background: transparent !important;
   }
 }
+
+/* ─── MARCA DEL SIDEBAR MÁS GRANDE (maqueta «hormiga») ─────────
+   Icono de 34px (antes 26) y nombre a 22px (antes 19), como la maqueta
+   (docs/disenos/hormiga/index.html, .marca). */
+.sidebar-brand {
+  gap: 11px;
+}
+.sidebar-brand-mark {
+  width: 34px;
+  height: 34px;
+}
+.sidebar-brand-name {
+  font-size: 22px;
+  letter-spacing: -0.025em;
+}
