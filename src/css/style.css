@@ -17658,3 +17658,44 @@ body.hoy-arrastrando * {
   font-size: 22px;
   letter-spacing: -0.025em;
 }
+
+/* ─── FONDO DE LA MAQUETA EN EL PC ──────────────────────────────
+   De la maqueta «hormiga» (docs/disenos/hormiga/index.html, texturas()):
+   alrededor, papel kraft con fibras (#e7cf9b / #211a15); el panel central,
+   una hoja crema más clara con motas (#fbf4df / #352b23). Las texturas
+   son las de la maqueta, guardadas como imagen (src/img/papel-*.png) para
+   no generarlas al cargar. El panel de detalle se queda como estaba.
+   Con !important porque el body y el panel llevan su grano y su papel
+   con varias reglas más arriba. Solo PC: el móvil tiene su propio papel. */
+@media (min-width: 769px) {
+  :root {
+    --surface-desk: #211a15;
+  }
+  :root[data-theme="light"] {
+    --surface-desk: #e7cf9b;
+    --surface-canvas: #fbf4df;
+  }
+
+  body {
+    background-color: var(--surface-desk) !important;
+    background-image: url("../img/papel-kraft-oscuro.png") !important;
+    background-size: 300px 300px !important;
+    background-repeat: repeat !important;
+    background-position: 0 0 !important;
+  }
+  :root[data-theme="light"] body {
+    background-image: url("../img/papel-kraft-claro.png") !important;
+  }
+
+  .main-panel {
+    background-color: #352b23 !important;
+    background-image: url("../img/papel-hoja-oscuro.png") !important;
+    background-size: 260px 260px !important;
+    background-repeat: repeat !important;
+    background-position: 0 0 !important;
+  }
+  :root[data-theme="light"] .main-panel {
+    background-color: #fbf4df !important;
+    background-image: url("../img/papel-hoja-claro.png") !important;
+  }
+}
