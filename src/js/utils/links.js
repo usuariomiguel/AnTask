@@ -6,6 +6,8 @@
 // se rechaza: el enlace acaba en un <a href> y uno de esos sería código
 // ejecutable o un archivo local.
 
+import { conDesconocidos } from "./conservar.js";
+
 export const ENLACES_MAX = 20;
 const URL_MAX = 2048;
 const TITULO_MAX = 120;
@@ -87,6 +89,9 @@ export function tituloDe(url) {
  * @param {any} entrada
  * @returns {{id: string, url: string, title: string}[]}
  */
+/** Campos que se validan; el resto se conserva (ver utils/conservar.js). */
+const CAMPOS_ENLACE = new Set(["id", "url", "title"]);
+
 export function sanitizeLinks(entrada) {
   if (!Array.isArray(entrada)) return [];
   const vistos = new Set();
@@ -97,7 +102,7 @@ export function sanitizeLinks(entrada) {
     if (!url || vistos.has(url)) continue;
     vistos.add(url);
     const title = typeof l.title === "string" && l.title.trim() ? l.title.trim().slice(0, TITULO_MAX) : tituloDe(url);
-    out.push({ id: typeof l.id === "string" && l.id ? l.id : Math.random().toString(36).slice(2, 10), url, title });
+    out.push(conDesconocidos(l, { id: typeof l.id === "string" && l.id ? l.id : Math.random().toString(36).slice(2, 10), url, title }, CAMPOS_ENLACE));
     if (out.length >= ENLACES_MAX) break;
   }
   return out;

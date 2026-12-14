@@ -6,10 +6,28 @@
 // desde import de backup, o desde sincronización Firebase.
 // Garantizan que todo lo que entra al estado tiene una estructura
 // estable, sin importar lo que venga de fuera.
+//
+// Lo que conocen lo validan; lo que no, lo CONSERVAN (desde la v2.75.0,
+// ver utils/conservar.js): así una versión vieja no se come el campo
+// nuevo que haya escrito una versión más reciente.
 // ═══════════════════════════════════════════════════════════════
 
 import { generateId } from "../utils/id.js";
 import { sanitizeLinks } from "../utils/links.js";
+import { conDesconocidos } from "../utils/conservar.js";
+
+// Los campos que esta versión conoce de cada cosa. Lo que no esté aquí se
+// CONSERVA tal cual (ver utils/conservar.js): así una versión vieja no se
+// come el campo nuevo de una versión más reciente. Al añadir un campo,
+// va también en su lista; si no, se copiaría sin validar.
+const CAMPOS_SUBTAREA = new Set(["id", "text", "done"]);
+const CAMPOS_TAREA = new Set(["hoyOrden", "id", "text", "comment", "done", "priority", "dueDate",
+  "recurDays", "reminderAt", "timeLogged", "log", "subtasks", "links"]);
+const CAMPOS_HABITO = new Set(["id", "name", "icon", "color", "schedule", "everyNDays", "createdAt", "archived", "log"]);
+const CAMPOS_LISTA = new Set(["id", "name", "createdAt", "tasks", "sectionId", "icon", "color"]);
+// Campos que la app tuvo y quitó a propósito: se siguen tirando.
+const RETIRADOS_TAREA = new Set(["dueTime", "labels", "status"]);
+const RETIRADOS_LISTA = new Set(["archived", "labels"]);
 
 /** @typedef {import("./types.js").Subtask}          Subtask */
 /** @typedef {import("./types.js").Task}             Task */
@@ -38,11 +56,11 @@ export function sanitizeSubtasks(input) {
   return input
     .filter(function (s) { return s && typeof s.text === "string"; })
     .map(function (s) {
-      return {
+      return conDesconocidos(s, {
         id:   typeof s.id === "string" ? s.id : generateId(),
         text: s.text.trim().slice(0, 120),
         done: Boolean(s.done),
-      };
+      }, CAMPOS_SUBTAREA);
     })
     .filter(function (s) { return s.text.length > 0; });
 }
@@ -124,7 +142,7 @@ export function sanitizeTasks(input) {
     .filter(function (i) { return i && typeof i.text === "string"; })
     .map(function (i) {
       const hoyOrden = sanitizeHoyOrden(i.hoyOrden);
-      return {
+      return conDesconocidos(i, {
         // Solo si lo tiene: las tareas sin orden a mano no llevan el campo.
         ...(hoyOrden ? { hoyOrden } : {}),
         id:         typeof i.id === "string" ? i.id : generateId(),
@@ -139,7 +157,7 @@ export function sanitizeTasks(input) {
         log:        sanitizeCompletionLog(i.log),
         subtasks:   sanitizeSubtasks(i.subtasks),
         links:      sanitizeLinks(i.links),
-      };
+      }, CAMPOS_TAREA, RETIRADOS_TAREA);
     })
     .filter(function (i) { return i.text.length > 0; });
 }
@@ -168,7 +186,7 @@ export function sanitizeHabit(h) {
     ? h.createdAt
     : new Date().toISOString();
 
-  return {
+  return conDesconocidos(h, {
     id:         typeof h.id === "string" ? h.id : generateId(),
     name:       typeof h.name === "string" ? h.name.trim().slice(0, 60) : "",
     icon:       typeof h.icon === "string" ? h.icon : "",
@@ -178,7 +196,7 @@ export function sanitizeHabit(h) {
     createdAt:  createdAt,
     archived:   !!h.archived,
     log:        sanitizeCompletionLog(h.log),
-  };
+  }, CAMPOS_HABITO);
 }
 
 /**
@@ -197,7 +215,7 @@ export function sanitizeHabits(input) {
  * @returns {Project}
  */
 export function sanitizeProject(p) {
-  return {
+  return conDesconocidos(p, {
     id:        typeof p.id === "string" ? p.id : generateId(),
     name:      typeof p.name === "string" ? p.name.trim().slice(0, 60) : "Sin nombre",
     createdAt: p.createdAt || new Date().toISOString(),
@@ -205,5 +223,5 @@ export function sanitizeProject(p) {
     sectionId: typeof p.sectionId === "string" ? p.sectionId : null,
     icon:      typeof p.icon === "string" ? p.icon : "",
     color:     typeof p.color === "string" ? p.color : "",
-  };
+  }, CAMPOS_LISTA, RETIRADOS_LISTA);
 }

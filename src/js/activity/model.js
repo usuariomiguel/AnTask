@@ -17,11 +17,15 @@
 //    documento de Firestore, con tope de 1 MB.
 // ═══════════════════════════════════════════════════════════════
 
+import { conDesconocidos } from "../utils/conservar.js";
+
 export const ACTIVIDAD_DIAS = 90;
 export const ACTIVIDAD_MAX = 1500;
 const DIA_MS = 864e5;
 const RE_ISO = /^\d{4}-\d{2}-\d{2}$/;
 const RE_COLOR = /^#[0-9a-fA-F]{3,8}$/;
+// Lo que se valida de cada evento; el resto se conserva (ver utils/conservar.js).
+const CAMPOS_EVENTO = new Set(["id", "tipo", "ts", "dia", "ref", "texto", "lista", "color", "anulado"]);
 
 /**
  * @typedef {Object} EventoActividad
@@ -121,7 +125,9 @@ export function unirActividad(local, remoto, ahora = Date.now()) {
   for (const e of local) porId.set(e.id, e);
   for (const e of remoto) {
     const ya = porId.get(e.id);
-    porId.set(e.id, ya ? { ...ya, anulado: Boolean(ya.anulado || e.anulado) } : e);
+    // Las dos copias del mismo evento se juntan: lo de la nube que esta
+    // copia no tiene (un campo de una versión más nueva) no se pierde.
+    porId.set(e.id, ya ? { ...e, ...ya, anulado: Boolean(ya.anulado || e.anulado) } : e);
   }
   return podar([...porId.values()], ahora);
 }
@@ -177,7 +183,7 @@ export function sanitizeActividad(entrada, ahora = Date.now()) {
     if (typeof e.ts !== "number" || !isFinite(e.ts)) continue;
     if (typeof e.dia !== "string" || !RE_ISO.test(e.dia)) continue;
     /** @type {EventoActividad} */
-    const ev = { id: e.id, tipo: e.tipo, ts: e.ts, dia: e.dia, ref: e.ref, texto: typeof e.texto === "string" ? e.texto.slice(0, 120) : "" };
+    const ev = conDesconocidos(e, { id: e.id, tipo: e.tipo, ts: e.ts, dia: e.dia, ref: e.ref, texto: typeof e.texto === "string" ? e.texto.slice(0, 120) : "" }, CAMPOS_EVENTO);
     if (typeof e.lista === "string" && e.lista) ev.lista = e.lista.slice(0, 60);
     if (typeof e.color === "string" && RE_COLOR.test(e.color)) ev.color = e.color;
     if (e.anulado === true) ev.anulado = true;

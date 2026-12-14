@@ -33,9 +33,10 @@ Las clases no se copian. La excepción son las ilustraciones, que sí se pueden 
 
 1. **Una fase (o un punto de fase), una versión.** Cada cambio que se vea es un *minor*; cada arreglo, un *patch*. El número se sube dentro del mismo commit (`npm version X.Y.Z --no-git-tag-version`), el mensaje acaba con «Versión X.Y.Z.» y se pone el tag anotado `vX.Y.Z`.
 2. **PC, tableta y móvil a la vez.** También claro y oscuro, los 6 acentos y «Reducir movimiento». En la maqueta todo existe en los dos temas; en la app no debe salir nada solo en uno.
-3. **Los datos nuevos, en dos versiones.** `sanitizeTasks` (`src/js/state/sanitize.js`) reconstruye cada tarea campo a campo. Un campo que no conoce se pierde al cargar, y la siguiente sincronización lo borra en todos los dispositivos. Por eso, todo dato nuevo (§ 7):
-   - **primero:** una versión que solo lo acepta y lo conserva, sin interfaz;
-   - **después:** cuando esa versión esté en todos tus dispositivos, otra que lo escribe.
+3. **Los datos nuevos ya no se pierden en versiones viejas (desde la v2.75.0).** Hasta la v2.74, `sanitizeTasks` (`src/js/state/sanitize.js`) reconstruía cada tarea campo a campo: un campo que no conocía se perdía al cargar, y la siguiente sincronización lo borraba en todos los dispositivos. Desde la v2.75.0, tareas, subtareas, enlaces, listas, hábitos, notas y actividad **conservan los campos que no conocen** (`src/js/utils/conservar.js`). Por eso, todo dato nuevo (§ 7):
+   - **una sola vez:** antes de escribir el primer campo nuevo, espera a que todos tus dispositivos tengan la v2.75.0 o posterior (la PWA se actualiza al abrirla). Una v2.74 o anterior se lo seguiría comiendo;
+   - **después, en la misma versión:** el campo va en su lista de conocidos de `sanitize.js` (para validarlo) y la interfaz ya lo puede escribir;
+   - **la app de la App Store** sale directamente con esto, así que no le afecta.
 4. **Reutilizar antes que inventar.** Antes de crear un componente, busca cómo resuelve la app un caso parecido. Las convenciones de `src/css/style.css` están en `.claude/skills/antask-v1/SKILL.md`: orden de la cascada, alias de tokens y bloques con ámbito.
 5. **Medir, no mirar.** Compara cada pantalla con su captura (§ 10).
 6. **Lo delicado, solo con decisión previa:** `firebase-sync.js`, las claves de `localStorage`, el parser, las notificaciones, la PWA y el i18n. Casi todas las fases de datos los tocan, así que se deciden antes de empezar cada una.
@@ -232,9 +233,9 @@ Sin datos nuevos, pero mueve mucho la interfaz. Detrás de un interruptor si se 
 
 **Receta para cualquier campo nuevo:**
 1. Documéntalo en `src/js/state/types.js`.
-2. Valídalo y **consérvalo** en `sanitize.js`, con pruebas en `state/__tests__/`.
-3. Sube esa versión sola y espera a que esté en todos tus dispositivos (la PWA se actualiza al abrirla).
-4. Después, la interfaz que lo escribe.
+2. Añádelo a la lista de campos conocidos de su tipo en `sanitize.js` (`CAMPOS_TAREA`, `CAMPOS_HABITO`…) y valídalo allí, con pruebas en `state/__tests__/`. Si se te olvida, no se pierde: se conserva, pero sin validar.
+3. La primera vez, comprueba que todos tus dispositivos tienen la v2.75.0 o posterior (regla 3 de § 1). A partir de ahí, la misma versión puede validar el campo y escribirlo.
+4. No reutilices el nombre de un campo retirado (`RETIRADOS_TAREA`, `RETIRADOS_LISTA`): se tiran al cargar.
 5. Inclúyelo en exportar e importar.
 6. **Tamaño:** todo el espacio de trabajo va en un único documento de Firestore, con tope de 1 MB. Calcula lo que ocupa lo nuevo.
 

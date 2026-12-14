@@ -284,3 +284,70 @@ describe("sanitizeHabits", () => {
     expect(h.id.length).toBeGreaterThan(0);
   });
 });
+
+// ────────────────────────────────────────────────────────────────
+// Compatibilidad hacia delante: lo que esta versión no conoce se conserva
+// (ver utils/conservar.js), para que una versión vieja no se coma el campo
+// nuevo de una más reciente al cargar y volver a guardar.
+
+describe("campos que esta versión no conoce", () => {
+  // Lo que escribiría una versión futura: una hora en la tarea, un color en
+  // la subtarea, un favicon en el enlace, un orden en la lista, una hora en
+  // el hábito.
+  const delFuturo = () => ({
+    id: "p1", name: "Trabajo", orden: 3,
+    tasks: [{
+      id: "t1", text: "Presentación", hora: "10:00", duracion: 90, aviso: { antes: 30 },
+      subtasks: [{ id: "s1", text: "Diapositivas", done: false, color: "#c25e3a" }],
+      links: [{ id: "l1", url: "https://ejemplo.com/a", title: "A", favicon: "https://ejemplo.com/f.ico" }],
+    }],
+  });
+
+  it("una versión vieja carga y vuelve a guardar sin perder nada", () => {
+    // Cargar (sanitize) → guardar (JSON) → cargar otra vez, como el ciclo
+    // de localStorage y de la nube.
+    const una = sanitizeProject(JSON.parse(JSON.stringify(delFuturo())));
+    const dos = sanitizeProject(JSON.parse(JSON.stringify(una)));
+    expect(dos.orden).toBe(3);
+    expect(dos.tasks[0].hora).toBe("10:00");
+    expect(dos.tasks[0].duracion).toBe(90);
+    expect(dos.tasks[0].aviso).toEqual({ antes: 30 });
+    expect(dos.tasks[0].subtasks[0].color).toBe("#c25e3a");
+    expect(dos.tasks[0].links[0].favicon).toBe("https://ejemplo.com/f.ico");
+    expect(dos).toEqual(una);
+  });
+
+  it("lo conocido se sigue validando aunque venga con campos nuevos", () => {
+    const [t] = sanitizeTasks([{ text: "  x  ", done: "sí", dueDate: "mañana", hora: "9:00" }]);
+    expect(t.text).toBe("x");
+    expect(t.done).toBe(true);
+    expect(t.dueDate).toBe(null);
+    expect(t.hora).toBe("9:00");
+  });
+
+  it("un campo conocido roto no se cuela como desconocido", () => {
+    const [t] = sanitizeTasks([{ text: "x", hoyOrden: { s: "nada", n: -1 } }]);
+    expect(t).not.toHaveProperty("hoyOrden");
+  });
+
+  it("los campos retirados se siguen tirando", () => {
+    const [t] = sanitizeTasks([{ text: "x", dueTime: "10:00", labels: ["a"], status: "doing" }]);
+    expect(t).not.toHaveProperty("dueTime");
+    expect(t).not.toHaveProperty("labels");
+    expect(t).not.toHaveProperty("status");
+    expect(sanitizeProject({ labels: ["a"] })).not.toHaveProperty("labels");
+  });
+
+  it("los hábitos también conservan lo que no conocen", () => {
+    const h = sanitizeHabit({ name: "Meditar", hora: "07:30", aviso: "21:00" });
+    expect(h.hora).toBe("07:30");
+    expect(h.aviso).toBe("21:00");
+  });
+
+  it("__proto__ en los datos no contamina nada", () => {
+    const [t] = sanitizeTasks(JSON.parse('[{"text":"x","__proto__":{"done":true,"contaminado":1}}]'));
+    expect(t.done).toBe(false);
+    expect(/** @type {any} */ (t).contaminado).toBeUndefined();
+    expect(/** @type {any} */ ({}).contaminado).toBeUndefined();
+  });
+});

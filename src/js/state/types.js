@@ -40,6 +40,9 @@
 /**
  * Tarea — la unidad básica de trabajo.
  *
+ * Puede llevar además campos de versiones más nuevas que esta no conoce:
+ * se conservan tal cual al cargar y guardar (ver utils/conservar.js).
+ *
  * @typedef {object} Task
  * @property {string}        id
  * @property {string}        text             - Texto principal, máx 120 chars
