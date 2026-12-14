@@ -8,6 +8,7 @@ import { parseNaturalLanguage }             from "./utils/nl-parse.js";
 import { buildNLChipsHTML, formatDueLabel, formatRecurLabel } from "./utils/nl-chips.js";
 import { sanitizeRichHtml }                 from "./utils/sanitize-html.js";
 import { safeLsSet }                        from "./utils/storage.js";
+import { esNativo }                         from "./nativo.js";
 import { normalizarEnlace, tituloDe, dominioDe, ENLACES_MAX } from "./utils/links.js";
 import {
   createModalBase,
@@ -10511,7 +10512,8 @@ function _updateProfileMenu(user) {
   if (pfSigninBtn) pfSigninBtn.hidden = Boolean(user);
   if (pfSyncUser)  pfSyncUser.hidden  = !user;
   if (settingsSigninBtn)         settingsSigninBtn.hidden         = Boolean(user);
-  if (settingsSigninEmailBtn)    settingsSigninEmailBtn.hidden    = Boolean(user);
+  // En la app nativa no: el enlace del correo abriría el navegador, no la app.
+  if (settingsSigninEmailBtn)    settingsSigninEmailBtn.hidden    = Boolean(user) || esNativo();
   if (settingsSigninPasswordBtn) settingsSigninPasswordBtn.hidden = Boolean(user);
   if (settingsSyncUser)          settingsSyncUser.hidden          = !user;
   // Borrar la cuenta solo tiene sentido con una abierta.

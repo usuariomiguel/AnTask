@@ -33,3 +33,6 @@ a11y-summary.txt
 # ─── Backups y assets locales ───────────────────────────────
 backup/
 src/img/reference-design/
+
+# Compilación de iOS (en un Mac o en CI)
+build/ios/

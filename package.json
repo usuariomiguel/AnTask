@@ -1,6 +1,6 @@
 {
   "name": "antask",
-  "version": "2.75.0",
+  "version": "2.76.0",
   "private": true,
   "type": "module",
   "description": "Tareas y hábitos — sin servidores, sin cuentas, sin rastro.",
@@ -14,10 +14,14 @@
     "test:watch": "node scripts/vitest.mjs",
     "test:coverage": "node scripts/vitest.mjs run --coverage",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "ios:sync": "npm run build && npx cap sync ios",
+    "ios:google": "node scripts/ios-google.mjs",
+    "capacitor:sync:after": "node scripts/ios-google.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.3",
+    "@capacitor/cli": "8.7.1",
     "@playwright/test": "^1.60.0",
     "@vitest/coverage-v8": "^4.1.12",
     "jsdom": "^29.1.1",
@@ -28,6 +32,9 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
+    "@capacitor-firebase/authentication": "8.7.0",
+    "@capacitor/core": "8.7.1",
+    "@capacitor/ios": "8.7.1",
     "@dicebear/core": "^10.7.0",
     "@dicebear/styles": "^10.6.0",
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",

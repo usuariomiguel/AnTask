@@ -34,6 +34,7 @@ import { analyticsAllowed, setAnalytics } from "./consent.js";
 import { initAnalytics, stopAnalytics } from "./analytics.js";
 import { hasSyncHistory, loadSync } from "./sync-loader.js";
 import { registerSW } from "virtual:pwa-register";
+import { esNativo } from "./nativo.js";
 
 // Expone t() globalmente para código legado que no puede usar imports.
 window.t = t;
@@ -80,12 +81,16 @@ if (hasSyncHistory()) loadSync();
 // src/sw.js) pero la pestaña ya abierta se quedaba con el HTML/CSS/JS
 // viejo hasta un refresco manual: la causa de que cambios ya en
 // producción tardaran en verse.
-const updateSW = registerSW({
+//
+// En la app nativa (Capacitor) no: la app ya trae sus archivos, y un SW
+// guardaría en caché una versión que luego seguiría sirviendo aunque se
+// instale una actualización de la tienda.
+const updateSW = esNativo() ? null : registerSW({
   onNeedRefresh() {
     // En dev el registerType es "prompt" a propósito (cada rebuild del
     // SW no debe forzar un reload); en build es "autoUpdate", así que
     // ahí sí recargamos en cuanto el SW nuevo está listo.
-    if (import.meta.env.PROD) updateSW(true);
+    if (import.meta.env.PROD && updateSW) updateSW(true);
   },
   onOfflineReady() {},
 });

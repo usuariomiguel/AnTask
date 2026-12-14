@@ -74,6 +74,7 @@ import {
   reauthenticateWithCredential,
   reauthenticateWithPopup,
   EmailAuthProvider,
+  signInWithCredential,
 } from "firebase/auth";
 import { modalAlert, modalPrompt } from "./ui/modal.js";
 import {
@@ -90,6 +91,7 @@ import {
 } from "firebase/firestore";
 import { markSyncEnabled, clearSyncEnabled } from "./sync-loader.js";
 import { borrarCuenta, conPlazo, PLAZO_RECIENTE_MS, PLAZO_BORRADO_MS } from "./cuenta/borrar.js";
+import { esNativo } from "./nativo.js";
 
 // El login con Google vuelve a la app a través de la página /__/auth/handler
 // del `authDomain`. Si ese dominio es otro (antask-7a86f.firebaseapp.com), el
@@ -314,6 +316,25 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
              window.navigator.standalone === true;
     }
 
+    // App nativa (Capacitor): Google no deja iniciar sesión dentro de una
+    // vista web, ni con ventana ni con redirección. Se hace con el SDK
+    // nativo (plugin @capacitor-firebase/authentication), que solo devuelve
+    // las credenciales (skipNativeAuth en capacitor.config.json); con ellas
+    // se entra aquí, en el SDK web, que es el que usan Firestore y el resto
+    // de la app. El plugin se carga solo en la app: la web no lo descarga.
+    function _credencialGoogleNativa() {
+      return import("@capacitor-firebase/authentication").then(function (m) {
+        return m.FirebaseAuthentication.signInWithGoogle();
+      }).then(function (r) {
+        var c = r && r.credential;
+        if (!c || !c.idToken) {
+          // Sin credenciales es que se ha cerrado la hoja de Google.
+          throw Object.assign(new Error("Sin credenciales de Google"), { code: "auth/popup-closed-by-user" });
+        }
+        return GoogleAuthProvider.credential(c.idToken, c.accessToken);
+      });
+    }
+
     window.AnsoSync = {
       isConfigured: true,
 
@@ -409,6 +430,11 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
       },
 
       signIn: function () {
+        if (esNativo()) {
+          return _credencialGoogleNativa().then(function (cred) {
+            return signInWithCredential(auth, cred);
+          });
+        }
         const provider = new GoogleAuthProvider();
         if (_isStandalone()) {
           // signInWithRedirect saca de la app entera y vuelve como una
@@ -473,6 +499,13 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
       signOut: function () {
         stopListening();
         _user = null;
+        // En la app, cerrar también la sesión nativa de Google: si no, el
+        // próximo inicio entraría solo con la misma cuenta, sin dejar elegir.
+        if (esNativo()) {
+          import("@capacitor-firebase/authentication").then(function (m) {
+            return m.FirebaseAuthentication.signOut();
+          }).catch(function () { /* sin sesión nativa: nada que cerrar */ });
+        }
         return fbSignOut(auth);
       },
 
@@ -511,8 +544,15 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
           },
           // En la app instalada la ventana de Google falla a menudo (ver
           // _isStandalone): allí se pide volver a entrar y borrar enseguida.
-          puedeVentanaGoogle: conGoogle && !_isStandalone(),
+          // En la app nativa se vuelve a entrar con el SDK nativo (ver
+          // _credencialGoogleNativa); en la web, con la ventana de Google.
+          puedeVentanaGoogle: conGoogle && (esNativo() || !_isStandalone()),
           reautenticarConGoogle: function () {
+            if (esNativo()) {
+              return _credencialGoogleNativa().then(function (cred) {
+                return reauthenticateWithCredential(user, cred);
+              });
+            }
             return reauthenticateWithPopup(user, new GoogleAuthProvider());
           },
           comprobarConexion: function () { return getDocFromServer(docRef()); },

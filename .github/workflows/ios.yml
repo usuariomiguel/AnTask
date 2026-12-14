@@ -1,0 +1,64 @@
+name: iOS
+
+# Compila la app de iPhone en un Mac de GitHub, para el simulador y sin
+# firmar: no necesita cuenta de Apple. Sirve para saber que el proyecto de
+# iOS (Capacitor + plugins) compila sin tener un Mac a mano. Firmar y subir
+# a TestFlight vendrá cuando haya cuenta de Apple Developer (ver
+# docs/APP-IOS.md).
+#
+# Los minutos de macOS cuestan más que los de Linux, así que no corre en
+# cada push: solo a mano (Actions → iOS → Run workflow) o cuando cambia
+# algo de iOS o de dependencias.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - "capacitor.config.json"
+      - "package.json"
+      - "package-lock.json"
+      - "scripts/ios-google.mjs"
+      - ".github/workflows/ios.yml"
+
+jobs:
+  simulador:
+    name: Compilar para el simulador
+    runs-on: macos-15
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # El plugin de login usa «package traits» de Swift Package Manager,
+      # que piden Xcode 16.3 o posterior: se elige el más nuevo instalado.
+      - name: Elegir Xcode
+        run: |
+          XCODE="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Build web y sincronizar con iOS
+        run: npm run ios:sync
+
+      - name: Compilar (simulador, sin firmar)
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build/ios \
+            CODE_SIGNING_ALLOWED=NO \
+            build
