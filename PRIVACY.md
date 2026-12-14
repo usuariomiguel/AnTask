@@ -1,6 +1,6 @@
 # Política de Privacidad de AnTrack
 
-_Última actualización: noviembre de 2026_
+_Última actualización: diciembre de 2026_
 
 ---
 
@@ -34,7 +34,7 @@ Si decides activar la sincronización con Google:
 | Tareas, proyectos, notas | Firebase Firestore (Google LLC) | Sincronización entre dispositivos | Consentimiento (Art. 6.1.a RGPD) |
 | Fecha de tu último acceso a la app (una vez al día como mucho) | Firebase Firestore (Google LLC) | Saber si la app se sigue usando y por cuántas cuentas | Interés legítimo (Art. 6.1.f RGPD) |
 
-La sincronización es **completamente voluntaria**. Puedes revocar tu consentimiento en cualquier momento cerrando sesión desde el menú de perfil o desde Ajustes → Cuenta → «Cerrar sesión».
+La sincronización es **completamente voluntaria**. Puedes revocar tu consentimiento en cualquier momento cerrando sesión desde el menú de perfil o desde Ajustes → Cuenta → «Cerrar sesión». Y puedes borrar tu cuenta, con todo lo que tiene en la nube, desde Ajustes → Cuenta → «Borrar cuenta».
 
 ### 2.3 Estadística anónima de visitas (Vercel Web Analytics)
 
@@ -72,7 +72,7 @@ Vercel Inc. (hosting y estadística anónima, apartado 2.3) también tiene sede 
 
 - **Datos locales:** permanecen en tu dispositivo hasta que los eliminas manualmente o limpias el almacenamiento del navegador.
 - **Estadística anónima:** Vercel solo guarda cifras agregadas; el identificador de visitante se descarta cada día.
-- **Datos en Firebase (si usas sync):** se conservan mientras tengas cuenta activa. Al cerrar sesión en la app, los datos permanecen en Firestore hasta que los elimines o solicites su supresión (ver sección 5).
+- **Datos en Firebase (si usas sync):** se conservan mientras tengas cuenta activa. Al cerrar sesión en la app, los datos permanecen en Firestore hasta que borres tu cuenta (Ajustes → Cuenta → «Borrar cuenta») o solicites su supresión (ver sección 5). Al borrar la cuenta se eliminan al momento tu cuenta de Firebase Authentication y todos sus datos de Firestore.
 
 ---
 
@@ -82,7 +82,7 @@ Puedes ejercer en cualquier momento los siguientes derechos escribiendo a **migu
 
 - **Acceso:** obtener confirmación de si tratamos tus datos y recibir una copia.
 - **Rectificación:** corregir datos inexactos.
-- **Supresión ("derecho al olvido"):** solicitar la eliminación de tus datos de Firebase.
+- **Supresión ("derecho al olvido"):** solicitar la eliminación de tus datos de Firebase. También puedes hacerlo tú desde la app, sin escribirnos: Ajustes → Cuenta → «Borrar cuenta» borra la cuenta y todos sus datos de la nube al momento.
 - **Portabilidad:** exportar tus datos en formato JSON desde la propia app (Ajustes → Datos → «Exportar workspace»).
 - **Oposición / Limitación:** oponerte a determinados tratamientos o solicitar su limitación. Para la estadística anónima basta con desactivarla en Ajustes → Datos.
 - **Retirada del consentimiento:** desconectar la cuenta en cualquier momento sin que ello afecte al uso local de la app.

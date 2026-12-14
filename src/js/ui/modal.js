@@ -235,6 +235,123 @@ export function modalConfirm(message, confirmLabel) {
   });
 }
 
+/** Escapa texto para meterlo en el HTML de un modal. */
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+/**
+ * Modal de borrar la cuenta (Ajustes › Cuenta).
+ *
+ * Distinto de modalConfirm porque el borrado no se hace en un clic:
+ *  - pide escribir una palabra («BORRAR») antes de dejar pulsar;
+ *  - pide la contraseña si la cuenta la tiene (Firebase exige haber
+ *    entrado hace poco para borrar una cuenta);
+ *  - se queda abierto mientras borra y enseña aquí los errores, para poder
+ *    corregir la contraseña y reintentar sin empezar de cero.
+ *
+ * `alBorrar(clave)` hace el trabajo y resuelve con { ok: true } o con
+ * { ok: false, mensaje, fin }. Con `fin`, el error no admite reintento:
+ * el modal solo deja cerrarlo.
+ *
+ * @param {{email: string, conClave: boolean, alExportar: () => void,
+ *          alBorrar: (clave: string) => Promise<{ok: boolean, mensaje?: string, fin?: boolean}>}} opts
+ * @returns {Promise<boolean>} true si la cuenta se ha borrado
+ */
+export function modalBorrarCuenta(opts) {
+  return new Promise(function (resolve) {
+    const { overlay, box } = createModalBase();
+    const palabra = t("account.delete_word");
+
+    box.classList.add("modal-box-v1");
+    box.innerHTML =
+      modalHead(t("account.delete_title"), "trash-2", "danger") +
+      '<div class="modal-body modal-body--stack">' +
+        '<p class="modal-desc">' + t("account.delete_intro").replace("{email}", "<strong>" + esc(opts.email || "") + "</strong>") + '</p>' +
+        '<p class="modal-desc">' + t("account.delete_local") + '</p>' +
+        '<div><button type="button" class="settings-btn" data-accion="exportar"><i data-lucide="upload"></i> <span>' + t("account.delete_export") + '</span></button></div>' +
+        (opts.conClave
+          ? '<label class="modal-desc" for="borrar-clave"><strong>' + t("account.delete_password") + '</strong> · ' + t("account.delete_password_hint") + '</label>' +
+            '<input class="modal-input" id="borrar-clave" type="password" autocomplete="current-password" />'
+          : '<p class="modal-desc">' + t("account.delete_google_hint") + '</p>') +
+        '<label class="modal-desc" for="borrar-palabra">' + t("account.delete_type").replace("{palabra}", "<strong>" + esc(palabra) + "</strong>") + '</label>' +
+        '<input class="modal-input" id="borrar-palabra" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" />' +
+        '<p class="modal-desc modal-label-error" role="alert" hidden></p>' +
+      '</div>' +
+      '<div class="modal-foot">' +
+        '<button class="modal-btn modal-btn-cancel">' + t("modal.cancel") + '</button>' +
+        '<button class="modal-btn modal-btn-danger" disabled>' + t("account.delete_confirm") + '</button>' +
+      '</div>';
+    if (window.lucide) window.lucide.createIcons({ nodes: [box] });
+
+    const clave    = /** @type {HTMLInputElement|null} */ (box.querySelector("#borrar-clave"));
+    const escrito  = /** @type {HTMLInputElement} */ (box.querySelector("#borrar-palabra"));
+    const error    = /** @type {HTMLElement} */ (box.querySelector('[role="alert"]'));
+    const borrar   = /** @type {HTMLButtonElement} */ (box.querySelector(".modal-btn-danger"));
+    const cancelar = /** @type {HTMLButtonElement} */ (box.querySelector(".modal-btn-cancel"));
+    let ocupado = false;
+    let terminado = false;
+
+    function listo() {
+      return escrito.value.trim().toUpperCase() === palabra.toUpperCase();
+    }
+    function actualizar() {
+      borrar.disabled = ocupado || !listo();
+    }
+    function cerrar(resultado) {
+      if (ocupado) return;
+      closeModal(overlay);
+      resolve(resultado);
+    }
+    function doBorrar() {
+      if (terminado) { cerrar(false); return; }
+      if (ocupado || !listo()) return;
+      ocupado = true;
+      error.hidden = true;
+      borrar.textContent = t("account.delete_busy");
+      cancelar.disabled = true;
+      box.querySelectorAll("input, [data-accion]").forEach(function (el) { el.disabled = true; });
+      actualizar();
+      opts.alBorrar(clave ? clave.value : "").then(function (r) {
+        ocupado = false;
+        if (r && r.ok) { cerrar(true); return; }
+        error.textContent = (r && r.mensaje) || t("account.delete_err_other");
+        error.hidden = false;
+        cancelar.disabled = false;
+        if (r && r.fin) {
+          // Ya no se puede reintentar desde aquí: solo cerrar.
+          terminado = true;
+          cancelar.hidden = true;
+          borrar.textContent = t("modal.understood");
+          borrar.classList.remove("modal-btn-danger");
+          borrar.classList.add("modal-btn-confirm");
+          borrar.disabled = false;
+          return;
+        }
+        borrar.textContent = t("account.delete_confirm");
+        box.querySelectorAll("input, [data-accion]").forEach(function (el) { el.disabled = false; });
+        actualizar();
+        if (clave) { clave.focus(); clave.select(); }
+      });
+    }
+
+    overlay._cancel = function () { cerrar(false); };
+    escrito.addEventListener("input", actualizar);
+    [clave, escrito].forEach(function (input) {
+      if (!input) return;
+      input.addEventListener("keydown", function (e) { if (e.key === "Enter") doBorrar(); });
+    });
+    borrar.addEventListener("click", doBorrar);
+    cancelar.addEventListener("click", function () { cerrar(false); });
+    box.querySelector(".modal-head-close").addEventListener("click", function () { cerrar(false); });
+    box.querySelector('[data-accion="exportar"]').addEventListener("click", function () { opts.alExportar(); });
+
+    setTimeout(function () { (clave || escrito).focus(); }, 50);
+  });
+}
+
 /**
  * Modal de alerta informativa (reemplaza window.alert).
  * @returns {Promise<void>}

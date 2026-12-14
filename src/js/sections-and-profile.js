@@ -4,6 +4,8 @@
 
 import { t } from "./i18n/index.js";
 import { loadSync } from "./sync-loader.js";
+import { modalBorrarCuenta } from "./ui/modal.js";
+import { olvidarCuentaLocal } from "./cuenta/borrar.js";
 
 (function initProfileMenu() {
   // Aliases de globales expuestos por otros módulos
@@ -445,6 +447,72 @@ import { loadSync } from "./sync-loader.js";
       if (window.modalAlert) modalAlert(msg, "error");
     });
   }
+
+  // ─── Borrar la cuenta ───────────────────────────────────────
+  // Lo exige la App Store a toda app que deje crear cuenta (y es el derecho
+  // de supresión del RGPD). El orden de los pasos está en cuenta/borrar.js;
+  // aquí solo la ventana y qué decir en cada caso.
+  function doDeleteAccount() {
+    var user = window.AnsoSync && window.AnsoSync.getUser ? window.AnsoSync.getUser() : null;
+    if (!user || !window.AnsoSync.deleteAccount) return;
+    var uid = user.uid;
+    // Contraseña o enlace por email salen igual («password»): por eso el
+    // campo admite quedarse en blanco.
+    var conClave = (user.providerData || []).some(function (p) { return p.providerId === "password"; });
+
+    function mensaje(e) {
+      var c = e && e.code;
+      if (c === "auth/invalid-credential" || c === "auth/wrong-password" || c === "auth/invalid-login-credentials") return { mensaje: t("account.delete_err_password") };
+      if (c === "auth/too-many-requests") return { mensaje: t("account.delete_err_many") };
+      if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request" || c === "auth/user-cancelled") return { mensaje: t("account.delete_err_popup_closed") };
+      if (c === "auth/popup-blocked") return { mensaje: t("account.delete_err_popup_blocked") };
+      if (c === "auth/user-mismatch") return { mensaje: t("account.delete_err_mismatch") };
+      if (c === "antrack/requiere-login-reciente") return { mensaje: t(conClave ? "account.delete_err_recent_password" : "account.delete_err_recent") };
+      if (c === "antrack/sin-conexion" || c === "auth/network-request-failed") return { mensaje: t("account.delete_err_offline") };
+      // En los casos raros va también el código de error de verdad (el de
+      // Firebase, no el nuestro): sin él no hay forma de saber qué ha fallado.
+      var causa = (e && e.causa) || e;
+      var codigo = " (" + t("account.delete_err_code") + " " + ((causa && (causa.code || causa.message)) || "?") + ")";
+      if (c === "antrack/a-medias") return { mensaje: t("account.delete_err_partial") + codigo, fin: true };
+      // El servidor ha dicho que no (reglas de Firestore): el lote entero se
+      // rechaza, así que seguro que no se ha borrado nada. Si en cambio no
+      // ha contestado a tiempo («antrack/plazo»), el borrado puede seguir en cola.
+      if (c === "antrack/datos-sin-confirmar" && causa && causa.code && causa.code !== "antrack/plazo") return { mensaje: t("account.delete_err_denied") + codigo, fin: true };
+      if (c === "antrack/datos-sin-confirmar") return { mensaje: t("account.delete_err_unconfirmed") + codigo, fin: true };
+      return { mensaje: t("account.delete_err_other") + codigo };
+    }
+
+    modalBorrarCuenta({
+      email: user.email || user.displayName || "",
+      conClave: conClave,
+      // La copia de seguridad de siempre (Ajustes › Datos › Exportar).
+      alExportar: function () {
+        var exportar = document.getElementById("pf-export-btn");
+        if (exportar) exportar.click();
+      },
+      alBorrar: function (clave) {
+        return window.AnsoSync.deleteAccount({ clave: clave }).then(function () {
+          olvidarCuentaLocal(localStorage, uid);
+          return { ok: true };
+        }, function (e) {
+          console.warn("AnsoSync deleteAccount:", e && e.code, e && e.causa);
+          var r = mensaje(e);
+          // A medias: la sincronización ya está parada. Se cierra la sesión
+          // y se olvida la copia local, o al volver a entrar se subiría
+          // otra vez lo que se quería borrar.
+          if (r.fin) {
+            olvidarCuentaLocal(localStorage, uid);
+            window.AnsoSync.signOut();
+          }
+          return Object.assign({ ok: false }, r);
+        });
+      },
+    }).then(function (borrada) {
+      if (borrada && modalAlert) modalAlert(t("account.delete_done"), "info");
+    });
+  }
+  var settingsDeleteAccountBtn = document.getElementById("settings-delete-account-btn");
+  if (settingsDeleteAccountBtn) settingsDeleteAccountBtn.addEventListener("click", doDeleteAccount);
 
   /* Expuestas para la pantalla «Perfil» de móvil. No se duplican allí:
      doSignIn carga el módulo de sincronización bajo demanda y distingue

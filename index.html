@@ -330,6 +330,16 @@
                   </div>
                   <button type="button" class="settings-btn" id="pf-lang-btn"><i data-lucide="languages"></i> <span data-i18n="profile.lang_switch">Switch to English</span></button>
                 </div>
+                <!-- Borrar la cuenta: solo con sesión (lo enseña _updateProfileMenu).
+                     Lo exige la App Store a toda app que deje crear cuenta. -->
+                <div class="settings-row" id="settings-delete-account-row" hidden>
+                  <span class="settings-row-ico"><i data-lucide="trash-2"></i></span>
+                  <div>
+                    <div class="settings-row-label" data-i18n="account.delete">Borrar cuenta</div>
+                    <div class="settings-row-desc" data-i18n="account.delete_desc">Borra tu cuenta y todo lo que tienes en la nube. No se puede deshacer.</div>
+                  </div>
+                  <button type="button" class="settings-btn settings-btn--danger" id="settings-delete-account-btn"><i data-lucide="trash-2"></i> <span data-i18n="account.delete_btn">Borrar cuenta…</span></button>
+                </div>
                 </div>
               </section>
 

@@ -14,17 +14,42 @@
  *     signInWithEmailLinkTo() y signInWithPassword()/signUpWithPassword()
  *     más abajo).
  *  4. Activa Firestore Database → crear base de datos → modo producción.
- *  5. En Firestore → Reglas, sustituye el contenido por:
+ *  5. En Firestore → Reglas, sustituye el contenido por estas. Son tres
+ *     documentos por usuario (data, notas y meta) y CADA UNO necesita su
+ *     bloque: uno sin regla queda denegado entero (leer, guardar y borrar).
+ *     Las notas estuvieron así sin sincronizar hasta el 14-dic-2026, y el
+ *     borrado de cuenta (deleteAccount) borra los tres en un solo lote, así
+ *     que con uno solo denegado no borra ninguno.
  *
  *       rules_version = '2';
  *       service cloud.firestore {
  *         match /databases/{database}/documents {
- *           match /users/{uid}/workspace/{doc} {
- *             allow read, write: if request.auth != null
- *                                && request.auth.uid == uid;
+ *           match /users/{uid}/workspace/data {
+ *             allow read: if request.auth != null && request.auth.uid == uid;
+ *             allow write: if request.auth != null && request.auth.uid == uid
+ *                          && request.resource.data.projects is list
+ *                          && request.resource.data.projects.size() <= 200;
+ *             allow delete: if request.auth != null && request.auth.uid == uid;
+ *           }
+ *           match /users/{uid}/workspace/notas {
+ *             allow read: if request.auth != null && request.auth.uid == uid;
+ *             allow write: if request.auth != null && request.auth.uid == uid
+ *                          && request.resource.data.notas is list;
+ *             allow delete: if request.auth != null && request.auth.uid == uid;
+ *           }
+ *           match /users/{uid}/workspace/meta {
+ *             allow read: if request.auth != null && request.auth.uid == uid;
+ *             allow write: if request.auth != null && request.auth.uid == uid
+ *                          && request.resource.data.keys().hasOnly(["lastSeen", "email"])
+ *                          && request.resource.data.lastSeen == request.time;
+ *             allow delete: if request.auth != null && request.auth.uid == uid;
  *           }
  *         }
  *       }
+ *
+ *     Los «allow delete» van aparte porque las reglas de write miran los
+ *     datos que llegan (request.resource), y un borrado no trae datos: esa
+ *     comprobación lo rechazaría con permission-denied.
  *
  *  6. Rellena los valores de firebaseConfig a continuación con los de tu app.
  */
@@ -45,6 +70,10 @@ import {
   signInWithEmailAndPassword,
   signOut as fbSignOut,
   onAuthStateChanged,
+  deleteUser,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
+  EmailAuthProvider,
 } from "firebase/auth";
 import { modalAlert, modalPrompt } from "./ui/modal.js";
 import {
@@ -57,8 +86,10 @@ import {
   setDoc,
   onSnapshot,
   serverTimestamp,
+  writeBatch,
 } from "firebase/firestore";
 import { markSyncEnabled, clearSyncEnabled } from "./sync-loader.js";
+import { borrarCuenta, conPlazo, PLAZO_RECIENTE_MS, PLAZO_BORRADO_MS } from "./cuenta/borrar.js";
 
 // El login con Google vuelve a la app a través de la página /__/auth/handler
 // del `authDomain`. Si ese dominio es otro (antask-7a86f.firebaseapp.com), el
@@ -140,6 +171,11 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
     let _saveTimer      = null;
     // Aviso de «demasiado grande para sincronizar», una vez por sesión.
     let _avisoTamano    = false;
+    // Mientras se borra la cuenta (y después, si se queda a medias), esta
+    // sesión no escribe NADA en la nube: ni guardados, ni notas, ni el último
+    // acceso. Si no, el dispositivo volvería a subir lo que se está borrando.
+    // Se levanta al entrar con una cuenta.
+    let _borrando       = false;
 
     function docRef() {
       return doc(db, "users", _user.uid, "workspace", "data");
@@ -247,7 +283,7 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
      * consola de Firestore se sepa de quién es sin cruzar UIDs.
      */
     function anotarAcceso() {
-      if (!_user) return;
+      if (!_user || _borrando) return;
       var hoy = new Date().toISOString().slice(0, 10);
       var clave = "antrack-lastseen-" + _user.uid;
       try { if (localStorage.getItem(clave) === hoy) return; } catch (e) { /* sin storage: se anota igual */ }
@@ -360,6 +396,7 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
         });
         onAuthStateChanged(auth, function (user) {
           _user = user;
+          if (user) _borrando = false;
           // La marca decide si en el próximo arranque Firebase se carga
           // de entrada o se espera al botón. Se lleva aquí porque es el
           // único punto por el que pasan tanto el login como el logout.
@@ -442,6 +479,64 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
       getUser: function () { return _user; },
 
       /**
+       * Borra la cuenta y todo lo suyo en la nube: los documentos data,
+       * notas y meta de workspace, y después el usuario. El orden de los
+       * pasos (y por qué) está en cuenta/borrar.js; aquí solo se le pasan
+       * las piezas de Firebase.
+       *
+       * Devuelve el uid, para que quien llama olvide también la copia de la
+       * cuenta que guarda este dispositivo. Si falla a mitad («antrack/a-medias»
+       * o «antrack/datos-sin-confirmar»), la sincronización se queda parada:
+       * hay que cerrar la sesión, no reanudarla.
+       *
+       * @param {{clave?: string}} [opts] - La contraseña, si la cuenta la tiene
+       * @returns {Promise<string>}
+       */
+      deleteAccount: function (opts) {
+        const user = auth.currentUser;
+        if (!user) {
+          return Promise.reject(Object.assign(new Error("antrack/sin-sesion"), { code: "antrack/sin-sesion" }));
+        }
+        const uid = user.uid;
+        const conGoogle = user.providerData.some(function (p) { return p.providerId === "google.com"; });
+        return borrarCuenta({
+          clave: (opts && opts.clave) || "",
+          esReciente: function () {
+            return user.getIdTokenResult().then(function (r) {
+              return Date.now() - Date.parse(r.authTime) < PLAZO_RECIENTE_MS;
+            });
+          },
+          reautenticarConClave: function (clave) {
+            return reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email || "", clave));
+          },
+          // En la app instalada la ventana de Google falla a menudo (ver
+          // _isStandalone): allí se pide volver a entrar y borrar enseguida.
+          puedeVentanaGoogle: conGoogle && !_isStandalone(),
+          reautenticarConGoogle: function () {
+            return reauthenticateWithPopup(user, new GoogleAuthProvider());
+          },
+          comprobarConexion: function () { return getDocFromServer(docRef()); },
+          pararSync: function () {
+            _borrando = true;
+            if (_saveTimer) { clearTimeout(_saveTimer); _saveTimer = null; }
+            stopListening();
+          },
+          borrarDatos: function () {
+            const lote = writeBatch(db);
+            ["data", "notas", "meta"].forEach(function (d) {
+              lote.delete(doc(db, "users", uid, "workspace", d));
+            });
+            return conPlazo(lote.commit(), PLAZO_BORRADO_MS);
+          },
+          borrarUsuario: function () { return deleteUser(user); },
+        }).then(function () {
+          // Ya no hay cuenta: que nada (guardados, copia local) la use más.
+          _user = null;
+          return uid;
+        });
+      },
+
+      /**
        * Guarda las notas en su documento, con debounce de 2 s. Escribe la
        * lista entera (sin merge): script.js solo llama aquí con la lista
        * YA unida con la de la nube, y si dos dispositivos escriben a la
@@ -449,7 +544,7 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
        * @param {any[]} notas
        */
       scheduleSaveNotas: function (notas) {
-        if (!_user || !Array.isArray(notas)) return;
+        if (!_user || _borrando || !Array.isArray(notas)) return;
         if (_saveNotasTimer) clearTimeout(_saveNotasTimer);
         _saveNotasTimer = setTimeout(function () {
           _saveNotasTimer = null;
@@ -477,7 +572,7 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
        * @param {{projects: any[], sections?: any[], habits?: any[], activity?: any[]}} workspace
        */
       scheduleSave: function (workspace) {
-        if (!_user) return;
+        if (!_user || _borrando) return;
         if (!workspace || !Array.isArray(workspace.projects)) return;
         if (_saveTimer) clearTimeout(_saveTimer);
         _saveTimer = setTimeout(function () {

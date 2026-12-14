@@ -5003,6 +5003,21 @@ input.inline-edit {
   border-color: transparent;
 }
 
+/* Un botón que aún no se puede pulsar (Borrar cuenta, hasta escribir la
+   palabra de confirmación). */
+.modal-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* El error dentro de una ventana que sigue abierta (Borrar cuenta). Con
+   `.modal-label-error` solo no basta: `.modal-desc` va después y le pisa
+   el color. */
+.modal-desc[role="alert"] {
+  color: var(--c-danger);
+  font-weight: 600;
+}
+
 /* Sin bloque aparte para el tema claro: `--c-primary-700` ya se
    redefine por tema, así que las reglas de arriba valen en los dos. */
 

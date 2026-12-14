@@ -1,6 +1,6 @@
 # AnTrack Privacy Policy
 
-_Last updated: November 2026_
+_Last updated: December 2026_
 
 _This is an English translation of the [Spanish policy](/privacidad/). If the two versions differ, the Spanish one prevails._
 
@@ -36,7 +36,7 @@ If you choose to turn on sync with Google:
 | Tasks, projects, notes | Firebase Firestore (Google LLC) | Syncing between devices | Consent (Art. 6.1.a GDPR) |
 | Date of your last visit to the app (at most once a day) | Firebase Firestore (Google LLC) | Knowing whether the app is still being used, and by how many accounts | Legitimate interest (Art. 6.1.f GDPR) |
 
-Sync is **entirely optional**. You can withdraw your consent at any time by signing out from the profile menu or from Settings → Account → "Sign out".
+Sync is **entirely optional**. You can withdraw your consent at any time by signing out from the profile menu or from Settings → Account → "Sign out". And you can delete your account, with everything it holds in the cloud, from Settings → Account → "Delete account".
 
 ### 2.3 Anonymous visit statistics (Vercel Web Analytics)
 
@@ -74,7 +74,7 @@ Vercel Inc. (hosting and anonymous statistics, section 2.3) is also based in the
 
 - **Local data:** stays on your device until you delete it or clear your browser's storage.
 - **Anonymous statistics:** Vercel only keeps aggregate figures; the visitor identifier is discarded every day.
-- **Data in Firebase (if you use sync):** kept while your account is active. When you sign out of the app, the data stays in Firestore until you delete it or ask us to erase it (see section 5).
+- **Data in Firebase (if you use sync):** kept while your account is active. When you sign out of the app, the data stays in Firestore until you delete your account (Settings → Account → "Delete account") or ask us to erase it (see section 5). Deleting your account immediately removes your Firebase Authentication account and all its Firestore data.
 
 ---
 
@@ -84,7 +84,7 @@ You can exercise the following rights at any time by writing to **migueangelcant
 
 - **Access:** confirm whether we process your data and receive a copy.
 - **Rectification:** correct inaccurate data.
-- **Erasure ("right to be forgotten"):** ask for your data to be deleted from Firebase.
+- **Erasure ("right to be forgotten"):** ask for your data to be deleted from Firebase. You can also do it yourself in the app, without writing to us: Settings → Account → "Delete account" deletes the account and all its cloud data immediately.
 - **Portability:** export your data as JSON from the app itself (Settings → Data → "Export workspace").
 - **Objection / Restriction:** object to certain processing or ask for it to be restricted. For the anonymous statistics, just turn them off in Settings → Data.
 - **Withdrawal of consent:** sign out at any time; you can keep using the app locally.

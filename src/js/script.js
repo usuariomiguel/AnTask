@@ -10514,6 +10514,9 @@ function _updateProfileMenu(user) {
   if (settingsSigninEmailBtn)    settingsSigninEmailBtn.hidden    = Boolean(user);
   if (settingsSigninPasswordBtn) settingsSigninPasswordBtn.hidden = Boolean(user);
   if (settingsSyncUser)          settingsSyncUser.hidden          = !user;
+  // Borrar la cuenta solo tiene sentido con una abierta.
+  var settingsDeleteRow = document.getElementById("settings-delete-account-row");
+  if (settingsDeleteRow) settingsDeleteRow.hidden = !user;
 
   // Valores base según el modo (cuenta Google vs. local).
   var baseName, baseInitial;
