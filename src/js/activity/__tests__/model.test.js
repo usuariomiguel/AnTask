@@ -113,7 +113,7 @@ describe("campos que esta versión no conoce", () => {
   const ev = (extra = {}) => ({ id: "e1", tipo: "tarea", ts: AHORA, dia: diaLocal(AHORA), ref: "t1", texto: "Algo", ...extra });
 
   it("sanitizeActividad los conserva y sigue validando lo suyo", () => {
-    const [e] = sanitizeActividad([ev({ minutos: 25, color: "rojo" })], AHORA);
+    const [e] = /** @type {any[]} */ (sanitizeActividad([ev({ minutos: 25, color: "rojo" })], AHORA));
     expect(e.minutos).toBe(25);
     expect(e).not.toHaveProperty("color"); // conocido y mal: fuera
   });
@@ -121,7 +121,7 @@ describe("campos que esta versión no conoce", () => {
   it("al unir dos copias del mismo evento, no se pierde lo que solo trae una", () => {
     const local = sanitizeActividad([ev()], AHORA);
     const nube = sanitizeActividad([ev({ minutos: 25, anulado: true })], AHORA);
-    const [e] = unirActividad(local, nube, AHORA);
+    const [e] = /** @type {any[]} */ (unirActividad(local, nube, AHORA));
     expect(e.minutos).toBe(25);
     expect(e.anulado).toBe(true);
   });

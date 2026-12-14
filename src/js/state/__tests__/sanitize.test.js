@@ -307,7 +307,7 @@ describe("campos que esta versión no conoce", () => {
     // Cargar (sanitize) → guardar (JSON) → cargar otra vez, como el ciclo
     // de localStorage y de la nube.
     const una = sanitizeProject(JSON.parse(JSON.stringify(delFuturo())));
-    const dos = sanitizeProject(JSON.parse(JSON.stringify(una)));
+    const dos = /** @type {any} */ (sanitizeProject(JSON.parse(JSON.stringify(una))));
     expect(dos.orden).toBe(3);
     expect(dos.tasks[0].hora).toBe("10:00");
     expect(dos.tasks[0].duracion).toBe(90);
@@ -318,7 +318,7 @@ describe("campos que esta versión no conoce", () => {
   });
 
   it("lo conocido se sigue validando aunque venga con campos nuevos", () => {
-    const [t] = sanitizeTasks([{ text: "  x  ", done: "sí", dueDate: "mañana", hora: "9:00" }]);
+    const [t] = /** @type {any[]} */ (sanitizeTasks([{ text: "  x  ", done: "sí", dueDate: "mañana", hora: "9:00" }]));
     expect(t.text).toBe("x");
     expect(t.done).toBe(true);
     expect(t.dueDate).toBe(null);
@@ -339,7 +339,7 @@ describe("campos que esta versión no conoce", () => {
   });
 
   it("los hábitos también conservan lo que no conocen", () => {
-    const h = sanitizeHabit({ name: "Meditar", hora: "07:30", aviso: "21:00" });
+    const h = /** @type {any} */ (sanitizeHabit({ name: "Meditar", hora: "07:30", aviso: "21:00" }));
     expect(h.hora).toBe("07:30");
     expect(h.aviso).toBe("21:00");
   });
