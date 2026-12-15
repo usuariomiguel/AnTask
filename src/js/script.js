@@ -92,7 +92,7 @@ import {
   projectColorFromId as _projectColorFromId,
 } from "./utils/project-color.js";
 import { renderSubtasks } from "./ui/subtasks.js";
-import { sheetPick, createSheetBase, closeSheet } from "./ui/sheet.js";
+import { sheetPick, createSheetBase, closeSheet, deslizarParaCerrar } from "./ui/sheet.js";
 import { showGlobalSearch as _showGlobalSearch } from "./ui/search.js";
 import { showQuickCapture, isQuickCaptureOpen } from "./ui/quick-capture.js";
 import {
@@ -5473,6 +5473,8 @@ function _abrirHojaTarea(task, project) {
     closeSheet(overlay);
   }
   overlay._cancel = cerrar;
+  // Deslizar hacia abajo la cierra, como el clic fuera.
+  deslizarParaCerrar(sheet, cerrar);
 
   function hoyMas(n) { var d = new Date(); d.setDate(d.getDate() + n); return _localDateISO(d); }
 
@@ -5930,6 +5932,8 @@ function _abrirHojaHabito(habit) {
     closeSheet(overlay);
   }
   overlay._cancel = cerrar;
+  // Deslizar hacia abajo la cierra, como el clic fuera.
+  deslizarParaCerrar(sheet, cerrar);
 
   function pintar() {
     var d = _datosHabitoHTML(habit);

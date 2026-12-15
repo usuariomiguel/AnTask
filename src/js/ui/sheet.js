@@ -93,3 +93,57 @@ export function sheetPick(title, sections) {
     }, 50);
   });
 }
+
+/**
+ * Deslizar hacia abajo para cerrar la hoja (dic-2026). Solo engancha si la
+ * hoja está arriba del todo (si no, el gesto es desplazar su contenido) y
+ * no empieza en un campo de texto (ahí el dedo selecciona). La hoja sigue
+ * al dedo; al soltar, se cierra si se bajó lo bastante (o rápido), y si no
+ * vuelve a su sitio. `cerrar` es el mismo cierre que el clic fuera.
+ *
+ * @param {HTMLElement} sheet
+ * @param {() => void} cerrar
+ */
+export function deslizarParaCerrar(sheet, cerrar) {
+  let y0 = 0, t0 = 0, dy = 0, activo = false, decidido = false;
+  const UMBRAL = 110;      // px bajados para cerrar
+  const RAPIDO = 0.6;      // px/ms: un golpe rápido también cierra
+
+  sheet.addEventListener("touchstart", function (e) {
+    activo = false; decidido = false; dy = 0;
+    if (e.touches.length !== 1) return;
+    if (sheet.scrollTop > 0) return;
+    if (e.target.closest("input, textarea, select, [contenteditable='true']")) return;
+    y0 = e.touches[0].clientY;
+    t0 = Date.now();
+    activo = true;
+  }, { passive: true });
+
+  sheet.addEventListener("touchmove", function (e) {
+    if (!activo) return;
+    const d = e.touches[0].clientY - y0;
+    if (!decidido) {
+      // Hacia arriba es desplazar el contenido: se suelta el gesto.
+      if (Math.abs(d) < 6) return;
+      if (d < 0 || sheet.scrollTop > 0) { activo = false; return; }
+      decidido = true;
+      sheet.style.transition = "none";
+    }
+    dy = Math.max(0, d);
+    e.preventDefault();
+    sheet.style.transform = "translateY(" + dy + "px)";
+  }, { passive: false });
+
+  function soltar() {
+    if (!activo || !decidido) { activo = false; return; }
+    activo = false;
+    const rapido = dy / Math.max(1, Date.now() - t0) > RAPIDO && dy > 30;
+    // Sin el estilo en línea vuelve a mandar la CSS: con la transición de
+    // siempre, sube a su sitio o (al cerrar) baja desde donde está el dedo.
+    sheet.style.transition = "";
+    sheet.style.transform = "";
+    if (dy > UMBRAL || rapido) cerrar();
+  }
+  sheet.addEventListener("touchend", soltar);
+  sheet.addEventListener("touchcancel", soltar);
+}
