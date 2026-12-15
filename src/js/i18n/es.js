@@ -435,11 +435,10 @@ export const es = {
 
   // ── Captura rápida ────────────────────────────────────────
   "novedades.eyebrow":        "Novedades",
-  "novedades.title":          "La hormiga sigue cargando",
-  "novedades.fecha":          "Fecha a un toque.|En el detalle de una tarea, Hoy, Mañana o En 1 semana a la vista, y la lista arriba para cambiarla.",
-  "novedades.notas":          "Notas más rápidas.|Pega una lista y cada línea será una casilla. Las nuevas salen arriba al momento.",
-  "novedades.calendario":     "Calendario con relieve.|En el móvil, cada día es una pieza: hoy con su filete y el elegido en oliva.",
-  "novedades.aspecto":        "Papel de verdad.|Fondo kraft con fibras y una hoja crema más clara, en el ordenador y en el móvil.",
+  "novedades.title":          "Cada nota, su ventana",
+  "novedades.ventana":        "Notas como una app aparte.|En el ordenador, cada nota se abre en su propia ventana: muévela, cámbiale el tamaño y déjala al lado de lo que estés haciendo.",
+  "novedades.al_dia":         "Siempre al día.|Lo que escribes en la ventana de una nota se ve al momento en AnTrack. Si ya estaba abierta, se trae al frente.",
+  "novedades.movil":          "El móvil, de lado a lado.|La hoja de tareas ocupa todo el ancho, y los días y los botones son del mismo papel.",
   "novedades.ok":             "Entendido",
   "novedades.see_notes":      "Ver Notas",
   "notas.title":              "Notas",

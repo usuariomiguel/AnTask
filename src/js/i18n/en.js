@@ -433,11 +433,10 @@ export const en = {
 
   // ── Quick capture ─────────────────────────────────────────
   "novedades.eyebrow":        "What's new",
-  "novedades.title":          "The ant keeps carrying",
-  "novedades.fecha":          "Dates in one tap.|In a task's details, Today, Tomorrow or In 1 week right there, and the list at the top to change it.",
-  "novedades.notas":          "Faster notes.|Paste a list and each line becomes a checkbox. New ones show up at the top straight away.",
-  "novedades.calendario":     "A calendar with depth.|On mobile, every day is a tile: today outlined and the chosen one in olive.",
-  "novedades.aspecto":        "Real paper.|Kraft background with fibres and a lighter cream sheet, on desktop and mobile.",
+  "novedades.title":          "Every note, its own window",
+  "novedades.ventana":        "Notes like a separate app.|On desktop, each note opens in its own window: move it, resize it and keep it next to whatever you're doing.",
+  "novedades.al_dia":         "Always in sync.|What you type in a note's window shows up in AnTrack right away. If it's already open, it comes to the front.",
+  "novedades.movil":          "Mobile, edge to edge.|The task sheet spans the full width, and the days and buttons are made of the same paper.",
   "novedades.ok":             "Got it",
   "novedades.see_notes":      "See Notes",
   "notas.title":              "Notes",
