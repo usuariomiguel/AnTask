@@ -17788,3 +17788,46 @@ body.hoy-arrastrando * {
   border: 2px solid var(--border-default);
   box-shadow: none;
 }
+
+/* ─── MÓVIL: LA HOJA DE TAREAS, PIEZA DE PAPEL A TODO EL ANCHO ─
+   La hoja crema lleva el mismo relieve que los días del calendario y los
+   botones (--cal-relieve), en vez de borde, y va de lado a lado sin margen
+   alrededor: esquinas redondas solo arriba, donde se ve el borde. */
+@media (max-width: 768px) {
+  html body .task-list-scroll {
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 32px 32px 0 0 !important;
+    box-shadow: var(--cal-relieve) !important;
+  }
+}
+
+/* ─── MÓVIL: LAS PIEZAS, DEL MISMO PAPEL QUE LA HOJA ───────────
+   Los días de la semana, los botones redondos, los chips de lista,
+   «→ A hoy» y la barra de abajo llevan el color y la textura de la hoja
+   de tareas en vez del blanco de --surface-card: recortes de la misma
+   hoja, separados solo por el relieve. Elegido entre tres capturas (actual
+   / todo de hoja / barra más clara). Lo elegido sigue relleno de oliva. */
+@media (max-width: 768px) {
+  :root {
+    --hoja-color: #352b23;
+    --hoja-textura: url("../img/papel-hoja-oscuro.png");
+  }
+  :root[data-theme="light"] {
+    --hoja-color: #fbf4df;
+    --hoja-textura: url("../img/papel-hoja-claro.png");
+  }
+
+  html .hoy-cal-strip :is(.hoy-cal-nav, .hoy-cal-toggle),
+  html .hoy-cal-strip .hoy-cal-grid--semana .hoy-cal-day:not(.hoy-cal-day--selected),
+  html .tasks-header :is(#mobile-search-btn, #theme-toggle-btn),
+  html .tasks-header .hoy-ring,
+  html .hoy-section-action,
+  html .list-chips .list-chip:not(.list-chip--active):not(.list-chip--add),
+  html .mobile-bottom-nav {
+    background-color: var(--hoja-color) !important;
+    background-image: var(--hoja-textura) !important;
+    background-size: 260px 260px !important;
+    background-repeat: repeat !important;
+  }
+}
