@@ -443,6 +443,7 @@ export const es = {
   "novedades.ok":             "Entendido",
   "novedades.see_notes":      "Ver Notas",
   "notas.title":              "Notas",
+  "notas.window_gone":        "Esta nota ya no existe. Puedes cerrar la ventana.",
   "notas.sub":                "Lo que no es tarea, pero no quieres olvidar",
   "notas.tab_archived":       "Archivadas",
   "notas.pinned":             "Fijadas",

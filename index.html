@@ -22,6 +22,11 @@
     <meta name="twitter:description" content="Tareas y hábitos en un solo sitio. Sin anuncios ni registro. Funciona offline." />
     <meta name="twitter:image" content="%SITE_URL%/og-image.jpg" />
     <meta name="theme-color" content="#2a221c" />
+    <!-- Ventana de una nota (PC): ?nota=<id>. Se marca antes de pintar para
+         que no asome la app entera mientras arranca (ver _NOTA_VENTANA). -->
+    <script>
+      try { if (/[?&]nota=/.test(location.search)) document.documentElement.classList.add("nota-ventana"); } catch (e) {}
+    </script>
     <!-- Tema y acento ANTES de pintar nada. Los aplica ui/theme.js, pero va en
          un módulo que corre tras parsear el documento: hasta entonces el
          splash salía siempre en oscuro y con tema claro parpadeaba, logo

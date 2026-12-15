@@ -17831,3 +17831,46 @@ body.hoy-arrastrando * {
     background-repeat: repeat !important;
   }
 }
+
+/* ─── VENTANA DE UNA NOTA (PC, dic-2026) ───────────────────────
+   ?nota=<id>: la app arranca entera, pero solo se ve la nota, a toda la
+   ventana, sobre la hoja crema. Lo demás (app, avisos, splash) se oculta. */
+html.nota-ventana body > *:not(#nota-ventana):not(.modal-overlay):not(script) {
+  display: none !important;
+}
+html.nota-ventana body {
+  overflow: hidden;
+}
+html.nota-ventana #nota-ventana {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow-y: auto;
+  background-color: #352b23;
+  background-image: url("../img/papel-hoja-oscuro.png");
+  background-size: 260px 260px;
+}
+:root[data-theme="light"].nota-ventana #nota-ventana {
+  background-color: #fbf4df;
+  background-image: url("../img/papel-hoja-claro.png");
+}
+.nota-ventana-vacia {
+  padding: 48px 28px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+html.nota-ventana #nota-ventana {
+  display: flex !important;
+  flex-direction: column;
+  padding: 18px 24px 24px;
+}
+html.nota-ventana #nota-ventana .nota-ed-titulo {
+  font-size: 26px;
+}

@@ -309,6 +309,8 @@ export function trocearPegado(pegado) {
 }
 
 export function abrirNota(nota, ctx) {
+  // PC: la nota se abre en su propia ventana (si el navegador lo deja).
+  if (!ctx.esMovil() && ctx.abrirEnVentana && ctx.abrirEnVentana(nota ? nota.id : null)) return;
   const esc = ctx.escHtml, t = ctx.t;
   const nueva = !nota;
   let actual = nota ? Object.assign({}, nota) : ctx.notaNueva();

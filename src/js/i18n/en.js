@@ -441,6 +441,7 @@ export const en = {
   "novedades.ok":             "Got it",
   "novedades.see_notes":      "See Notes",
   "notas.title":              "Notes",
+  "notas.window_gone":        "This note no longer exists. You can close this window.",
   "notas.sub":                "What isn't a task, but you don't want to forget",
   "notas.tab_archived":       "Archived",
   "notas.pinned":             "Pinned",

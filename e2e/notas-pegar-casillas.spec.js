@@ -32,35 +32,41 @@ for (const movil of [false, true]) test(`pegar varias líneas en una casilla cre
   await page.goto("/");
   if (!movil) await page.locator(".project-item-notas").click();
   else await page.locator(".mobile-bottom-btn", { hasText: "Notas" }).click();
-  await page.locator('.nota-tarjeta[data-nota-id="n1"]').click();
-  await page.locator('.nota-editor [data-acc="anadir"]').click();
+  // En PC la nota se abre en su propia ventana; en el móvil, en la hoja.
+  let ed = page;
+  if (movil) await page.locator('.nota-tarjeta[data-nota-id="n1"]').click();
+  else {
+    [ed] = await Promise.all([page.waitForEvent("popup"), page.locator('.nota-tarjeta[data-nota-id="n1"]').click()]);
+    ed.on("pageerror", (e) => errores.push("ventana: " + e.message));
+  }
+  await ed.locator('.nota-editor [data-acc="anadir"]').click();
   const primera = '.nota-editor [data-texto="0"]';
-  await page.locator(primera).fill("Pan ");
-  await pegar(page, primera, "- leche\n\n• huevos\n1. tomates\n[x] arroz\r\n");
+  await ed.locator(primera).fill("Pan ");
+  await pegar(ed, primera, "- leche\n\n• huevos\n1. tomates\n[x] arroz\r\n");
 
-  const textos = page.locator(".nota-editor .nota-ed-item-texto");
+  const textos = ed.locator(".nota-editor .nota-ed-item-texto");
   await expect(textos).toHaveCount(4);
   expect(await textos.evaluateAll((els) => els.map((e) => e.value))).toEqual(["Pan leche", "huevos", "tomates", "arroz"]);
-  await expect(page.locator(".nota-editor .nota-casilla").nth(3)).toHaveAttribute("aria-pressed", "true");
+  await expect(ed.locator(".nota-editor .nota-casilla").nth(3)).toHaveAttribute("aria-pressed", "true");
   // Se guarda al momento.
-  const cuerpo = await page.evaluate(() => JSON.parse(localStorage.getItem("antrack-notas"))[0].body);
+  const cuerpo = await ed.evaluate(() => JSON.parse(localStorage.getItem("antrack-notas"))[0].body);
   expect(cuerpo).toContain("tomates");
   // Una sola línea se pega como siempre (sin trocear).
-  expect(await pegar(page, '.nota-editor [data-texto="1"]', "solo una")).toBe(false);
+  expect(await pegar(ed, '.nota-editor [data-texto="1"]', "solo una")).toBe(false);
   await expect(textos).toHaveCount(4);
 
   // En el texto de la nota: una lista entra como casillas, arriba.
-  expect(await pegar(page, ".nota-editor .nota-ed-texto", "- [ ] sal\n- [x] aceite\n")).toBe(true);
+  expect(await pegar(ed, ".nota-editor .nota-ed-texto", "- [ ] sal\n- [x] aceite\n")).toBe(true);
   await expect(textos).toHaveCount(6);
   expect(await textos.evaluateAll((els) => els.slice(0, 3).map((e) => e.value))).toEqual(["sal", "aceite", "Pan leche"]);
-  await expect(page.locator(".nota-editor .nota-casilla").nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(ed.locator(".nota-editor .nota-casilla").nth(1)).toHaveAttribute("aria-pressed", "true");
   // Un texto normal de varias líneas se pega como texto.
-  expect(await pegar(page, ".nota-editor .nota-ed-texto", "Hola,\nte paso la lista mañana.")).toBe(false);
+  expect(await pegar(ed, ".nota-editor .nota-ed-texto", "Hola,\nte paso la lista mañana.")).toBe(false);
   await expect(textos).toHaveCount(6);
 
   // «Añadir casilla» la pone la primera, como en las subtareas.
-  await page.locator('.nota-editor [data-acc="anadir"]').click();
-  await page.keyboard.type("Tomates");
+  await ed.locator('.nota-editor [data-acc="anadir"]').click();
+  await ed.keyboard.type("Tomates");
   expect(await textos.first().inputValue()).toBe("Tomates");
   await expect(textos.first()).toBeFocused();
   expect(errores).toEqual([]);

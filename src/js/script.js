@@ -280,6 +280,16 @@ let actividad       = loadActivity();
 // notas/model.js. Aún sin interfaz: esta versión solo las guarda,
 // sincroniza, exporta e importa.
 let notas           = loadNotas();
+// ¿Es esta la ventana de una nota? (PC, dic-2026). Cada nota se abre en su
+// propia ventana, con la URL ?nota=<id> (y &nueva=1 si aún no existe).
+// Arranca la app entera (datos, sincronización), pero solo enseña la nota.
+var _NOTA_VENTANA = (function() {
+  try {
+    var q = new URLSearchParams(location.search);
+    var id = q.get("nota");
+    return id ? { id: id, nueva: q.get("nueva") === "1" } : null;
+  } catch (_) { return null; }
+})();
 // No se suben notas hasta haber unido las de la nube (ver _syncOnNotas):
 // subir antes pisaría las de otros dispositivos.
 var _notasSincronizadas = false;
@@ -474,6 +484,7 @@ window.addEventListener("antrack:reminderfired", function () {
 // Solo se muestra si nunca se ha visto Y no hay datos previos
 // (un usuario con tareas/proyectos ya creados no es "nuevo").
 (function () {
+  if (_NOTA_VENTANA) return;
   if (!shouldShowOnboarding()) return;
 
   var hasContent = projects.some(function (p) {
@@ -521,6 +532,7 @@ function _hayVentanaAbierta() {
 // un poco de margen, para no salir encima del arranque; si hay una
 // ventana abierta (el tour, un aviso), espera a que se cierre.
 (function () {
+  if (_NOTA_VENTANA) return;
   var intentos = 0;
   function probar() {
     // Solo cuentan las ventanas a la vista: el panel de Ajustes está
@@ -534,6 +546,54 @@ function _hayVentanaAbierta() {
   }
   setTimeout(probar, 1600);
 })();
+
+// ─── VENTANA DE UNA NOTA (PC) ────────────────────────────────
+// En la ventana ?nota=<id>, la nota ocupa toda la ventana; al cerrarla
+// (✕, Esc o borrarla) se cierra la ventana.
+(function () {
+  if (!_NOTA_VENTANA) return;
+  var host = document.createElement("div");
+  host.id = "nota-ventana";
+  host.className = "nota-panel";
+  document.body.appendChild(host);
+  var nota = notas.find(function(n) { return n.id === _NOTA_VENTANA.id && !n.deleted; });
+  if (!nota && !_NOTA_VENTANA.nueva) {
+    host.innerHTML = '<p class="nota-ventana-vacia">' + escHtml(t("notas.window_gone")) + "</p>";
+    return;
+  }
+  document.title = ((nota && nota.title) || t("notas.title")) + " — AnTrack";
+  // Tras el arranque: el contexto de notas usa cosas que se declaran más abajo.
+  setTimeout(function() { abrirNota(nota || null, _notasCtx()); }, 0);
+})();
+
+/** Ventanas de nota abiertas desde aquí, por id (para traerlas al frente). */
+var _ventanasNota = {};
+
+/**
+ * PC: abre la nota en su propia ventana (o trae al frente la que ya
+ * estaba). Devuelve false si no toca (móvil, app nativa, ya en una
+ * ventana de nota) o si el navegador la bloquea: entonces se abre en el
+ * panel, como antes.
+ * @param {string|null} id  null = nota nueva
+ */
+function _abrirNotaEnVentana(id) {
+  if (_NOTA_VENTANA || _esMovil() || esNativo()) return false;
+  var nueva = !id;
+  if (nueva) id = generateId();
+  var w = _ventanasNota[id];
+  if (w && !w.closed) { try { w.focus(); } catch (_) {} return true; }
+  var url = location.pathname + "?nota=" + encodeURIComponent(id) + (nueva ? "&nueva=1" : "");
+  var ancho = 460, alto = 640;
+  var x = Math.max(0, (window.screenX || 0) + (window.outerWidth || 1200) - ancho - 40);
+  var y = Math.max(0, (window.screenY || 0) + 60);
+  try {
+    w = window.open(url, "antrack-nota-" + id, "popup,width=" + ancho + ",height=" + alto + ",left=" + x + ",top=" + y);
+  } catch (_) { w = null; }
+  if (!w) return false;
+  _ventanasNota[id] = w;
+  try { w.focus(); } catch (_) {}
+  return true;
+}
 
 /** Re-disparable desde el menú de perfil. */
 window.showOnboardingAgain = function () { showOnboarding(); };
@@ -1590,6 +1650,13 @@ window.addEventListener("storage", function(event) {
     renderSidebar();
     renderTasks();
   }
+  // Notas guardadas en otra ventana (la de una nota, en PC): se unen con
+  // las de aquí, nota a nota, para no pisarlas al guardar después.
+  if (event.key === NOTAS_KEY) {
+    notas = unirNotas(notas, loadNotas());
+    renderSidebar();
+    if (activeView === "notes") renderTasks();
+  }
   if (event.key === THEME_KEY) initializeTheme();
   if (event.key === ACCENT_KEY) initializeAccent();
   if (event.key === MODE_KEY) initializeMode();
@@ -1861,7 +1928,7 @@ function _notasCtx() {
     notas: function() { return notas; },
     notaNueva: function() {
       var ahora = new Date().toISOString();
-      return { id: generateId(), title: "", body: "", listId: null, pinned: false, archived: false, createdAt: ahora, updatedAt: ahora };
+      return { id: (_NOTA_VENTANA && _NOTA_VENTANA.nueva) ? _NOTA_VENTANA.id : generateId(), title: "", body: "", listId: null, pinned: false, archived: false, createdAt: ahora, updatedAt: ahora };
     },
     /** Aplica cambios a una nota (o la crea), con la fecha de ahora. */
     guardar: function(nota, cambios) {
@@ -1869,6 +1936,7 @@ function _notasCtx() {
       var i = notas.findIndex(function(x) { return x.id === n.id; });
       if (i >= 0) notas[i] = n; else notas.unshift(n);
       saveNotas();
+      if (_NOTA_VENTANA) document.title = (n.title || t("notas.title")) + " — AnTrack";
       return n;
     },
     /** Borrar deja una lápida (ver notas/model.js). */
@@ -1911,8 +1979,11 @@ function _notasCtx() {
     toast: _showQuickToast,
     confirmar: modalConfirm,
     /** PC: la nota en la columna derecha, en lugar del detalle de tarea. */
+    /** PC: cada nota en su ventana (ver _abrirNotaEnVentana). */
+    abrirEnVentana: _abrirNotaEnVentana,
     panelNota: {
       abrir: function() {
+        if (_NOTA_VENTANA) return document.getElementById("nota-ventana");
         var wrap = _detailPanelEls.wrap, host = document.getElementById("nota-panel");
         if (!wrap || !host) return null;
         if (openDetailTaskId || openDetailHabitId) closeTaskDetail();
@@ -1922,6 +1993,7 @@ function _notasCtx() {
         return host;
       },
       cerrar: function(paraOtra) {
+        if (_NOTA_VENTANA) { if (!paraOtra) window.close(); return; }
         var host = document.getElementById("nota-panel");
         if (host) { host.innerHTML = ""; host.className = "nota-panel"; }
         if (paraOtra) return;
@@ -1929,7 +2001,8 @@ function _notasCtx() {
         if (wrap) wrap.classList.remove("task-detail-wrap--open", "task-detail-wrap--nota");
       },
     },
-    esMovil: _esMovil,
+    // La ventana de una nota es estrecha, pero no es el móvil.
+    esMovil: function() { return !_NOTA_VENTANA && _esMovil(); },
     repintar: function() { renderSidebar(); if (activeView === "notes") renderTasks(); },
   };
 }
