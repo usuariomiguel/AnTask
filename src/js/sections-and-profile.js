@@ -519,6 +519,7 @@ import { olvidarCuentaLocal } from "./cuenta/borrar.js";
      popup cerrado, popup bloqueado y dominio no autorizado. */
   window.antrackSignIn  = doSignIn;
   window.antrackSignOut = doSignOut;
+  window.antrackSignInPassword = doSignInPassword;
   [pfSigninBtn, document.getElementById("settings-signin-btn")].forEach(function(btn) {
     if (btn) btn.addEventListener("click", doSignIn);
   });

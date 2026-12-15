@@ -88,10 +88,34 @@ const STEPS = [
         '<tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Buscar en proyectos y tareas</td></tr>' +
         '<tr><td><kbd>Ctrl</kbd>+<kbd>⇧</kbd>+<kbd>Espacio</kbd></td><td>Captura rápida (al Inbox)</td></tr>' +
         '<tr><td><kbd>?</kbd></td><td>Ver todos los atajos</td></tr>' +
-      '</table>' +
-      '<p class="onb-cta-text">Pulsa <strong>Empezar</strong> y a por ello.</p>',
+      '</table>',
+  },
+  {
+    // Último paso: iniciar sesión, opcional. Sin cuenta la app funciona
+    // igual (todo se guarda en este dispositivo); con cuenta se sincroniza.
+    // Se salta si ya hay sesión (ver showOnboarding).
+    icon:    "cloud",
+    title:   "Guarda tus tareas",
+    login:   true,
+    bodyHTML:
+      '<p class="onb-lead">Inicia sesión y tendrás tus tareas, notas y hábitos en todos tus dispositivos.</p>' +
+      '<div class="onb-login">' +
+        '<button type="button" class="onb-try-btn onb-login-google" data-login="google">' +
+          '<i data-lucide="cloud"></i> Continuar con Google' +
+        '</button>' +
+        '<button type="button" class="onb-login-alt" data-login="password">' +
+          '<i data-lucide="lock"></i> Email y contraseña' +
+        '</button>' +
+      '</div>' +
+      '<p class="onb-muted">Es opcional: sin cuenta, todo se guarda en este dispositivo. Puedes hacerlo cuando quieras desde Ajustes.</p>',
   },
 ];
+
+/** ¿Hay ya una sesión iniciada? (entonces sobra el paso de la cuenta) */
+function _conSesion() {
+  try { return !!(window.AnsoSync && window.AnsoSync.getUser && window.AnsoSync.getUser()); }
+  catch (_) { return false; }
+}
 
 /** ¿Debería mostrarse el onboarding? (no se ha visto antes) */
 export function shouldShowOnboarding() {
@@ -184,7 +208,12 @@ export function showOnboarding(opts) {
   const isMobile = window.matchMedia("(max-width: 768px)").matches;
   // Sin modo simple desde dic-2026: los pasos completos también en el móvil.
   const simple   = false;
-  const activeSteps = isMobile ? STEPS.filter(function (s) { return !s.desktopOnly; }) : STEPS;
+  const conSesion = _conSesion();
+  const activeSteps = STEPS.filter(function (s) {
+    if (isMobile && s.desktopOnly) return false;
+    if (conSesion && s.login) return false;
+    return true;
+  });
   let currentStep  = 0;
   let lastDir       = 1;   // 1 = avanzando, -1 = retrocediendo (dirección de la animación)
   let typeTimer     = null;
@@ -225,7 +254,7 @@ export function showOnboarding(opts) {
         '<div class="onb-nav">' +
           (isFirst ? "" : '<button type="button" class="onb-prev">← Atrás</button>') +
           (step.requiresAction ? "" :
-            '<button type="button" class="onb-next">' + (isLast ? "Empezar" : "Siguiente →") + '</button>') +
+            '<button type="button" class="onb-next' + (step.login ? " onb-next--suave" : "") + '">' + (step.login ? "Ahora no" : isLast ? "Empezar" : "Siguiente →") + '</button>') +
         '</div>' +
       '</div>';
 
@@ -257,7 +286,23 @@ export function showOnboarding(opts) {
       currentStep--; lastDir = -1; render();
     });
 
-    if (skipBtn) skipBtn.addEventListener("click", finish);
+    // «Saltar» lleva al paso de la cuenta (si lo hay) en vez de cerrar:
+    // así quien se salta el tutorial también ve que puede sincronizar.
+    if (skipBtn) skipBtn.addEventListener("click", function () {
+      const iLogin = activeSteps.findIndex(function (s) { return s.login; });
+      if (iLogin > currentStep) { currentStep = iLogin; lastDir = 1; render(); }
+      else finish();
+    });
+
+    // Paso de la cuenta: se cierra el tutorial y se abre el login de
+    // verdad (el mismo que el de Ajustes, con sus mensajes de error).
+    box.querySelectorAll("[data-login]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const fn = btn.dataset.login === "google" ? window.antrackSignIn : window.antrackSignInPassword;
+        finish();
+        if (typeof fn === "function") fn();
+      });
+    });
 
     // Paso interactivo: abre la captura rápida DE VERDAD. El onboarding se
     // oculta mientras tanto (no se cierra — conserva el paso en el que iba)

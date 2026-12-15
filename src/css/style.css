@@ -17753,3 +17753,38 @@ body.hoy-arrastrando * {
     background-image: url("../img/papel-hoja-claro.png") !important;
   }
 }
+
+/* ── Paso final del tutorial: iniciar sesión (opcional) ─────── */
+.onb-login {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: var(--sp-4) 0 var(--sp-3);
+}
+.onb-login .onb-try-btn { margin-top: 0; }
+.onb-login-alt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border-subtle, rgba(127, 110, 80, 0.3));
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium, 500);
+  cursor: pointer;
+}
+.onb-login-alt:hover { background: var(--surface-hover, rgba(127, 110, 80, 0.08)); }
+.onb-login-alt .lucide { width: 16px; height: 16px; stroke-width: 2.2; }
+
+/* En el paso de la cuenta, «Ahora no» no compite con «Continuar con Google». */
+:root .onb-actions .onb-next.onb-next--suave {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 2px solid var(--border-default);
+  box-shadow: none;
+}
