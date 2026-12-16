@@ -7290,22 +7290,25 @@ function _renderHoyCalStrip() {
     var dotsHtml;
     var anilloHtml = "";
     var hab = modoHabitos && iso <= todayISO ? _hoyCalHabitosDelDia(iso) : null;
+    var habBarra = "";
     if (hab && hab.tocan > 0) {
-      // El mismo anillo por tramos que el progreso de la cabecera (dic-2026,
-      // los puntitos no se leían): un arco por hábito que tocaba ese día,
-      // relleno el de cada uno hecho. Por fuera del círculo del número,
-      // para no pisar el relleno del día elegido.
+      // Progreso de los hábitos de ese día sin agrandar la pieza (dic-2026:
+      // el anillo hacía las cajas más altas que en Tareas y en el mes
+      // desplegado no cabía). Una barrita en el hueco de los puntos: un
+      // tramo por hábito hasta 4; con más, los tramos quedan en rayitas y
+      // pasa a ser una barra continua que se llena con el porcentaje.
       var pct = Math.round(hab.hechos / hab.tocan * 100);
-      var R_CAL = 21.5, TRAZO_CAL = 3.2, C_CAL = 2 * Math.PI * R_CAL;
-      var dashCal = _segmentedRingDash(hab.tocan, hab.hechos, C_CAL, TRAZO_CAL, 2.6);
-      anilloHtml = '<svg class="hoy-cal-ring" viewBox="0 0 48 48" aria-hidden="true" data-hechos="' + hab.hechos + '" data-tocan="' + hab.tocan + '">' +
-        '<circle cx="24" cy="24" r="' + R_CAL + '" fill="none" class="hoy-cal-ring-track" stroke-width="' + TRAZO_CAL + '" stroke-linecap="round" stroke-dasharray="' + dashCal.track + '"></circle>' +
-        '<circle cx="24" cy="24" r="' + R_CAL + '" fill="none" class="hoy-cal-ring-bar" stroke-width="' + TRAZO_CAL + '" stroke-linecap="round" stroke-dasharray="' + dashCal.fill + '"></circle>' +
-      '</svg>';
+      var segs = "";
+      if (hab.tocan <= 4) {
+        for (var sg = 0; sg < hab.tocan; sg++) segs += '<span class="hoy-cal-hab-seg' + (sg < hab.hechos ? " hoy-cal-hab-seg--on" : "") + '"></span>';
+      } else {
+        segs = '<span class="hoy-cal-hab-seg hoy-cal-hab-seg--continua" style="--p:' + pct + '%"></span>';
+      }
+      habBarra = '<span class="hoy-cal-dots hoy-cal-hab" aria-hidden="true" data-hechos="' + hab.hechos + '" data-tocan="' + hab.tocan + '">' + segs + '</span>';
       if (pct === 100) cls.push("hoy-cal-day--completo");
     }
     if (modoHabitos) {
-      dotsHtml = '<span class="hoy-cal-dots"><span class="hoy-cal-dot hoy-cal-dot--off"></span></span>';
+      dotsHtml = habBarra || '<span class="hoy-cal-dots"><span class="hoy-cal-dot hoy-cal-dot--off"></span></span>';
     } else if (n > 0) {
       dotsHtml = '<span class="hoy-cal-dots">' +
         ('<span class="hoy-cal-dot' + (vencido ? " hoy-cal-dot--vencido" : "") + '"></span>').repeat(n) +

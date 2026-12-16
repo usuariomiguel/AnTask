@@ -113,16 +113,15 @@ test("en Hábitos el calendario marca la parte hecha de cada día", async ({ pag
   page.on("pageerror", (e) => errores.push(e.message));
   await cargaHabitos(page);
   await expect(page.locator("#hoy-cal-strip")).toBeVisible();
-  // Anteayer, los dos: día completo. Ayer, uno de dos: el anillo por tramos
-  // de la cabecera (v2.85.0), con uno de sus dos arcos relleno.
+  // Anteayer, los dos: día completo. Ayer, uno de dos: la barrita bajo el
+  // número (v2.86.0), con uno de sus dos tramos relleno.
   await expect(page.locator(`[data-cal-day="${iso(-2)}"]`)).toHaveClass(/hoy-cal-day--completo/);
-  const anillo = page.locator(`[data-cal-day="${iso(-1)}"] .hoy-cal-ring`);
-  await expect(anillo.locator(".hoy-cal-ring-bar")).toHaveCount(1);
-  await expect(anillo).toHaveAttribute("data-hechos", "1");
-  await expect(anillo).toHaveAttribute("data-tocan", "2");
+  const barra = page.locator(`[data-cal-day="${iso(-1)}"] .hoy-cal-hab`);
+  await expect(barra.locator(".hoy-cal-hab-seg")).toHaveCount(2);
+  await expect(barra.locator(".hoy-cal-hab-seg--on")).toHaveCount(1);
   expect(await page.locator(`[data-cal-day="${iso(-1)}"]`).getAttribute("aria-label")).toContain("1 de 2 hábitos");
   // Los días por venir no llevan anillo.
-  expect(await page.locator(`[data-cal-day="${iso(1)}"] .hoy-cal-ring`).count()).toBe(0);
+  expect(await page.locator(`[data-cal-day="${iso(1)}"] .hoy-cal-hab`).count()).toBe(0);
   expect(errores).toEqual([]);
 });
 
@@ -152,7 +151,7 @@ test("en Hábitos, la casilla de un día pasado deja apuntar lo que se hizo", as
   await expect(page.locator(".hsem-anadir")).toBeVisible();
 });
 
-test("con muchos hábitos el anillo sigue siendo de 10 puntos", async ({ page }) => {
+test("con más de 4 hábitos la barrita pasa a ser continua", async ({ page }) => {
   await page.goto("/");
   await page.evaluate((ayer) => {
     localStorage.clear();
@@ -168,8 +167,7 @@ test("con muchos hábitos el anillo sigue siendo de 10 puntos", async ({ page })
   await page.locator("[data-hoy-tab='habits']").click();
   await page.waitForTimeout(400);
   const dia = page.locator(`[data-cal-day="${iso(-1)}"]`);
-  // 3 de 9 → nueve arcos, tres rellenos (tres tramos en el trazo).
-  await expect(dia.locator(".hoy-cal-ring")).toHaveAttribute("data-tocan", "9");
-  const fill = await dia.locator(".hoy-cal-ring-bar").getAttribute("stroke-dasharray");
-  expect(fill.split(" ").length).toBe(6);
+  // 3 de 9 → una sola barra al 33 %.
+  await expect(dia.locator(".hoy-cal-hab")).toHaveAttribute("data-tocan", "9");
+  await expect(dia.locator(".hoy-cal-hab-seg--continua")).toHaveAttribute("style", "--p:33%");
 });
