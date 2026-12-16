@@ -55,6 +55,7 @@ import {
   addDays,
 } from "./habits/model.js";
 import { openHabitsHistory } from "./habits/render-history.js";
+import { showHabitCapture, etiquetaFrecuencia } from "./ui/habit-capture.js";
 import { sugerenciasPara } from "./utils/title-hints.js";
 import {
   loadProjects,
@@ -7369,12 +7370,14 @@ function _renderHoyCalStrip() {
         _hoyCalViewISO = _hoyCalAddDays(viewISO, paso * 7);
       }
       _renderHoyCalStrip();
+      if (_hoyTab === "habits") renderTasks();
     });
   });
   var volverBtn = host.querySelector("[data-cal-today]");
   if (volverBtn) volverBtn.addEventListener("click", function() {
     _hoyCalViewISO = todayISO;
     _renderHoyCalStrip();
+    if (_hoyTab === "habits") renderTasks();
   });
   var toggleBtn = host.querySelector("[data-cal-toggle]");
   if (toggleBtn) toggleBtn.addEventListener("click", function() {
@@ -7571,6 +7574,13 @@ function renderTodayView() {
   // Lo mismo en la solapa de Hábitos: los que tocaban ese día, marcables
   // si ya pasó (para apuntar uno que se olvidó) y bloqueados si aún no ha
   // llegado.
+  // Móvil, solapa Hábitos: la semana a la vista (maqueta habitos-semana),
+  // con o sin un día elegido en la tira.
+  if (isSimpleMobile() && _hoyTab === "habits") {
+    _renderHabitosSemana(today);
+    return;
+  }
+
   if (isSimpleMobile() && _hoySelectedDate && _hoyTab === "habits") {
     var diaH = _hoySelectedDate;
     var futuroH = diaH > today;
@@ -8321,6 +8331,151 @@ function _renderHabitItem(habit, todayISO, noTocaHoy, futuro) {
   });
 
   return li;
+}
+
+// ── Hábitos: la semana a la vista (móvil, dic-2026) ──
+// Maqueta docs/disenos/hormiga/habitos-semana.html. Cada hábito con sus
+// siete casillas grandes, una por día de la semana de la tira de arriba
+// (que hace de cabecera de las columnas): hecha, en oliva con el tick de
+// la app; hoy, con filete; tocaba y no se hizo, pieza de papel; no tocaba,
+// tachada; por llegar, solo el contorno.
+
+var HSEM_TICK = '<svg class="hsem-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 12.8c1.1.6 2.4 2 3.6 3.6.6.8 1.1 1.3 1.5 1.1.4-.2 1-1.2 1.8-2.6C13 11.2 16.2 6.9 20.6 4.4"/></svg>';
+
+/** Número de semana ISO (lunes a domingo; la 1 es la del primer jueves). */
+function _semanaISO(iso) {
+  var d = new Date(iso + "T00:00");
+  d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+  var ene4 = new Date(d.getFullYear(), 0, 4);
+  return 1 + Math.round(((d - ene4) / 864e5 - 3 + ((ene4.getDay() + 6) % 7)) / 7);
+}
+
+/** Lunes de la semana que enseña la tira (la del día elegido si está desplegada). */
+function _hsemLunes(today) {
+  return _hoyCalMondayOf(_hoyCalExpanded ? (_hoySelectedDate || today) : (_hoyCalViewISO || today));
+}
+
+function _renderHabitosSemana(today) {
+  var lunes = _hsemLunes(today);
+  var dias = [];
+  for (var i = 0; i < 7; i++) dias.push(_hoyCalAddDays(lunes, i));
+  var locale = getLang() === "en" ? "en-GB" : "es-ES";
+  var activos = habits.filter(function(h) { return !h.archived; });
+
+  var li = document.createElement("li");
+  li.className = "hoy-section hoy-section--habits hoy-section--headless hsem";
+  li.dataset.seccion = "habits|semana";
+
+  // «Esta semana · 14–20 dic» y «SEMANA 51».
+  var dIni = new Date(dias[0] + "T00:00"), dFin = new Date(dias[6] + "T00:00");
+  var rango = dIni.getMonth() === dFin.getMonth()
+    ? dIni.getDate() + "–" + dFin.toLocaleDateString(locale, { day: "numeric", month: "short" })
+    : dIni.toLocaleDateString(locale, { day: "numeric", month: "short" }) + " – " + dFin.toLocaleDateString(locale, { day: "numeric", month: "short" });
+  rango = rango.replace(/\./g, "");
+  var estaSemana = lunes === _hoyCalMondayOf(today);
+  var nSemana = _semanaISO(lunes);
+  var cab = document.createElement("div");
+  cab.className = "hsem-cab";
+  cab.innerHTML = '<h3>' + escHtml(estaSemana ? t("hsem.this_week") : t("hsem.week")) +
+    ' <span>· ' + escHtml(rango) + '</span></h3>' +
+    '<span class="hsem-num">' + escHtml(t("hsem.week_n").replace("{n}", String(nSemana))) + '</span>';
+  li.appendChild(cab);
+
+  var hormiga = document.querySelector(".capture-bar-hormiga");
+  var hormigaHTML = hormiga ? hormiga.outerHTML.replace('class="capture-bar-hormiga"', 'class="hsem-hormiga"') : "";
+
+  var lista = document.createElement("div");
+  lista.className = "hsem-lista";
+  activos.forEach(function(h) {
+    var fila = document.createElement("div");
+    fila.className = "hsem-habito" + (openDetailHabitId === h.id ? " detail-open" : "");
+    fila.dataset.habitId = h.id;
+
+    var tocaban = 0, hechos = 0;
+    var casillas = dias.map(function(iso) {
+      var toca = isDueOn(h, iso), hecho = isDoneOn(h, iso);
+      var futuro = iso > today, esHoy = iso === today;
+      if (toca && iso <= today) { tocaban++; if (hecho) hechos++; }
+      var etiqueta = capitalizeFirst(new Date(iso + "T00:00").toLocaleDateString(locale, { weekday: "long", day: "numeric" }));
+      if (hecho) {
+        return '<button type="button" class="hsem-c hsem-c--hecho' + (esHoy ? " hsem-c--hoy" : "") + '" data-dia="' + iso + '" aria-pressed="true" aria-label="' + escHtml(etiqueta + " · " + t("hsem.done")) + '">' + HSEM_TICK + '</button>';
+      }
+      if (!toca) return '<span class="hsem-c hsem-c--libre" title="' + escHtml(t("habits.not_due")) + '"></span>';
+      if (futuro) return '<span class="hsem-c hsem-c--futuro" title="' + escHtml(t("hoy.habit_future")) + '"></span>';
+      return '<button type="button" class="hsem-c hsem-c--falta' + (esHoy ? " hsem-c--hoy" : "") + '" data-dia="' + iso + '" aria-pressed="false" aria-label="' + escHtml(etiqueta + " · " + t("hsem.not_done")) + '"></button>';
+    }).join("");
+
+    var sub = h.schedule === "everyN" && h.everyNDays > 1 ? etiquetaFrecuencia(h.everyNDays) : "";
+    var racha = computeStreak(h, today);
+    fila.innerHTML =
+      '<div class="hsem-h-cab">' +
+        '<button type="button" class="hsem-nom">' + escHtml(h.name) + (sub ? '<small>' + escHtml(sub) + '</small>' : "") + '</button>' +
+        (racha >= 2 ? '<span class="hsem-racha" title="' + escHtml(t("hist.streak")) + '">' + hormigaHTML + racha + '</span>' : "") +
+        '<span class="hsem-cuenta"><b>' + hechos + '</b>/' + tocaban + '</span>' +
+      '</div>' +
+      '<div class="hsem-grid">' + casillas + '</div>';
+
+    fila.querySelector(".hsem-nom").addEventListener("click", function() { _abrirHojaHabito(h); });
+    fila.querySelectorAll("[data-dia]").forEach(function(b) {
+      b.addEventListener("click", function() {
+        var iso = b.dataset.dia;
+        var hecho = !isDoneOn(h, iso);
+        setDoneOn(h, iso, hecho);
+        _registrarHabito(h, iso, hecho);
+        saveHabits();
+        renderTasks();
+        renderSidebar();
+        if (hecho) {
+          var nueva = taskList.querySelector('.hsem-habito[data-habit-id="' + h.id + '"] [data-dia="' + iso + '"]');
+          if (nueva && !_sinAnimarFilas()) nueva.classList.add("hsem-c--pop");
+        }
+      });
+    });
+    lista.appendChild(fila);
+  });
+  li.appendChild(lista);
+
+  var anadir = document.createElement("button");
+  anadir.type = "button";
+  anadir.className = "hsem-anadir";
+  anadir.innerHTML = '<i data-lucide="plus"></i><span>' + escHtml(t("hoy.habit_name_ph")) + '</span>';
+  anadir.addEventListener("click", _abrirCapturaHabito);
+  li.appendChild(anadir);
+
+  var nota = document.createElement("button");
+  nota.type = "button";
+  nota.className = "hsem-nota";
+  nota.innerHTML = '<i data-lucide="notebook-pen"></i><span>' + escHtml(t("hsem.note")) + '</span>';
+  nota.addEventListener("click", function() { _abrirNotaSemana(lunes, nSemana, rango); });
+  li.appendChild(nota);
+
+  taskList.appendChild(li);
+  if (window.lucide) lucide.createIcons();
+}
+
+/** «Añadir un hábito…»: la captura rápida con los atajos de hábito. */
+function _abrirCapturaHabito() {
+  showHabitCapture({
+    onCreate: function(d) {
+      habits.push(sanitizeHabit({
+        name: d.name,
+        schedule: d.everyNDays > 1 ? "everyN" : "daily",
+        everyNDays: d.everyNDays > 1 ? d.everyNDays : null,
+      }));
+      saveHabits();
+      renderTasks();
+      renderSidebar();
+    },
+  });
+}
+
+/** «¿Qué tal tu semana?»: la nota de esa semana; si no existe, se crea. */
+function _abrirNotaSemana(lunes, nSemana, rango) {
+  var titulo = t("hsem.note_title").replace("{n}", String(nSemana)).replace("{r}", rango) + " · " + lunes.slice(0, 4);
+  var nota = notas.find(function(n) { return !n.deleted && n.title === titulo; });
+  var ctx = _notasCtx();
+  if (!nota) nota = ctx.guardar(ctx.notaNueva(), { title: titulo });
+  abrirNota(nota, ctx);
 }
 
 /** Alta rápida de hábito. Espejo de `_hoyQuickAddEl`, ver la nota del maxlength. */

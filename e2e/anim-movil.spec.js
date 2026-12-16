@@ -42,5 +42,6 @@ test("las pestañas de Hoy cambian a Hábitos", async ({ page }) => {
   await expect(page.locator(".hoy-tabs-indicador")).toBeHidden();
   await page.locator("[data-hoy-tab='habits']").tap();
   await expect(page.locator("[data-hoy-tab='habits']")).toHaveClass(/hoy-tab--active/);
-  await expect(page.locator(".today-item--habit", { hasText: "Leer 20 minutos" })).toBeVisible();
+  // La semana a la vista (v2.84.0): una fila de casillas por hábito.
+  await expect(page.locator(".hsem-habito", { hasText: "Leer 20 minutos" })).toBeVisible();
 });

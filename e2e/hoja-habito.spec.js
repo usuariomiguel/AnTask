@@ -28,7 +28,7 @@ test.describe("móvil", () => {
     const errores = []; page.on("pageerror", (e) => errores.push(e.message));
     await carga(page);
     await page.locator("[data-hoy-tab='habits']").tap(); await page.waitForTimeout(400);
-    await page.locator(".today-item--habit", { hasText: "Leer" }).locator(".today-text").tap();
+    await page.locator(".hsem-habito", { hasText: "Leer" }).locator(".hsem-nom").tap();
     const hoja = page.locator(".hoja-habito");
     await expect(hoja).toBeVisible();
     await expect(page.locator(".ctx-menu")).toHaveCount(0);
@@ -50,7 +50,7 @@ test.describe("móvil", () => {
   test("eliminar desde la hoja pide confirmación", async ({ page }) => {
     await carga(page);
     await page.locator("[data-hoy-tab='habits']").tap(); await page.waitForTimeout(400);
-    await page.locator(".today-item--habit", { hasText: "Leer" }).locator(".today-text").tap();
+    await page.locator(".hsem-habito", { hasText: "Leer" }).locator(".hsem-nom").tap();
     await page.locator(".hoja-accion[data-accion='eliminar']").tap();
     await page.locator(".modal-btn-danger").tap();
     await page.waitForTimeout(400);

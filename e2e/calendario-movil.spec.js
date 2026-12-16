@@ -123,29 +123,30 @@ test("en Hábitos el calendario marca la parte hecha de cada día", async ({ pag
   expect(errores).toEqual([]);
 });
 
-test("en Hábitos, elegir un día pasado deja apuntar lo que se hizo", async ({ page }) => {
+// Desde v2.84.0 la solapa enseña la semana entera: cada día de cada hábito
+// es una casilla, y un día pasado se marca tocando la suya.
+test("en Hábitos, la casilla de un día pasado deja apuntar lo que se hizo", async ({ page }) => {
   await cargaHabitos(page);
   await page.locator(`[data-cal-day="${iso(-1)}"]`).click();
   await page.waitForTimeout(400);
-  const correr = page.locator(".today-item--habit", { hasText: "Correr" });
+  const correr = page.locator(".hsem-habito", { hasText: "Correr" });
   await expect(correr).toBeVisible();
-  await expect(page.locator(".hoy-section--habits .hoy-section-count")).toHaveText("1/2");
-  await correr.locator("input[type='checkbox']").check({ force: true });
+  await correr.locator(`[data-dia="${iso(-1)}"]`).click();
   await page.waitForTimeout(400);
   const log = await page.evaluate(() => JSON.parse(localStorage.getItem("antrack-habits"))[1].log);
   expect(Object.keys(log)).toContain(iso(-1));
   await expect(page.locator(`[data-cal-day="${iso(-1)}"]`)).toHaveClass(/hoy-cal-day--completo/);
 
-  // Un día que aún no ha llegado: se ven, pero no se marcan.
-  await page.locator(`[data-cal-day="${iso(1)}"]`).click();
-  await page.waitForTimeout(400);
-  await expect(page.locator(".today-item--habit input[type='checkbox']").first()).toBeDisabled();
+  await expect(page.locator(".hsem-habito", { hasText: "Correr" }).locator(`[data-dia="${iso(-1)}"]`)).toHaveClass(/hsem-c--hecho/);
 
-  // Tocar hoy vuelve a la lista normal.
+  // Un día que aún no ha llegado no tiene casilla que tocar.
+  expect(await page.locator(`.hsem-habito [data-dia="${iso(1)}"]`).count()).toBe(0);
+
+  // Tocar hoy deja de elegir día; la semana sigue con su «Añadir».
   await page.locator(`[data-cal-day="${iso(0)}"]`).click();
   await page.waitForTimeout(400);
   await expect(page.locator(`[data-cal-day="${iso(0)}"]`)).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator(".hoy-quickadd--habit")).toBeVisible();
+  await expect(page.locator(".hsem-anadir")).toBeVisible();
 });
 
 test("con muchos hábitos el anillo sigue siendo de 10 puntos", async ({ page }) => {
