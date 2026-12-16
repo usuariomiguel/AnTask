@@ -6,9 +6,9 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true
 const iso = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 
 /** Arrastra con el dedo desde el asa de la hoja `dy` px en `pasos` pasos de `ms`. */
-async function arrastrar(page, dy, pasos, ms) {
-  await page.evaluate(async ([dy, pasos, ms]) => {
-    const hoja = document.querySelector(".hoja-tarea");
+async function arrastrar(page, dy, pasos, ms, sel = ".hoja-tarea") {
+  await page.evaluate(async ([dy, pasos, ms, sel]) => {
+    const hoja = document.querySelector(sel);
     const asa = hoja.querySelector(".modal-sheet-grip") || hoja;
     const r = asa.getBoundingClientRect();
     const x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -23,7 +23,7 @@ async function arrastrar(page, dy, pasos, ms) {
       lanzar("touchmove", y + (dy * i) / pasos);
     }
     lanzar("touchend", y + dy);
-  }, [dy, pasos, ms]);
+  }, [dy, pasos, ms, sel]);
 }
 
 test("deslizar hacia abajo cierra la hoja de tarea; un tirón corto no", async ({ page }) => {
@@ -57,5 +57,36 @@ test("deslizar hacia abajo cierra la hoja de tarea; un tirón corto no", async (
   // Largo: se cierra.
   await arrastrar(page, 260, 12, 16);
   await expect(page.locator(".hoja-tarea")).toHaveCount(0, { timeout: 3000 });
+  expect(errores).toEqual([]);
+});
+
+test("deslizar hacia abajo cierra la nota y guarda lo escrito", async ({ page }) => {
+  const errores = [];
+  page.on("pageerror", (e) => errores.push(e.message));
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem("antrack_consent", "essential");
+    localStorage.setItem("antrack-onboarded", "1"); localStorage.setItem("antrack-novedades", "2026-12-ventanas");
+    localStorage.setItem("antrack_lang", "es");
+    localStorage.setItem("antrack_swipe_hinted", "1");
+    const ahora = new Date().toISOString();
+    localStorage.setItem("antrack-notas", JSON.stringify([{ id: "n1", title: "Compra", body: "", listId: null, pinned: false, archived: false, createdAt: ahora, updatedAt: ahora }]));
+  });
+  await page.goto("/");
+  await page.locator(".mobile-bottom-btn", { hasText: "Notas" }).tap();
+  await page.locator('.nota-tarjeta[data-nota-id="n1"]').tap();
+  const hoja = page.locator(".modal-sheet.nota-editor");
+  await expect(hoja).toBeVisible();
+  await page.locator(".nota-editor .nota-ed-titulo").fill("Compra del finde");
+  await page.waitForTimeout(400);
+
+  await arrastrar(page, 50, 10, 40, ".modal-sheet.nota-editor");
+  await page.waitForTimeout(500);
+  await expect(hoja).toBeVisible();
+
+  await arrastrar(page, 260, 12, 16, ".modal-sheet.nota-editor");
+  await expect(page.locator(".modal-sheet.nota-editor")).toHaveCount(0, { timeout: 3000 });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("antrack-notas"))[0].title)).toBe("Compra del finde");
   expect(errores).toEqual([]);
 });

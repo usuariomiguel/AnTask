@@ -8,7 +8,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { createModalBase, closeModal } from "../ui/modal.js";
-import { createSheetBase, closeSheet, sheetPick } from "../ui/sheet.js";
+import { createSheetBase, closeSheet, sheetPick, deslizarParaCerrar } from "../ui/sheet.js";
 
 const RE_CASILLA = /^- \[( |x|X)\] (.*?)(?:\s\{t:([\w-]+)\})?\s*$/;
 
@@ -386,6 +386,8 @@ export function abrirNota(nota, ctx) {
   }
   cerrarActual = cerrar;
   if (overlay) overlay._cancel = function () { cerrar(); };
+  // Móvil: deslizar la hoja hacia abajo la cierra (y guarda), como tocar fuera.
+  if (movil) deslizarParaCerrar(caja, function () { cerrar(); });
   // En el panel no hay velo: Esc lo cierra desde dentro.
   function alEsc(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); cerrar(); } }
   if (panel) caja.addEventListener("keydown", alEsc, sig);
