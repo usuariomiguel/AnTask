@@ -454,12 +454,12 @@ export const es = {
 
   // ── Captura rápida ────────────────────────────────────────
   "novedades.eyebrow":        "Novedades",
-  "novedades.title":          "Cada nota, su ventana",
-  "novedades.ventana":        "Notas como una app aparte.|En el ordenador, cada nota se abre en su propia ventana: muévela, cámbiale el tamaño y déjala al lado de lo que estés haciendo.",
-  "novedades.al_dia":         "Siempre al día.|Lo que escribes en la ventana de una nota se ve al momento en AnTrack. Si ya estaba abierta, se trae al frente.",
-  "novedades.movil":          "El móvil, de lado a lado.|La hoja de tareas ocupa todo el ancho, y los días y los botones son del mismo papel.",
+  "novedades.title":          "Hábitos con la semana a la vista",
+  "novedades.semana":         "La semana entera.|En el móvil, cada hábito tiene sus siete casillas: toca la de cualquier día para marcarlo, también si se te olvidó ayer.",
+  "novedades.veces":          "Varias veces al día.|Escribe «Beber agua 8 veces» y la casilla se va llenando con cada toque. Mantén pulsado para quitar una.",
+  "novedades.estadisticas":   "Estadísticas a juego.|Las rachas llevan la hormiga, el calendario marca lo hecho con una barrita y cada hábito enseña sus dos últimas semanas.",
   "novedades.ok":             "Entendido",
-  "novedades.see_notes":      "Ver Notas",
+  "novedades.see":            "Ver hábitos",
   "notas.title":              "Notas",
   "notas.window_gone":        "Esta nota ya no existe. Puedes cerrar la ventana.",
   "notas.sub":                "Lo que no es tarea, pero no quieres olvidar",

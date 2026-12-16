@@ -12,7 +12,7 @@
 import { NOVEDADES_KEY } from "../state/keys.js";
 
 /** Tanda de novedades actual. */
-export const NOVEDADES_ID = "2026-12-ventanas";
+export const NOVEDADES_ID = "2026-12-habitos";
 
 /** ¿Ya se vio esta tanda en este dispositivo? */
 export function novedadesVistas() {
@@ -26,7 +26,7 @@ export function marcarNovedadesVistas() {
 
 /**
  * Enseña la tarjeta.
- * @param {{t: (k: string) => string, escHtml: (s: string) => string, onVerNotas: () => void}} ctx
+ * @param {{t: (k: string) => string, escHtml: (s: string) => string, onVer: () => void}} ctx
  */
 export function mostrarNovedades(ctx) {
   if (novedadesVistas() || document.getElementById("novedades")) return;
@@ -35,9 +35,9 @@ export function mostrarNovedades(ctx) {
   if (navigator.webdriver) return;
   const t = ctx.t, esc = ctx.escHtml;
   const items = [
-    ["app-window", "novedades.ventana"],
-    ["notebook-pen", "novedades.al_dia"],
-    ["smartphone", "novedades.movil"],
+    ["calendar-check", "novedades.semana"],
+    ["hash", "novedades.veces"],
+    ["chart-column", "novedades.estadisticas"],
   ];
   const hormiga = document.querySelector(".capture-bar-hormiga");
   const el = document.createElement("section");
@@ -59,7 +59,7 @@ export function mostrarNovedades(ctx) {
     }).join("") + "</ul>" +
     '<div class="novedades-pie">' +
       '<button type="button" class="novedades-btn novedades-btn--sec" data-nov="ok">' + esc(t("novedades.ok")) + "</button>" +
-      '<button type="button" class="novedades-btn" data-nov="notas"><i data-lucide="arrow-right"></i>' + esc(t("novedades.see_notes")) + "</button>" +
+      '<button type="button" class="novedades-btn" data-nov="ver"><i data-lucide="arrow-right"></i>' + esc(t("novedades.see")) + "</button>" +
     "</div>";
   document.body.appendChild(el);
   if (window.lucide) window.lucide.createIcons({ nodes: [el] });
@@ -85,6 +85,6 @@ export function mostrarNovedades(ctx) {
     const b = e.target.closest("[data-nov]");
     if (!b) return;
     cerrar();
-    if (b.dataset.nov === "notas") ctx.onVerNotas();
+    if (b.dataset.nov === "ver") ctx.onVer();
   });
 }

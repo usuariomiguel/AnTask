@@ -452,12 +452,12 @@ export const en = {
 
   // ── Quick capture ─────────────────────────────────────────
   "novedades.eyebrow":        "What's new",
-  "novedades.title":          "Every note, its own window",
-  "novedades.ventana":        "Notes like a separate app.|On desktop, each note opens in its own window: move it, resize it and keep it next to whatever you're doing.",
-  "novedades.al_dia":         "Always in sync.|What you type in a note's window shows up in AnTrack right away. If it's already open, it comes to the front.",
-  "novedades.movil":          "Mobile, edge to edge.|The task sheet spans the full width, and the days and buttons are made of the same paper.",
+  "novedades.title":          "Habits with the whole week in view",
+  "novedades.semana":         "The whole week.|On mobile, every habit gets its seven boxes: tap any day to tick it, even if you forgot yesterday.",
+  "novedades.veces":          "Several times a day.|Type «Drink water 8 times» and the box fills up with each tap. Press and hold to take one off.",
+  "novedades.estadisticas":   "Matching stats.|Streaks get the ant, the calendar shows what's done with a little bar and each habit shows its last two weeks.",
   "novedades.ok":             "Got it",
-  "novedades.see_notes":      "See Notes",
+  "novedades.see":            "See habits",
   "notas.title":              "Notes",
   "notas.window_gone":        "This note no longer exists. You can close this window.",
   "notas.sub":                "What isn't a task, but you don't want to forget",

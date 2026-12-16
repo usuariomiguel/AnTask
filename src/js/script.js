@@ -547,7 +547,13 @@ function _hayVentanaAbierta() {
     mostrarNovedades({
       t: t,
       escHtml: escHtml,
-      onVerNotas: function() { activateNotesView(); },
+      // «Ver hábitos»: en el móvil, Hoy en la solapa Hábitos; en el PC, su vista.
+      onVer: function() {
+        if (!_esMovil()) { activateHabitsView(); return; }
+        activateTodayView();
+        var tab = document.querySelector("[data-hoy-tab='habits']");
+        if (tab && _hoyTab !== "habits") tab.click();
+      },
     });
   }
   setTimeout(probar, 1600);
