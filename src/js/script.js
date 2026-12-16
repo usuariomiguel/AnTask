@@ -1371,7 +1371,9 @@ function _syncListSearchVisibility() {
  * Móvil: las pestañas (Todas/Pendientes/Hechas y Notas/Archivadas, que viven
  * en #list-filter-row, y Tareas/Hábitos en #hoy-tabs) van DENTRO de la caja
  * de la lista, arriba, como pestañas subrayadas (ver «PESTAÑAS SUBRAYADAS»
- * en style.css). En el PC vuelven a su sitio de siempre, encima de la caja.
+ * en style.css). Tareas/Hábitos, desde dic-2026, encima de la caja, como
+ * pastillas sobre el kraft (ver «TAREAS | HÁBITOS EN PASTILLAS»). En el PC
+ * vuelven a su sitio de siempre, encima de la caja.
  */
 function _colocarPestanasMovil() {
   var caja = document.querySelector(".task-list-scroll");
@@ -1380,7 +1382,9 @@ function _colocarPestanasMovil() {
   if (!caja || !taskList || !fila || !tabs || !tasksPanel) return;
   if (_esMovil()) {
     if (fila.parentElement !== caja) caja.insertBefore(fila, taskList);
-    if (tabs.parentElement !== caja) caja.insertBefore(tabs, taskList);
+    // Tareas | Hábitos va fuera de la caja, sobre el kraft, como pastillas
+    // (dic-2026); los filtros de las listas siguen dentro.
+    if (tabs.parentElement !== tasksPanel || tabs.nextElementSibling !== caja) tasksPanel.insertBefore(tabs, caja);
   } else {
     var chips = document.getElementById("list-chips");
     if (fila.parentElement !== tasksPanel) tasksPanel.insertBefore(fila, chips || caja);

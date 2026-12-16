@@ -17874,3 +17874,87 @@ html.nota-ventana #nota-ventana {
 html.nota-ventana #nota-ventana .nota-ed-titulo {
   font-size: 26px;
 }
+
+/* ─── MÓVIL: TAREAS | HÁBITOS EN PASTILLAS (dic-2026) ──────────
+   Fuera de la hoja, sobre el kraft (lo coloca _colocarPestanasMovil):
+   dos pastillas que se ciñen a su texto, la elegida rellena de oliva y la
+   otra, pieza del mismo papel que la hoja. El informe de hábitos, botón
+   redondo a la derecha. */
+@media (max-width: 768px) {
+  html .tasks-panel > #hoy-tabs:not([hidden]) {
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: auto !important;
+    margin: 2px 16px 12px !important;
+    padding: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html .tasks-panel > #hoy-tabs::before,
+  html .tasks-panel > #hoy-tabs .hoy-tabs-glider {
+    display: none !important;
+  }
+
+  html .tasks-panel > #hoy-tabs .hoy-tab {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    height: 34px;
+    padding: 0 14px !important;
+    gap: 6px;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background-color: var(--hoja-color) !important;
+    background-image: var(--hoja-textura) !important;
+    background-size: 260px 260px !important;
+    box-shadow: var(--cal-relieve) !important;
+    color: var(--text-primary) !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+  }
+
+  html .tasks-panel > #hoy-tabs .hoy-tab.hoy-tab--active {
+    background: var(--c-primary-500) !important;
+    box-shadow: var(--pieza-elegida) !important;
+    color: var(--accent-on) !important;
+  }
+
+  html .tasks-panel > #hoy-tabs .hoy-tab::after {
+    display: none !important;
+  }
+
+  html .tasks-panel > #hoy-tabs .hoy-tab .hoy-tab-count {
+    padding: 0 !important;
+    background: none !important;
+    color: var(--text-secondary) !important;
+    font-family: var(--font-sans) !important;
+    font-size: 12px !important;
+  }
+
+  html .tasks-panel > #hoy-tabs .hoy-tab.hoy-tab--active .hoy-tab-count {
+    color: var(--accent-on) !important;
+    opacity: 0.85;
+  }
+
+  html .tasks-panel > #hoy-tabs .hoy-tabs-hist:not([hidden]) {
+    margin-left: auto;
+    width: 34px;
+    height: 34px;
+    background-color: var(--hoja-color) !important;
+    background-image: var(--hoja-textura) !important;
+    background-size: 260px 260px !important;
+    box-shadow: var(--cal-relieve) !important;
+    color: var(--text-primary) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Sin las pestañas dentro, la lista de Hoy necesita su propio aire arriba. */
+  html .tasks-panel > #hoy-tabs:not([hidden]) + .task-list-scroll {
+    padding-top: 14px !important;
+  }
+}

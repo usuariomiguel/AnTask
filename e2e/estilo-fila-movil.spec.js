@@ -81,7 +81,10 @@ test("en «Limpio», Hoy también va plano: conmutador y campo de añadir", asyn
   // Pestañas y calendario sin fondo propio (v2.44.9 y v2.60.0).
   expect(await fondo(".hoy-tabs")).toBe("rgba(0, 0, 0, 0)");
   expect(await fondo(".hoy-cal-strip")).toBe("rgba(0, 0, 0, 0)");
-  expect(await fondo(".hoy-tab:not(.hoy-tab--active)")).toBe("rgba(0, 0, 0, 0)");
+  // Tareas | Hábitos (dic-2026): pastillas sobre el kraft; la sin elegir es
+  // una pieza de papel con relieve, como los botones redondos.
+  expect(await fondo(".hoy-tab:not(.hoy-tab--active)")).not.toBe("rgba(0, 0, 0, 0)");
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector(".hoy-tab:not(.hoy-tab--active)")).boxShadow)).toContain("inset");
   expect(await fondo(".hoy-quickadd")).toBe("rgba(0, 0, 0, 0)");
 });
 
