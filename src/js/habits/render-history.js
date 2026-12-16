@@ -156,9 +156,11 @@ function resumenHTML(habits, todayISO) {
 
   return (
     '<div class="hist-tiles" role="group" aria-label="' + escHtml(frase) + '">' +
+      // Cumplimiento a lo ancho, con lo completado debajo de la barra (dic-2026:
+      // «Completados» como tarjeta aparte era una estadística de más).
       tarjeta("hist-tile--pct", pct + "%", t("hist.tile_pct"),
-        '<span class="hist-tile-barra" aria-hidden="true"><span style="width:' + pct + '%"></span></span>') +
-      tarjeta("", done + '<small>/' + due + "</small>", t("hist.tile_done")) +
+        '<span class="hist-tile-barra" aria-hidden="true"><span style="width:' + pct + '%"></span></span>' +
+        '<span class="hist-tile-sub">' + escHtml(t("hist.summary").replace("{done}", String(done)).replace("{total}", String(due))) + "</span>") +
       tarjeta("", String(perfectos), t("hist.tile_perfect")) +
       tarjeta("hist-tile--racha", hormigaHTML() + mejor, t("hist.tile_best")) +
     "</div>"

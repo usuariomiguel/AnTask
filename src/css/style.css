@@ -18298,3 +18298,10 @@ html .hist-modal .hist-list { gap: 10px; padding: 2px 2px 8px; }
 @media (min-width: 769px) {
   .hist-sem { max-width: 390px; }
 }
+
+/* Resumen de estadísticas: Cumplimiento a todo el ancho, con lo
+   completado debajo de la barra; debajo, días perfectos y mejor racha. */
+html .hist-modal .hist-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html .hist-modal .hist-tile--pct { grid-column: 1 / -1; }
+.hist-tile--pct .hist-tile-barra { height: 8px; margin-top: 8px; }
+.hist-tile-sub { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
