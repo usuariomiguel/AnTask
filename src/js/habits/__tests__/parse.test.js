@@ -3,7 +3,7 @@ import { parseHabito } from "../parse.js";
 
 describe("parseHabito", () => {
   it("sin frecuencia: el nombre tal cual", () => {
-    expect(parseHabito("  Leer   20 minutos ")).toEqual({ name: "Leer 20 minutos", everyNDays: null, rangos: [] });
+    expect(parseHabito("  Leer   20 minutos ")).toEqual({ name: "Leer 20 minutos", everyNDays: null, veces: null, rangos: [] });
   });
   it("cada día y sinónimos", () => {
     for (const s of ["Leer cada día", "Leer cada dia", "Leer todos los días", "Leer a diario", "Read every day", "Read daily"]) {
@@ -28,5 +28,23 @@ describe("parseHabito", () => {
     const r = parseHabito(s);
     expect(s.slice(r.rangos[0].inicio, r.rangos[0].fin)).toBe("cada 3 días");
     expect(r.name).toBe("Regar ya");
+  });
+  it("veces al día: «8 veces», «x8», «8x», «ocho veces al día», «8 times a day»", () => {
+    for (const s of ["Beber agua 8 veces", "Beber agua x8", "Beber agua 8x", "Beber agua ocho veces al día", "Beber agua 8 veces al día"]) {
+      const r = parseHabito(s);
+      expect([r.name, r.veces]).toEqual(["Beber agua", 8]);
+    }
+    expect(parseHabito("Drink water 8 times a day").veces).toBe(8);
+  });
+  it("veces y frecuencia juntas, resaltadas por orden", () => {
+    const s = "Beber agua 8 veces cada 2 días";
+    const r = parseHabito(s);
+    expect([r.name, r.veces, r.everyNDays]).toEqual(["Beber agua", 8, 2]);
+    expect(r.rangos.map((x) => s.slice(x.inicio, x.fin))).toEqual(["8 veces", "cada 2 días"]);
+  });
+  it("una vez no es «varias veces», y un número suelto no cuenta", () => {
+    expect(parseHabito("Leer 1 veces").veces).toBeNull();
+    expect(parseHabito("Leer 20 minutos").veces).toBeNull();
+    expect(parseHabito("Hacer 30 flexiones").veces).toBeNull();
   });
 });

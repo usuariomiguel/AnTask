@@ -95,9 +95,10 @@
  * @property {string}  [color]       - Hex color
  * @property {("daily"|"everyN")} schedule
  * @property {number|null} [everyNDays] - Solo con schedule "everyN"; ≥2
+ * @property {number|null} [timesPerDay] - Veces al día (≥2); null = una vez
  * @property {string}  createdAt     - ISO timestamp; ancla de "qué días tocaba"
  * @property {boolean} [archived]
- * @property {Record<string, number>} log - Historial {"YYYY-MM-DD": 1}
+ * @property {Record<string, number>} log - Veces hechas por día {"YYYY-MM-DD": n}
  */
 
 /**

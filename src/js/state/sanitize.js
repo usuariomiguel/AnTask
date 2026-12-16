@@ -23,7 +23,7 @@ import { conDesconocidos } from "../utils/conservar.js";
 const CAMPOS_SUBTAREA = new Set(["id", "text", "done"]);
 const CAMPOS_TAREA = new Set(["hoyOrden", "id", "text", "comment", "done", "priority", "dueDate",
   "recurDays", "reminderAt", "timeLogged", "log", "subtasks", "links"]);
-const CAMPOS_HABITO = new Set(["id", "name", "icon", "color", "schedule", "everyNDays", "createdAt", "archived", "log"]);
+const CAMPOS_HABITO = new Set(["id", "name", "icon", "color", "schedule", "everyNDays", "timesPerDay", "createdAt", "archived", "log"]);
 const CAMPOS_LISTA = new Set(["id", "name", "createdAt", "tasks", "sectionId", "icon", "color"]);
 // Campos que la app tuvo y quitó a propósito: se siguen tirando.
 const RETIRADOS_TAREA = new Set(["dueTime", "labels", "status"]);
@@ -182,6 +182,10 @@ export function sanitizeHabit(h) {
     else schedule = "daily";
   }
 
+  // Veces al día: 2 o más (hasta 50); con 1 o nada es de una vez y no se guarda.
+  const veces = Math.round(Number(h.timesPerDay));
+  const timesPerDay = Number.isFinite(veces) && veces >= 2 ? Math.min(veces, 50) : null;
+
   const createdAt = (typeof h.createdAt === "string" && !isNaN(Date.parse(h.createdAt)))
     ? h.createdAt
     : new Date().toISOString();
@@ -193,6 +197,7 @@ export function sanitizeHabit(h) {
     color:      typeof h.color === "string" ? h.color : "",
     schedule:   /** @type {"daily"|"everyN"} */ (schedule),
     everyNDays: everyNDays,
+    timesPerDay: timesPerDay,
     createdAt:  createdAt,
     archived:   !!h.archived,
     log:        sanitizeCompletionLog(h.log),

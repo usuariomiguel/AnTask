@@ -68,3 +68,56 @@ test("«¿Qué tal tu semana?» abre la nota de la semana, una sola", async ({ p
   expect(notas).toHaveLength(1);
   expect(notas[0].title).toMatch(/^Semana \d+ · /);
 });
+
+// ── Varias veces al día (v2.85.0) ──
+test("varias veces al día: cada toque suma una, mantener pulsado quita una", async ({ page }) => {
+  const errores = []; page.on("pageerror", (e) => errores.push(e.message));
+  await carga(page);
+  // «Veces al día» desde la hoja del hábito: + dos veces → 3.
+  await page.locator(".hsem-nom", { hasText: "Leer" }).tap();
+  await page.locator(".hoja-habito [data-veces='1']").tap();
+  await page.locator(".hoja-habito [data-veces='1']").tap();
+  await expect(page.locator(".hoja-habito .hab-paso-n")).toHaveText("3");
+  expect((await habitos(page))[0].timesPerDay).toBe(3);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(500);
+
+  const fila = page.locator(".hsem-habito", { hasText: "Leer" });
+  await expect(fila).toContainText("3 al día");
+  const casilla = () => fila.locator(`[data-dia="${iso(0)}"]`);
+  await casilla().tap();
+  await expect(casilla()).toHaveClass(/hsem-c--parcial/);
+  await expect(casilla()).toHaveText("1");
+  await casilla().tap();
+  await casilla().tap();
+  await expect(casilla()).toHaveClass(/hsem-c--hecho/);
+  expect((await habitos(page))[0].log[iso(0)]).toBe(3);
+  // Completo, otro toque no suma más.
+  await casilla().tap();
+  expect((await habitos(page))[0].log[iso(0)]).toBe(3);
+
+  // Mantener pulsado (touch sostenido) quita una.
+  const caja = await casilla().boundingBox();
+  await page.evaluate(([x, y, sel]) => {
+    const el = document.querySelector(sel);
+    const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+    el.dispatchEvent(new TouchEvent("touchstart", { touches: [t], changedTouches: [t], bubbles: true }));
+  }, [caja.x + 10, caja.y + 10, `.hsem-habito [data-dia="${iso(0)}"]`]);
+  await page.waitForTimeout(700);
+  expect((await habitos(page))[0].log[iso(0)]).toBe(2);
+  await expect(casilla()).toHaveText("2");
+  expect(errores).toEqual([]);
+});
+
+test("la captura entiende «x8» y lo guarda como 8 al día", async ({ page }) => {
+  await carga(page);
+  await page.locator(".hsem-anadir").tap();
+  const caja = page.locator(".modal-box-quick--habito");
+  await caja.locator(".quick-capture-input").fill("Beber agua x8");
+  await expect(caja.locator(".qc-tok--veces")).toHaveText("x8");
+  await expect(caja.locator(".qc-valor")).toHaveText("8 al día");
+  await caja.locator(".quick-capture-submit").tap();
+  await page.waitForTimeout(300);
+  const h = (await habitos(page))[1];
+  expect([h.name, h.timesPerDay, h.schedule]).toEqual(["Beber agua", 8, "daily"]);
+});

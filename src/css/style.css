@@ -4009,16 +4009,19 @@ button:focus-visible {
     pointer-events: none;
   }
 
-  .hoy-cal-punto-vacio {
-    fill: color-mix(in srgb, var(--text-primary) 24%, transparent);
+  /* Anillo por tramos, como el progreso de la cabecera: empieza arriba. */
+  .hoy-cal-ring { transform: rotate(-90deg); }
+
+  .hoy-cal-ring-track {
+    stroke: color-mix(in srgb, var(--text-primary) 14%, transparent);
   }
 
-  .hoy-cal-punto-lleno {
-    fill: var(--c-primary-500);
+  .hoy-cal-ring-bar {
+    stroke: var(--c-primary-500);
   }
 
-  :root[data-theme="dark"] .hoy-cal-punto-lleno {
-    fill: var(--c-primary-300);
+  :root[data-theme="dark"] .hoy-cal-ring-bar {
+    stroke: var(--c-primary-300);
   }
 
   /* Con anillo, hoy no necesita el suyo: lo marca el número en acento. */
@@ -17313,12 +17316,12 @@ body.hoy-arrastrando * {
     background: var(--accent-on);
   }
 
-  html .hoy-cal-strip .hoy-cal-grid .hoy-cal-day.hoy-cal-day--selected .hoy-cal-punto-lleno {
-    fill: var(--accent-on);
+  html .hoy-cal-strip .hoy-cal-grid .hoy-cal-day.hoy-cal-day--selected .hoy-cal-ring-bar {
+    stroke: var(--accent-on);
   }
 
-  html .hoy-cal-strip .hoy-cal-grid .hoy-cal-day.hoy-cal-day--selected .hoy-cal-punto-vacio {
-    fill: color-mix(in srgb, var(--accent-on) 35%, transparent);
+  html .hoy-cal-strip .hoy-cal-grid .hoy-cal-day.hoy-cal-day--selected .hoy-cal-ring-track {
+    stroke: color-mix(in srgb, var(--accent-on) 30%, transparent);
   }
 }
 
@@ -18138,3 +18141,41 @@ button.hsem-c { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .hsem-c--pop, .hsem-c--pop .hsem-tick path { animation: none; stroke-dashoffset: 0; }
 }
+
+/* ─── HÁBITOS DE VARIAS VECES AL DÍA (dic-2026) ────────────────
+   La casilla a medias se llena desde abajo con el acento y lleva la
+   cuenta; en la hoja y en el panel, la fila «Veces al día − N +». */
+.hsem-c--parcial {
+  background-color: var(--hoja-color, var(--surface-card));
+  background-image: var(--hoja-textura, none);
+  background-size: 260px 260px;
+  box-shadow: var(--hsem-relieve);
+}
+.hsem-c--parcial::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--p, 0%);
+  background: color-mix(in srgb, var(--c-primary-500) 72%, transparent);
+  transition: height 0.25s ease;
+}
+.hsem-c--parcial.hsem-c--hoy { box-shadow: inset 0 0 0 2px var(--c-primary-500), var(--hsem-relieve); }
+.hsem-cant { position: relative; font: 700 15px var(--font-display, inherit); color: var(--text-primary); }
+
+.modal-box-quick .qc-tok--veces { background: color-mix(in srgb, var(--c-primary-500) 16%, transparent); color: var(--c-primary-500); border-radius: 6px; }
+
+.hab-veces { display: flex; align-items: center; gap: 12px; }
+.hab-veces .hoja-fila-texto { flex: 1; }
+.hab-paso { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.hab-paso button {
+  width: 32px; height: 32px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background-color: var(--hoja-color, var(--surface-card));
+  background-image: var(--hoja-textura, none);
+  background-size: 260px 260px;
+  box-shadow: var(--cal-relieve, inset 0 0 0 1px var(--border-subtle));
+  color: var(--text-primary);
+}
+.hab-paso button:disabled { opacity: 0.35; cursor: default; }
+.hab-paso .lucide { width: 16px; height: 16px; stroke-width: 2.6; }
+.hab-paso-n { min-width: 26px; text-align: center; font: 700 18px var(--font-display, inherit); color: var(--text-primary); }
+.hab-veces-ayuda { margin: 2px 0 6px 42px; font-size: 12.5px; line-height: 1.45; color: var(--text-tertiary); }
+.habit-detail-veces-fila .hoja-accion-ico { display: inline-grid; place-items: center; color: var(--text-secondary); }
+.habit-detail-veces-fila .hoja-accion-ico .lucide { width: 16px; height: 16px; }
+.habit-detail-veces .hab-veces-ayuda { margin-left: 28px; }

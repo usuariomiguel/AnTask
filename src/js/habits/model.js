@@ -90,18 +90,44 @@ export function isDueOn(habit, dateISO) {
   return true; // "daily"
 }
 
+/** Tope de «veces al día». */
+export const MAX_VECES = 50;
+
 /**
- * ¿Está marcado ese día?
+ * Veces al día que pide el hábito (1 si no dice nada: hecho o no hecho).
+ * @param {Habit} habit
+ * @returns {number}
+ */
+export function timesPerDay(habit) {
+  const n = habit && Number(habit.timesPerDay);
+  return Number.isFinite(n) && n >= 2 ? Math.min(Math.round(n), MAX_VECES) : 1;
+}
+
+/**
+ * Veces apuntadas ese día. El registro guarda una cuenta por día; con los
+ * hábitos de una vez, 1 es hecho.
+ * @param {Habit} habit
+ * @param {string} dateISO
+ * @returns {number}
+ */
+export function countOn(habit, dateISO) {
+  const v = habit && habit.log ? Number(habit.log[dateISO]) : 0;
+  return Number.isFinite(v) && v > 0 ? v : 0;
+}
+
+/**
+ * ¿Está hecho ese día? Con varias veces al día, al llegar a la meta.
  * @param {Habit} habit
  * @param {string} dateISO
  * @returns {boolean}
  */
 export function isDoneOn(habit, dateISO) {
-  return Boolean(habit && habit.log && habit.log[dateISO]);
+  return countOn(habit, dateISO) >= timesPerDay(habit);
 }
 
 /**
- * Marca o desmarca un día. Muta el hábito y lo devuelve.
+ * Marca o desmarca un día entero (con la meta completa). Muta el hábito y
+ * lo devuelve.
  * @param {Habit} habit
  * @param {string} dateISO
  * @param {boolean} done
@@ -110,8 +136,46 @@ export function isDoneOn(habit, dateISO) {
 export function setDoneOn(habit, dateISO, done) {
   if (!habit || !RE_ISO.test(dateISO)) return habit;
   if (!habit.log) habit.log = {};
-  if (done) habit.log[dateISO] = 1;
+  if (done) habit.log[dateISO] = timesPerDay(habit);
   else delete habit.log[dateISO];
+  return habit;
+}
+
+/**
+ * Suma (o resta) veces a un día, entre 0 y la meta. Devuelve la cuenta nueva.
+ * @param {Habit} habit
+ * @param {string} dateISO
+ * @param {number} delta
+ * @returns {number}
+ */
+export function addCountOn(habit, dateISO, delta) {
+  if (!habit || !RE_ISO.test(dateISO)) return 0;
+  if (!habit.log) habit.log = {};
+  const n = Math.max(0, Math.min(timesPerDay(habit), countOn(habit, dateISO) + delta));
+  if (n > 0) habit.log[dateISO] = n;
+  else delete habit.log[dateISO];
+  return n;
+}
+
+/**
+ * Cambia las veces al día sin reescribir la historia: los días que
+ * estaban hechos siguen hechos con la meta nueva, y los a medias se quedan
+ * con lo apuntado (recortado a la meta). Muta el hábito y lo devuelve.
+ * @param {Habit} habit
+ * @param {number} n
+ * @returns {Habit}
+ */
+export function setTimesPerDay(habit, n) {
+  if (!habit) return habit;
+  const antes = timesPerDay(habit);
+  const nueva = Math.max(1, Math.min(MAX_VECES, Math.round(Number(n)) || 1));
+  const log = habit.log || {};
+  Object.keys(log).forEach(function (d) {
+    const v = Number(log[d]) || 0;
+    log[d] = v >= antes ? nueva : Math.min(v, nueva);
+  });
+  habit.log = log;
+  habit.timesPerDay = nueva >= 2 ? nueva : null;
   return habit;
 }
 

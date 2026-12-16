@@ -69,6 +69,10 @@ import {
   Tag,
   NotebookPen,
   AppWindow,
+
+  Hash,
+
+  Minus,
   Pin,
   SquareCheck,
   BellOff,
@@ -148,6 +152,10 @@ const icons = {
   Tag,
   NotebookPen,
   AppWindow,
+
+  Hash,
+
+  Minus,
   Pin,
   SquareCheck,
   BellOff,

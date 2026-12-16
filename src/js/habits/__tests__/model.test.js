@@ -434,3 +434,43 @@ describe("perfectDays", () => {
     expect(perfectDays([], "2026-02-01", "2026-02-28")).toBe(0);
   });
 });
+
+import { timesPerDay, countOn, addCountOn, setTimesPerDay } from "../model.js";
+
+describe("varias veces al día", () => {
+  const base = () => ({ id: "w", name: "Agua", schedule: "daily", everyNDays: null, timesPerDay: 8, createdAt: "2026-12-01T10:00:00.000Z", archived: false, log: {} });
+  it("el día cuenta como hecho al llegar a la meta", () => {
+    const h = base();
+    expect(timesPerDay(h)).toBe(8);
+    addCountOn(h, "2026-12-10", 3);
+    expect(countOn(h, "2026-12-10")).toBe(3);
+    expect(isDoneOn(h, "2026-12-10")).toBe(false);
+    addCountOn(h, "2026-12-10", 9);
+    expect(countOn(h, "2026-12-10")).toBe(8);
+    expect(isDoneOn(h, "2026-12-10")).toBe(true);
+    addCountOn(h, "2026-12-10", -8);
+    expect(h.log["2026-12-10"]).toBeUndefined();
+  });
+  it("marcar el día entero pone la meta completa", () => {
+    const h = base();
+    setDoneOn(h, "2026-12-11", true);
+    expect(h.log["2026-12-11"]).toBe(8);
+  });
+  it("sin timesPerDay es de una vez, como siempre", () => {
+    const h = Object.assign(base(), { timesPerDay: null, log: { "2026-12-10": 1 } });
+    expect(timesPerDay(h)).toBe(1);
+    expect(isDoneOn(h, "2026-12-10")).toBe(true);
+  });
+  it("cambiar la meta no rompe los días hechos", () => {
+    const h = Object.assign(base(), { timesPerDay: null, log: { "2026-12-10": 1 } });
+    setTimesPerDay(h, 8);
+    expect(h.timesPerDay).toBe(8);
+    expect(isDoneOn(h, "2026-12-10")).toBe(true);
+    h.log["2026-12-11"] = 5;
+    setTimesPerDay(h, 4);
+    expect(h.log["2026-12-11"]).toBe(4);
+    setTimesPerDay(h, 1);
+    expect(h.timesPerDay).toBeNull();
+    expect(h.log).toEqual({ "2026-12-10": 1, "2026-12-11": 1 });
+  });
+});

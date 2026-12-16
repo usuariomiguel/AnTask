@@ -53,6 +53,11 @@ import {
   statsBetween,
   startDate,
   addDays,
+  timesPerDay,
+  countOn,
+  addCountOn,
+  setTimesPerDay,
+  MAX_VECES,
 } from "./habits/model.js";
 import { openHabitsHistory } from "./habits/render-history.js";
 import { showHabitCapture, etiquetaFrecuencia } from "./ui/habit-capture.js";
@@ -5960,6 +5965,7 @@ function _abrirHojaHabito(habit) {
           '<span class="hoja-fila-valor">' + escHtml(_etiquetaFrecuencia(habit)) + '</span>' +
           '<i data-lucide="chevron-right" class="hoja-fila-flecha"></i>' +
         '</button>' +
+        _filaVecesHTML(habit, "hoja-fila") +
       '</div>' +
       '<div class="hoja-tarea-acciones">' +
         '<button type="button" class="hoja-accion" data-accion="estadisticas">' +
@@ -5981,6 +5987,8 @@ function _abrirHojaHabito(habit) {
   }
 
   sheet.addEventListener("click", async function(e) {
+    var bv = e.target.closest("[data-veces]");
+    if (bv) { _pasoVeces(habit, parseInt(bv.dataset.veces, 10)); if (!cerrada) pintar(); return; }
     var b = e.target.closest("[data-accion]");
     if (!b) return;
     var a = b.dataset.accion;
@@ -6053,6 +6061,35 @@ function _etiquetaFrecuencia(habit) {
   return habit.schedule === "everyN" && habit.everyNDays > 1
     ? t("hoy.habit_freq_everyn").replace("{n}", String(habit.everyNDays))
     : t("hoy.habit_freq_daily");
+}
+
+/**
+ * Fila «Veces al día − N +» con su ayuda (hoja del móvil y panel del PC).
+ * Con más de una, la casilla del día se va llenando con cada toque.
+ */
+function _filaVecesHTML(habit, cls) {
+  var n = timesPerDay(habit);
+  return '<div class="' + cls + ' hab-veces">' +
+      '<span class="hoja-accion-ico"><i data-lucide="hash"></i></span>' +
+      '<span class="hoja-fila-texto">' + escHtml(t("hsem.times_header")) + '</span>' +
+      '<span class="hab-paso">' +
+        '<button type="button" data-veces="-1" aria-label="' + escHtml(t("hsem.times_less")) + '"' + (n <= 1 ? " disabled" : "") + '><i data-lucide="minus"></i></button>' +
+        '<b class="hab-paso-n">' + n + '</b>' +
+        '<button type="button" data-veces="1" aria-label="' + escHtml(t("hsem.times_more")) + '"' + (n >= MAX_VECES ? " disabled" : "") + '><i data-lucide="plus"></i></button>' +
+      '</span>' +
+    '</div>' +
+    '<p class="hab-veces-ayuda">' + escHtml(t("hsem.times_help")) + '</p>';
+}
+
+/** Una vez más o menos al día; los días hechos siguen hechos (setTimesPerDay). */
+function _pasoVeces(habit, delta) {
+  var n = timesPerDay(habit) + delta;
+  if (n < 1 || n > MAX_VECES) return;
+  setTimesPerDay(habit, n);
+  saveHabits();
+  renderTasks();
+  renderSidebar();
+  if (openDetailHabitId === habit.id) _renderHabitDetail();
 }
 
 /** Pone la frecuencia: 1 = cada día; si no, cada N días (hasta 365). */
@@ -6135,6 +6172,9 @@ function _renderHabitDetail() {
         '<span>' + escHtml(_etiquetaFrecuencia(habit)) + '</span><i data-lucide="chevron-down"></i>' +
       '</button>' +
     '</div>' +
+    '<div class="task-detail-field task-detail-section habit-detail-veces">' +
+      _filaVecesHTML(habit, "habit-detail-veces-fila") +
+    '</div>' +
     '<div class="task-detail-field task-detail-section">' +
       '<button type="button" class="task-detail-field-btn habit-detail-hist-btn">' +
         '<i data-lucide="chart-column"></i><span>' + escHtml(t("hist.open")) + '</span>' +
@@ -6158,6 +6198,11 @@ function _renderHabitDetail() {
     if (nuevo === habit.name) return;
     habit.name = nuevo;
     saveHabits(); renderTasks(); renderSidebar();
+  });
+
+  cuerpo.querySelector(".habit-detail-veces").addEventListener("click", function(e) {
+    var bv = e.target.closest("[data-veces]");
+    if (bv) _pasoVeces(habit, parseInt(bv.dataset.veces, 10));
   });
 
   var campoFrec = cuerpo.querySelector(".habit-detail-freq");
@@ -7213,7 +7258,6 @@ function _renderHoyCalStrip() {
   var modoHabitos = _hoyTab === "habits";
   // Aquí y no arriba del archivo: el primer render llega antes de que se
   // evalúen las variables de nivel superior, y saldrían undefined.
-  var HOY_CAL_PUNTOS = 10;      // puntos del anillo de hábitos (como el de subtareas)
   var tareasPorDia = modoHabitos ? null : _hoyCalTareasPorDia();
 
   // Abreviaturas de tres letras (Lun, Mar, Mié…), empezando en lunes
@@ -7247,20 +7291,17 @@ function _renderHoyCalStrip() {
     var anilloHtml = "";
     var hab = modoHabitos && iso <= todayISO ? _hoyCalHabitosDelDia(iso) : null;
     if (hab && hab.tocan > 0) {
-      // Anillo de 10 puntos alrededor del número, como el de las subtareas
-      // en la casilla: se encienden según la parte de los hábitos de ese día
-      // que se hizo (con alguno hecho, al menos uno). Por fuera del círculo
-      // del número, para no pisar el relleno del día elegido.
+      // El mismo anillo por tramos que el progreso de la cabecera (dic-2026,
+      // los puntitos no se leían): un arco por hábito que tocaba ese día,
+      // relleno el de cada uno hecho. Por fuera del círculo del número,
+      // para no pisar el relleno del día elegido.
       var pct = Math.round(hab.hechos / hab.tocan * 100);
-      var llenos = Math.round(HOY_CAL_PUNTOS * hab.hechos / hab.tocan);
-      if (hab.hechos > 0 && llenos === 0) llenos = 1;
-      var puntos = "";
-      for (var t2 = 0; t2 < HOY_CAL_PUNTOS; t2++) {
-        var ang = -Math.PI / 2 + t2 * 2 * Math.PI / HOY_CAL_PUNTOS;
-        puntos += '<circle cx="' + (24 + 22 * Math.cos(ang)).toFixed(2) + '" cy="' + (24 + 22 * Math.sin(ang)).toFixed(2) + '" r="1.7"' +
-          ' class="' + (t2 < llenos ? "hoy-cal-punto-lleno" : "hoy-cal-punto-vacio") + '"></circle>';
-      }
-      anilloHtml = '<svg class="hoy-cal-ring" viewBox="0 0 48 48" aria-hidden="true">' + puntos + '</svg>';
+      var R_CAL = 21.5, TRAZO_CAL = 3.2, C_CAL = 2 * Math.PI * R_CAL;
+      var dashCal = _segmentedRingDash(hab.tocan, hab.hechos, C_CAL, TRAZO_CAL, 2.6);
+      anilloHtml = '<svg class="hoy-cal-ring" viewBox="0 0 48 48" aria-hidden="true" data-hechos="' + hab.hechos + '" data-tocan="' + hab.tocan + '">' +
+        '<circle cx="24" cy="24" r="' + R_CAL + '" fill="none" class="hoy-cal-ring-track" stroke-width="' + TRAZO_CAL + '" stroke-linecap="round" stroke-dasharray="' + dashCal.track + '"></circle>' +
+        '<circle cx="24" cy="24" r="' + R_CAL + '" fill="none" class="hoy-cal-ring-bar" stroke-width="' + TRAZO_CAL + '" stroke-linecap="round" stroke-dasharray="' + dashCal.fill + '"></circle>' +
+      '</svg>';
       if (pct === 100) cls.push("hoy-cal-day--completo");
     }
     if (modoHabitos) {
@@ -8299,6 +8340,15 @@ function _renderHabitItem(habit, todayISO, noTocaHoy, futuro) {
     li.appendChild(streakEl);
   }
 
+  // Varias veces al día: lo que lleva hoy («3/8»). La casilla marca el día
+  // entero de golpe.
+  if (timesPerDay(habit) > 1) {
+    var veces = document.createElement("span");
+    veces.className = "today-date-pill";
+    veces.textContent = countOn(habit, todayISO) + "/" + timesPerDay(habit);
+    li.appendChild(veces);
+  }
+
   // Cada N días: se dice en la propia fila, o no hay forma de saber por
   // qué un hábito aparece unos días sí y otros no.
   if (habit.schedule === "everyN" && habit.everyNDays > 1) {
@@ -8395,17 +8445,27 @@ function _renderHabitosSemana(today) {
     var casillas = dias.map(function(iso) {
       var toca = isDueOn(h, iso), hecho = isDoneOn(h, iso);
       var futuro = iso > today, esHoy = iso === today;
+      var meta = timesPerDay(h), cuenta = countOn(h, iso);
       if (toca && iso <= today) { tocaban++; if (hecho) hechos++; }
       var etiqueta = capitalizeFirst(new Date(iso + "T00:00").toLocaleDateString(locale, { weekday: "long", day: "numeric" }));
       if (hecho) {
         return '<button type="button" class="hsem-c hsem-c--hecho' + (esHoy ? " hsem-c--hoy" : "") + '" data-dia="' + iso + '" aria-pressed="true" aria-label="' + escHtml(etiqueta + " · " + t("hsem.done")) + '">' + HSEM_TICK + '</button>';
       }
+      if (futuro) return '<span class="hsem-c ' + (toca ? "hsem-c--futuro" : "hsem-c--libre") + '" title="' + escHtml(t(toca ? "hoy.habit_future" : "habits.not_due")) + '"></span>';
+      // A medias (varias veces al día): se llena desde abajo, con la cuenta.
+      if (meta > 1 && cuenta > 0) {
+        return '<button type="button" class="hsem-c hsem-c--parcial' + (esHoy ? " hsem-c--hoy" : "") + '" data-dia="' + iso + '" style="--p:' + Math.round(cuenta / meta * 100) + '%"' +
+          ' aria-label="' + escHtml(etiqueta + " · " + t("hsem.count_of").replace("{n}", String(cuenta)).replace("{total}", String(meta))) + '">' +
+          '<span class="hsem-cant">' + cuenta + '</span></button>';
+      }
       if (!toca) return '<span class="hsem-c hsem-c--libre" title="' + escHtml(t("habits.not_due")) + '"></span>';
-      if (futuro) return '<span class="hsem-c hsem-c--futuro" title="' + escHtml(t("hoy.habit_future")) + '"></span>';
       return '<button type="button" class="hsem-c hsem-c--falta' + (esHoy ? " hsem-c--hoy" : "") + '" data-dia="' + iso + '" aria-pressed="false" aria-label="' + escHtml(etiqueta + " · " + t("hsem.not_done")) + '"></button>';
     }).join("");
 
-    var sub = h.schedule === "everyN" && h.everyNDays > 1 ? etiquetaFrecuencia(h.everyNDays) : "";
+    var subs = [];
+    if (h.schedule === "everyN" && h.everyNDays > 1) subs.push(etiquetaFrecuencia(h.everyNDays));
+    if (timesPerDay(h) > 1) subs.push(t("hsem.per_day").replace("{n}", String(timesPerDay(h))));
+    var sub = subs.join(" · ");
     var racha = computeStreak(h, today);
     fila.innerHTML =
       '<div class="hsem-h-cab">' +
@@ -8417,18 +8477,36 @@ function _renderHabitosSemana(today) {
 
     fila.querySelector(".hsem-nom").addEventListener("click", function() { _abrirHojaHabito(h); });
     fila.querySelectorAll("[data-dia]").forEach(function(b) {
+      var iso = b.dataset.dia;
+      // Con una vez al día, tocar marca o desmarca. Con varias, cada toque
+      // suma una (hasta la meta) y mantener pulsado quita una.
       b.addEventListener("click", function() {
-        var iso = b.dataset.dia;
-        var hecho = !isDoneOn(h, iso);
-        setDoneOn(h, iso, hecho);
-        _registrarHabito(h, iso, hecho);
-        saveHabits();
-        renderTasks();
-        renderSidebar();
-        if (hecho) {
-          var nueva = taskList.querySelector('.hsem-habito[data-habit-id="' + h.id + '"] [data-dia="' + iso + '"]');
-          if (nueva && !_sinAnimarFilas()) nueva.classList.add("hsem-c--pop");
-        }
+        if (Date.now() < _hsemSinClick) return;
+        if (timesPerDay(h) > 1) _hsemCambiar(h, iso, 1);
+        else _hsemCambiar(h, iso, isDoneOn(h, iso) ? -1 : 1);
+      });
+      var timer = null, x0 = 0, y0 = 0;
+      b.addEventListener("touchstart", function(e) {
+        var p = e.touches[0]; x0 = p.clientX; y0 = p.clientY;
+        clearTimeout(timer);
+        timer = setTimeout(function() {
+          timer = null;
+          _hsemSinClick = Date.now() + 700;
+          if (navigator.vibrate) navigator.vibrate(12);
+          _hsemCambiar(h, iso, -1);
+        }, 480);
+      }, { passive: true });
+      b.addEventListener("touchmove", function(e) {
+        var p = e.touches[0];
+        if (Math.abs(p.clientX - x0) > 8 || Math.abs(p.clientY - y0) > 8) { clearTimeout(timer); timer = null; }
+      }, { passive: true });
+      ["touchend", "touchcancel"].forEach(function(ev) { b.addEventListener(ev, function() { clearTimeout(timer); timer = null; }); });
+      // Con ratón, el botón derecho quita una. Con el dedo ya lo hace el
+      // temporizador (Android además lanza contextmenu: no se repite).
+      b.addEventListener("contextmenu", function(e) {
+        e.preventDefault();
+        if (Date.now() < _hsemSinClick) return;
+        _hsemCambiar(h, iso, -1);
       });
     });
     lista.appendChild(fila);
@@ -8453,6 +8531,30 @@ function _renderHabitosSemana(today) {
   if (window.lucide) lucide.createIcons();
 }
 
+var _hsemSinClick = 0;   // tras mantener pulsado, el clic que llega detrás no suma
+
+/** Suma o quita una vez a un día de la cuadrícula y repinta. */
+function _hsemCambiar(h, iso, delta) {
+  var antes = isDoneOn(h, iso), cuenta = countOn(h, iso);
+  if (delta > 0 && antes) {
+    // Ya está completo: un latido y nada más (para quitar, mantener pulsado).
+    var c = taskList.querySelector('.hsem-habito[data-habit-id="' + h.id + '"] [data-dia="' + iso + '"]');
+    if (c && !_sinAnimarFilas()) c.animate([{ transform: "scale(1)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 220 });
+    return;
+  }
+  if (delta < 0 && cuenta === 0) return;
+  addCountOn(h, iso, delta);
+  var despues = isDoneOn(h, iso);
+  if (antes !== despues) _registrarHabito(h, iso, despues);
+  saveHabits();
+  renderTasks();
+  renderSidebar();
+  if (delta > 0) {
+    var nueva = taskList.querySelector('.hsem-habito[data-habit-id="' + h.id + '"] [data-dia="' + iso + '"]');
+    if (nueva && !_sinAnimarFilas()) nueva.classList.add("hsem-c--pop");
+  }
+}
+
 /** «Añadir un hábito…»: la captura rápida con los atajos de hábito. */
 function _abrirCapturaHabito() {
   showHabitCapture({
@@ -8461,6 +8563,7 @@ function _abrirCapturaHabito() {
         name: d.name,
         schedule: d.everyNDays > 1 ? "everyN" : "daily",
         everyNDays: d.everyNDays > 1 ? d.everyNDays : null,
+        timesPerDay: d.veces > 1 ? d.veces : null,
       }));
       saveHabits();
       renderTasks();

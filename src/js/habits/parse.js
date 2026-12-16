@@ -26,21 +26,51 @@ const PATRONES = [
   { re: /\b(?:cada\s+d[ií]a|todos\s+los\s+d[ií]as|a\s+diario|diario|diariamente|every\s+day|daily)\b/i, n: function () { return 1; } },
 ];
 
-/**
- * @param {string} raw
- * @returns {{name: string, everyNDays: number|null, rangos: {tipo: "repetir", inicio: number, fin: number}[]}}
- *   `everyNDays`: 1 es cada día; null, que no se dijo nada (queda diario).
- */
-export function parseHabito(raw) {
-  const texto = typeof raw === "string" ? raw : "";
-  for (const p of PATRONES) {
+// 8 veces · 8 veces al día · ocho veces · 8 times (a day) · x8 · 8x
+const VECES = [
+  { re: new RegExp("\\b(\\d{1,2}|" + PALABRAS + ")\\s+(?:veces|times)(?:\\s+(?:al\\s+d[ií]a|a\\s+day|per\\s+day|diarias))?(?=\\s|$|[.,;])", "i"), n: function (m) { return NUM[m[1].toLowerCase()] || parseInt(m[1], 10); } },
+  { re: /(?:^|\s)[x×]\s?(\d{1,2})(?=\s|$|[.,;])/i, n: function (m) { return parseInt(m[1], 10); }, sinEspacio: true },
+  { re: /(?:^|\s)(\d{1,2})\s?[x×](?=\s|$|[.,;])/i, n: function (m) { return parseInt(m[1], 10); }, sinEspacio: true },
+];
+
+/** Primer patrón que encaja, con su trozo exacto. */
+function _buscar(texto, patrones, valido) {
+  for (const p of patrones) {
     const m = texto.match(p.re);
     if (!m || m.index == null) continue;
     const n = p.n(m);
-    if (!Number.isFinite(n) || n < 1) continue;
-    const inicio = m.index, fin = m.index + m[0].length;
-    const name = (texto.slice(0, inicio) + " " + texto.slice(fin)).replace(/\s+/g, " ").trim();
-    return { name, everyNDays: Math.min(n, 365), rangos: [{ tipo: "repetir", inicio, fin }] };
+    if (!valido(n)) continue;
+    let inicio = m.index;
+    // Los patrones que empiezan con «(?:^|\s)» se llevan el espacio de delante.
+    if (p.sinEspacio && /\s/.test(texto[inicio])) inicio++;
+    return { n, inicio, fin: m.index + m[0].length };
   }
-  return { name: texto.replace(/\s+/g, " ").trim(), everyNDays: null, rangos: [] };
+  return null;
+}
+
+/**
+ * @param {string} raw
+ * @returns {{name: string, everyNDays: number|null, veces: number|null, rangos: {tipo: "repetir"|"veces", inicio: number, fin: number}[]}}
+ *   `everyNDays`: 1 es cada día; null, que no se dijo nada (queda diario).
+ *   `veces`: veces al día (2 o más); null, que no se dijo nada (una).
+ */
+export function parseHabito(raw) {
+  const texto = typeof raw === "string" ? raw : "";
+  const rangos = [];
+  const frec = _buscar(texto, PATRONES, function (n) { return Number.isFinite(n) && n >= 1; });
+  if (frec) rangos.push({ tipo: "repetir", inicio: frec.inicio, fin: frec.fin });
+  const vec = _buscar(texto, VECES, function (n) { return Number.isFinite(n) && n >= 2 && n <= 50; });
+  if (vec && !(frec && vec.inicio < frec.fin && vec.fin > frec.inicio)) {
+    rangos.push({ tipo: "veces", inicio: vec.inicio, fin: vec.fin });
+  }
+  rangos.sort(function (a, b) { return a.inicio - b.inicio; });
+  let name = "", pos = 0;
+  rangos.forEach(function (r) { name += texto.slice(pos, r.inicio) + " "; pos = r.fin; });
+  name = (name + texto.slice(pos)).replace(/\s+/g, " ").trim();
+  return {
+    name,
+    everyNDays: frec ? Math.min(frec.n, 365) : null,
+    veces: rangos.some(function (r) { return r.tipo === "veces"; }) ? vec.n : null,
+    rangos,
+  };
 }

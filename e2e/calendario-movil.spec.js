@@ -113,10 +113,13 @@ test("en Hábitos el calendario marca la parte hecha de cada día", async ({ pag
   page.on("pageerror", (e) => errores.push(e.message));
   await cargaHabitos(page);
   await expect(page.locator("#hoy-cal-strip")).toBeVisible();
-  // Anteayer, los dos: día completo. Ayer, uno de dos: 5 de los 10 puntos.
+  // Anteayer, los dos: día completo. Ayer, uno de dos: el anillo por tramos
+  // de la cabecera (v2.85.0), con uno de sus dos arcos relleno.
   await expect(page.locator(`[data-cal-day="${iso(-2)}"]`)).toHaveClass(/hoy-cal-day--completo/);
-  await expect(page.locator(`[data-cal-day="${iso(-1)}"] .hoy-cal-ring circle`)).toHaveCount(10);
-  await expect(page.locator(`[data-cal-day="${iso(-1)}"] .hoy-cal-punto-lleno`)).toHaveCount(5);
+  const anillo = page.locator(`[data-cal-day="${iso(-1)}"] .hoy-cal-ring`);
+  await expect(anillo.locator(".hoy-cal-ring-bar")).toHaveCount(1);
+  await expect(anillo).toHaveAttribute("data-hechos", "1");
+  await expect(anillo).toHaveAttribute("data-tocan", "2");
   expect(await page.locator(`[data-cal-day="${iso(-1)}"]`).getAttribute("aria-label")).toContain("1 de 2 hábitos");
   // Los días por venir no llevan anillo.
   expect(await page.locator(`[data-cal-day="${iso(1)}"] .hoy-cal-ring`).count()).toBe(0);
@@ -165,7 +168,8 @@ test("con muchos hábitos el anillo sigue siendo de 10 puntos", async ({ page })
   await page.locator("[data-hoy-tab='habits']").click();
   await page.waitForTimeout(400);
   const dia = page.locator(`[data-cal-day="${iso(-1)}"]`);
-  // 3 de 9 → 3 puntos.
-  await expect(dia.locator(".hoy-cal-ring circle")).toHaveCount(10);
-  await expect(dia.locator(".hoy-cal-punto-lleno")).toHaveCount(3);
+  // 3 de 9 → nueve arcos, tres rellenos (tres tramos en el trazo).
+  await expect(dia.locator(".hoy-cal-ring")).toHaveAttribute("data-tocan", "9");
+  const fill = await dia.locator(".hoy-cal-ring-bar").getAttribute("stroke-dasharray");
+  expect(fill.split(" ").length).toBe(6);
 });
