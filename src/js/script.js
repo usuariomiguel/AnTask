@@ -1381,7 +1381,9 @@ function _colocarPestanasMovil() {
   var tabs = document.getElementById("hoy-tabs");
   if (!caja || !taskList || !fila || !tabs || !tasksPanel) return;
   if (_esMovil()) {
-    if (fila.parentElement !== caja) caja.insertBefore(fila, taskList);
+    // Los filtros (Todas/Pendientes/Hechas, Notas/Archivadas) también van
+    // fuera, sobre el kraft, como pastillas (dic-2026).
+    if (fila.parentElement !== tasksPanel || fila.nextElementSibling !== caja) tasksPanel.insertBefore(fila, caja);
     // Tareas | Hábitos va fuera de la caja, sobre el kraft, como pastillas
     // (dic-2026); los filtros de las listas siguen dentro.
     if (tabs.parentElement !== tasksPanel || tabs.nextElementSibling !== caja) tasksPanel.insertBefore(tabs, caja);

@@ -17958,3 +17958,103 @@ html.nota-ventana #nota-ventana .nota-ed-titulo {
     padding-top: 14px !important;
   }
 }
+
+/* ─── MÓVIL: FILTROS EN PASTILLAS (dic-2026) ────────────────────
+   Todas/Pendientes/Hechas (Inbox y listas) y Notas/Archivadas, igual que
+   Tareas | Hábitos: fuera de la hoja, sobre el kraft (los coloca
+   _colocarPestanasMovil), la elegida rellena de oliva y las demás, piezas
+   del mismo papel con relieve. */
+@media (max-width: 768px) {
+  html .tasks-panel > #list-filter-row:not(.list-filter-row--movil) {
+    display: none !important;
+  }
+
+  html .tasks-panel > #list-filter-row {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 2px 16px 12px !important;
+    padding: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html .tasks-panel > #list-filter-row :is(#filter-segments, #notas-pestanas) {
+    position: static !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html .tasks-panel > #list-filter-row #filter-segments.filter-segments--off {
+    display: none !important;
+  }
+
+  html .tasks-panel > #list-filter-row :is(.seg-indicador, .filter-wrap) {
+    display: none !important;
+  }
+
+  html .tasks-panel > #list-filter-row .filter-segment {
+    position: relative;
+    display: inline-flex !important;
+    align-items: center !important;
+    flex: 0 0 auto !important;
+    gap: 6px;
+    width: auto !important;
+    min-height: 0 !important;
+    height: 34px !important;
+    padding: 0 14px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background-color: var(--hoja-color) !important;
+    background-image: var(--hoja-textura) !important;
+    background-size: 260px 260px !important;
+    box-shadow: var(--cal-relieve) !important;
+    color: var(--text-primary) !important;
+    font-family: var(--font-sans);
+    font-size: 14px !important;
+    font-weight: 600 !important;
+  }
+
+  html .tasks-panel > #list-filter-row .filter-segment.filter-opt--active {
+    background: var(--c-primary-500) !important;
+    box-shadow: var(--pieza-elegida) !important;
+    color: var(--accent-on) !important;
+  }
+
+  html .tasks-panel > #list-filter-row .filter-segment::after {
+    display: none !important;
+  }
+
+  html .tasks-panel > #list-filter-row .notas-pestana-n {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    color: var(--text-secondary) !important;
+    font-family: var(--font-sans);
+    font-size: 12px !important;
+    font-weight: 600;
+  }
+
+  html .tasks-panel > #list-filter-row .filter-opt--active .notas-pestana-n {
+    color: var(--accent-on) !important;
+    opacity: 0.85;
+  }
+
+  /* Sin los filtros dentro, la hoja necesita su propio aire arriba. */
+  html .tasks-panel > #list-filter-row.list-filter-row--movil + .task-list-scroll,
+  html .tasks-panel > #list-filter-row.list-filter-row--movil + #hoy-tabs[hidden] + .task-list-scroll {
+    padding-top: 14px !important;
+  }
+}
