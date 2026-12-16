@@ -18215,3 +18215,86 @@ button.hsem-c { cursor: pointer; }
   html .hoy-cal-strip .hoy-cal-day--selected .hoy-cal-hab-seg--on { background: var(--accent-on); }
   html .hoy-cal-strip .hoy-cal-day--selected .hoy-cal-hab-seg--continua::after { background: var(--accent-on); }
 }
+
+/* ─── ESTADÍSTICAS DE HÁBITOS CON EL FORMATO NUEVO (dic-2026) ───
+   Lo mismo que la solapa Hábitos: piezas de papel con relieve en vez de
+   tarjetas con borde, pastillas para los filtros (la elegida en oliva),
+   la hormiga en la racha, el mapa solo en oliva (sin rosa: no hacer algo
+   no es una alarma) y, por hábito, sus dos últimas semanas con las
+   casillas de la cuadrícula. */
+.hist-modal {
+  --hist-relieve: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 0 0 1px rgba(80, 55, 10, 0.06), 0 1px 2px rgba(80, 55, 10, 0.16), 0 8px 14px -10px rgba(80, 55, 10, 0.45);
+  --hist-elegida: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 3px rgba(60, 70, 30, 0.25), 0 8px 14px -8px rgba(60, 70, 30, 0.55);
+}
+:root[data-theme="dark"] .hist-modal {
+  --hist-relieve: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 14px -10px rgba(0, 0, 0, 0.7);
+}
+
+html .hist-modal :is(.hist-bloque:not(.hist-bloque--lista), .hist-tile, .hist-row) {
+  border: 0;
+  background-color: var(--hoja-color, var(--surface-card));
+  background-image: var(--hoja-textura, none);
+  background-size: 260px 260px;
+  box-shadow: var(--hist-relieve);
+}
+
+/* Filtros: pastillas sueltas, como Tareas | Hábitos. */
+html .hist-modal .hist-range {
+  gap: 8px;
+  padding: 2px;
+  background: none;
+  border: 0;
+}
+html .hist-modal .hist-range-btn {
+  height: 34px;
+  padding: 0 12px;
+  background-color: var(--hoja-color, var(--surface-card));
+  background-image: var(--hoja-textura, none);
+  background-size: 260px 260px;
+  box-shadow: var(--hist-relieve);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+html .hist-modal .hist-range-btn--on {
+  background: var(--c-primary-500);
+  box-shadow: var(--hist-elegida);
+  color: var(--accent-on);
+}
+
+/* Racha: la hormiga en oliva. */
+.hist-hormiga { width: 15px; height: 15px; fill: currentColor; align-self: center; flex: none; }
+.hist-tile--racha .hist-hormiga { width: 20px; height: 20px; }
+html .hist-modal :is(.hist-streak, .hist-tile--racha .hist-tile-valor) { color: var(--c-primary-500); }
+:root[data-theme="dark"] .hist-modal :is(.hist-streak, .hist-tile--racha .hist-tile-valor) { color: var(--c-primary-300); }
+.hist-streak { align-items: center; }
+
+/* Mapa: solo oliva. Nada que tocar, papel; tocaba y nada hecho, apenas un
+   velo; luego la rampa hasta el oliva lleno. */
+:root .hist-modal .hm-cell--0, :root[data-theme] .hist-modal .hm-cell--0 { fill: color-mix(in srgb, var(--text-primary) 6%, transparent); }
+:root .hist-modal .hm-cell--1, :root[data-theme] .hist-modal .hm-cell--1 { fill: color-mix(in srgb, var(--c-primary-500) 16%, transparent); }
+:root .hist-modal .hm-cell--2, :root[data-theme] .hist-modal .hm-cell--2 { fill: color-mix(in srgb, var(--c-primary-500) 42%, transparent); }
+:root .hist-modal .hm-cell--3, :root[data-theme] .hist-modal .hm-cell--3 { fill: color-mix(in srgb, var(--c-primary-500) 70%, transparent); }
+:root .hist-modal .hm-cell--4, :root[data-theme] .hist-modal .hm-cell--4 { fill: var(--c-primary-500); }
+:root .hist-modal .hm-key-cell, :root[data-theme] .hist-modal .hm-key-cell { background: color-mix(in srgb, var(--text-primary) 6%, transparent); border-radius: 3px; }
+:root .hist-modal .hm-key-cell.hm-cell--1, :root[data-theme] .hist-modal .hm-key-cell.hm-cell--1 { background: color-mix(in srgb, var(--c-primary-500) 16%, transparent); }
+:root .hist-modal .hm-key-cell.hm-cell--2, :root[data-theme] .hist-modal .hm-key-cell.hm-cell--2 { background: color-mix(in srgb, var(--c-primary-500) 42%, transparent); }
+:root .hist-modal .hm-key-cell.hm-cell--3, :root[data-theme] .hist-modal .hm-key-cell.hm-cell--3 { background: color-mix(in srgb, var(--c-primary-500) 70%, transparent); }
+:root .hist-modal .hm-key-cell.hm-cell--4, :root[data-theme] .hist-modal .hm-key-cell.hm-cell--4 { background: var(--c-primary-500); }
+html .hist-modal .hm-cell--hoy { stroke: var(--c-primary-500); stroke-width: 1.6; }
+
+/* Por hábito: nombre con su «8 al día» y dos semanas de casillas. */
+.hist-name small { margin-left: 6px; font-size: 12px; font-weight: 500; color: var(--text-tertiary); }
+.hist-sem { display: flex; flex-direction: column; gap: 5px; padding: 0; }
+.hist-sem-fila, .hist-sem-letras { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.hist-sem-letras span { text-align: center; font-size: 10.5px; font-weight: 700; letter-spacing: 0.4px; color: var(--text-tertiary); }
+.hist-sem .hsem-c { height: 28px; border-radius: 8px; }
+.hist-sem .hsem-tick { width: 16px; height: 16px; }
+.hist-sem .hsem-cant { font-size: 11.5px; }
+.hist-sem .hsem-c--libre::after { width: 40%; }
+html .hist-modal .hist-list { gap: 10px; padding: 2px 2px 8px; }
+
+/* En el PC la tarjeta es ancha: las casillas no pasan de ~52px. */
+@media (min-width: 769px) {
+  .hist-sem { max-width: 390px; }
+}

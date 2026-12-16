@@ -36,6 +36,8 @@ import {
   isDoneOn,
   weekdayIndex,
   weekStart,
+  timesPerDay,
+  countOn,
 } from "./model.js";
 import { visibles, agruparPorDia } from "../activity/model.js";
 import { lineaTiempoHTML } from "../activity/render.js";
@@ -45,12 +47,19 @@ import { lineaTiempoHTML } from "../activity/render.js";
 const SEMANAS_MAPA = 53;
 const SEMANAS_MAPA_MIN = 18;
 
-/* Días de la tira de cada hábito. Es MUCHO más corta que el mapa a
-   propósito: repartir un año en el ancho del modal deja celdas de 2px,
-   que no son un dato sino una mancha. El mapa de arriba ya cuenta el
-   tramo largo; la tira responde a "¿cómo voy últimamente?". */
-const DIAS_TIRA_ESCRITORIO = 30;
-const DIAS_TIRA_MOVIL      = 21;
+/* Semanas de cada hábito en «Por hábito»: las dos últimas, de lunes a
+   domingo, con las mismas casillas que la cuadrícula de la solapa
+   Hábitos (dic-2026). El mapa de arriba ya cuenta el tramo largo; esto
+   responde a "¿cómo voy últimamente?". */
+const SEMANAS_HABITO = 2;
+
+const TICK = '<svg class="hsem-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 12.8c1.1.6 2.4 2 3.6 3.6.6.8 1.1 1.3 1.5 1.1.4-.2 1-1.2 1.8-2.6C13 11.2 16.2 6.9 20.6 4.4"/></svg>';
+
+/** La hormiga del logo, para la racha (en lugar de la llama). */
+function hormigaHTML() {
+  const svg = document.querySelector(".capture-bar-hormiga");
+  return svg ? svg.outerHTML.replace('class="capture-bar-hormiga"', 'class="hist-hormiga"') : "";
+}
 
 function esMovil() {
   return window.matchMedia("(max-width: 768px)").matches;
@@ -151,7 +160,7 @@ function resumenHTML(habits, todayISO) {
         '<span class="hist-tile-barra" aria-hidden="true"><span style="width:' + pct + '%"></span></span>') +
       tarjeta("", done + '<small>/' + due + "</small>", t("hist.tile_done")) +
       tarjeta("", String(perfectos), t("hist.tile_perfect")) +
-      tarjeta("hist-tile--racha", '<i data-lucide="flame" class="hist-flame"></i>' + mejor, t("hist.tile_best")) +
+      tarjeta("hist-tile--racha", hormigaHTML() + mejor, t("hist.tile_best")) +
     "</div>"
   );
 }
@@ -289,17 +298,42 @@ function leyendaHTML() {
   );
 }
 
-/** Tira compacta de un hábito: sus últimos N días, uno por celda. */
-function tiraHabito(habit, todayISO, dias) {
-  let celdas = "";
-  for (let i = dias - 1; i >= 0; i--) {
-    const d = addDays(todayISO, -i);
-    let clase = "hs-cell--none";
-    if (isDueOn(habit, d)) clase = isDoneOn(habit, d) ? "hs-cell--done" : (i === 0 ? "hs-cell--pend" : "hs-cell--miss");
-    celdas += '<span class="hs-cell ' + clase + (i === 0 ? " hs-cell--hoy" : "") + '"></span>';
+/**
+ * Las últimas semanas de un hábito, una fila de siete casillas por semana
+ * (de lunes a domingo), como la cuadrícula de la solapa Hábitos.
+ */
+function semanasHabito(habit, todayISO, conLetras) {
+  const meta = timesPerDay(habit);
+  let filas = "";
+  for (let w = SEMANAS_HABITO - 1; w >= 0; w--) {
+    const lunes = weekStart(addDays(todayISO, -7 * w));
+    let celdas = "";
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(lunes, i);
+      const toca = isDueOn(habit, d), hecho = isDoneOn(habit, d), cuenta = countOn(habit, d);
+      const hoy = d === todayISO ? " hsem-c--hoy" : "";
+      const tit = ' title="' + escHtml(fechaLegible(d)) + '"';
+      let c;
+      if (hecho) c = '<span class="hsem-c hsem-c--hecho' + hoy + '"' + tit + '>' + TICK + "</span>";
+      else if (d > todayISO) c = '<span class="hsem-c ' + (toca ? "hsem-c--futuro" : "hsem-c--libre") + '"></span>';
+      else if (meta > 1 && cuenta > 0) c = '<span class="hsem-c hsem-c--parcial' + hoy + '" style="--p:' + Math.round(cuenta / meta * 100) + '%"' + tit + '><span class="hsem-cant">' + cuenta + "</span></span>";
+      else if (!toca) c = '<span class="hsem-c hsem-c--libre"' + tit + "></span>";
+      else c = '<span class="hsem-c hsem-c--falta' + hoy + '"' + tit + "></span>";
+      celdas += c;
+    }
+    filas += '<span class="hist-sem-fila">' + celdas + "</span>";
   }
-  return '<span class="hs-strip" aria-hidden="true" title="' +
-    escHtml(t("hist.recent").replace("{n}", String(dias))) + '">' + celdas + "</span>";
+  return '<span class="hist-sem hsem" aria-hidden="true">' + (conLetras ? letrasHTML() : "") + filas + "</span>";
+}
+
+/** Letras de los días (L M X…), una vez encima de los hábitos. */
+function letrasHTML() {
+  let l = "";
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(Date.UTC(2024, 0, 1 + i)); // 2024-01-01 fue lunes
+    l += "<span>" + escHtml(d.toLocaleDateString(locale(), { weekday: "narrow", timeZone: "UTC" }).toUpperCase()) + "</span>";
+  }
+  return '<span class="hist-sem-letras">' + l + "</span>";
 }
 
 /** Bloque 3: un hábito por fila — racha, % del periodo y su tira de días. */
@@ -308,10 +342,10 @@ function listaHTML(habits, todayISO) {
     return '<p class="hist-empty">' + escHtml(t("hist.empty")) + "</p>";
   }
 
-  const dias = esMovil() ? DIAS_TIRA_MOVIL : DIAS_TIRA_ESCRITORIO;
+  const hormiga = hormigaHTML();
   let filas = "";
 
-  habits.forEach(function (h) {
+  habits.forEach(function (h, n) {
     const racha = computeStreak(h, todayISO);
     // El porcentaje sigue al filtro; la racha no: es un dato del hábito,
     // no del periodo que se esté mirando.
@@ -319,22 +353,27 @@ function listaHTML(habits, todayISO) {
     const st = statsBetween(h, desde, todayISO);
     const pct = st.due ? Math.round((st.done / st.due) * 100) : 0;
 
+    const subs = [];
+    if (h.schedule === "everyN" && h.everyNDays > 1) subs.push(t("hoy.habit_freq_everyn").replace("{n}", String(h.everyNDays)));
+    if (timesPerDay(h) > 1) subs.push(t("hsem.per_day").replace("{n}", String(timesPerDay(h))));
+
     filas +=
       '<li class="hist-row">' +
         '<span class="hist-row-top">' +
-          '<span class="hist-name">' + escHtml(h.name) + "</span>" +
+          '<span class="hist-name">' + escHtml(h.name) +
+            (subs.length ? "<small>" + escHtml(subs.join(" · ")) + "</small>" : "") + "</span>" +
           '<span class="hist-stats">' +
             // Icono lucide y no el emoji 🔥: el emoji lo pinta la fuente
             // del sistema con su propio color —blanco en muchos casos— y
             // no hay forma de teñirlo. El SVG hereda `currentColor`, así
             // que la llama sale del mismo rojo que el número.
             '<span class="hist-streak" title="' + escHtml(t("hist.streak")) + '">' +
-              '<i data-lucide="flame" class="hist-flame"></i>' + racha +
+              hormiga + racha +
             "</span>" +
             '<span class="hist-pct">' + pct + "%</span>" +
           "</span>" +
         "</span>" +
-        tiraHabito(h, todayISO, dias) +
+        semanasHabito(h, todayISO, n === 0) +
         '<span class="hist-row-sr">' +
           escHtml(
             t("hist.row_sr")
