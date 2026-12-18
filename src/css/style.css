@@ -16265,44 +16265,49 @@ body.hoy-arrastrando * {
 
 .nota-item-texto {
   min-width: 0;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
-/* Casilla redonda, como la de las tareas en pequeño. */
+/* La misma casilla que las subtareas (ver .subtask-checkbox). */
 .nota-casilla {
   display: grid;
   place-items: center;
   flex: none;
-  width: 16px;
-  height: 16px;
-  margin-top: 1px;
+  width: 17px;
+  height: 17px;
+  margin: 0;
   padding: 0;
-  border-radius: 50%;
-  border: 1.6px solid color-mix(in srgb, var(--text-primary) 40%, transparent);
-  background: none;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--text-tertiary);
+  background: transparent;
   color: var(--accent-on);
+  opacity: 0.7;
   cursor: pointer;
 }
 
 .nota-casilla .lucide {
-  width: 10px;
-  height: 10px;
-  stroke-width: 3.4;
+  width: 9px;
+  height: 9px;
+  stroke-width: 4;
   opacity: 0;
 }
 
 :is(.nota-item--ok, .nota-ed-item--ok) .nota-casilla {
-  border-color: transparent;
+  border-color: var(--c-primary-500);
   background: var(--c-primary-500);
+  opacity: 1;
 }
 
 :is(.nota-item--ok, .nota-ed-item--ok) .nota-casilla .lucide {
   opacity: 1;
 }
 
+/* Sin tachado, como las tareas y las subtareas: completar atenúa. */
 .nota-item--ok .nota-item-texto {
   color: var(--text-tertiary);
-  text-decoration: line-through;
+  font-weight: 450;
+  opacity: 0.55;
 }
 
 .nota-mas {
@@ -16561,10 +16566,13 @@ body.hoy-arrastrando * {
   line-height: 30px;
 }
 
+/* Filas como las de subtareas: mismo hueco, casilla, texto y ✕. Sobresalen
+   10px a cada lado para que el contenido siga alineado con el título. */
 .nota-ed-items {
   display: flex;
   flex-direction: column;
-  margin: 6px 0 0;
+  gap: 1px;
+  margin: 6px -10px 0;
   padding: 0;
   list-style: none;
 }
@@ -16572,36 +16580,29 @@ body.hoy-arrastrando * {
 .nota-ed-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 36px;
-}
-
-.nota-ed-item .nota-casilla {
-  width: 20px;
-  height: 20px;
-  margin: 0;
-}
-
-.nota-ed-item .nota-casilla .lucide {
-  width: 12px;
-  height: 12px;
+  gap: 11px;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
 }
 
 .nota-ed-item-texto {
   flex: 1;
   min-width: 0;
-  padding: 4px 0;
+  padding: 0;
   border: 0;
   background: none;
   color: var(--text-primary);
   font-family: var(--font-sans);
+  font-weight: 500;
+  line-height: 1.4;
   /* 16px como mínimo: por debajo, iOS hace zoom al enfocar. */
   font-size: 16px;
 }
 
 .nota-ed-item--ok .nota-ed-item-texto {
   color: var(--text-tertiary);
-  text-decoration: line-through;
+  font-weight: 450;
+  opacity: 0.55;
 }
 
 .nota-ed-atarea,
@@ -16654,8 +16655,27 @@ body.hoy-arrastrando * {
 }
 
 .nota-ed-quitar .lucide {
-  width: 15px;
-  height: 15px;
+  width: 12px;
+  height: 12px;
+}
+
+/* En la hoja del móvil, las mismas líneas entre filas que sus subtareas. */
+.modal-sheet.nota-editor .nota-ed-items {
+  gap: 0;
+  margin-inline: 0;
+}
+
+.modal-sheet.nota-editor .nota-ed-item {
+  padding: 7px 0;
+  border-radius: 0;
+}
+
+.modal-sheet.nota-editor .nota-ed-item:not(:last-child) {
+  border-bottom: 2px solid var(--border-subtle);
+}
+
+:root[data-theme="light"] .modal-sheet.nota-editor .nota-ed-item {
+  border-bottom-color: rgba(80, 55, 10, 0.07);
 }
 
 .nota-ed-anadir {
@@ -17425,7 +17445,23 @@ body.hoy-arrastrando * {
   }
 
   .nota-panel .nota-ed-item-texto {
-    font-size: 13px;
+    font-size: 13.5px;
+  }
+}
+
+/* Con ratón, la fila se tiñe y la ✕ asoma al pasar, como en las subtareas. */
+@media (hover: hover) and (pointer: fine) {
+  .nota-ed-item {
+    transition: background-color 0.12s ease;
+  }
+
+  /* Sobre el papel de la nota, no sobre el kraft del panel de detalle. */
+  .nota-ed-item:hover {
+    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  }
+
+  .nota-ed-item:not(:hover):not(:focus-within) .nota-ed-quitar {
+    opacity: 0;
   }
 }
 
