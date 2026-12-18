@@ -17377,6 +17377,12 @@ body.hoy-arrastrando * {
   }
 }
 
+/* Mientras gira la rueda las filas no se resaltan al pasar bajo el cursor
+   (la clase la pone script.js): sin eso el desplazamiento va a saltos. */
+.task-list-scroll.rueda-girando > * {
+  pointer-events: none;
+}
+
 /* ─── MARCA DEL SIDEBAR MÁS GRANDE (maqueta «hormiga») ─────────
    Icono de 34px (antes 26) y nombre a 22px (antes 19), como la maqueta
    (docs/disenos/hormiga/index.html, .marca). */

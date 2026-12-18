@@ -1690,6 +1690,32 @@ document.addEventListener("scroll", function(e) {
   el._finDesplazar = setTimeout(function() { el.classList.remove("desplazando"); }, 900);
 }, { capture: true, passive: true });
 
+// ─── RUEDA: SIN «RATÓN ENCIMA» AL DESPLAZAR ──────────────────
+// Con la rueda, las filas pasan bajo el cursor y cada una encendía y
+// apagaba su resaltado: ahí se iba casi la mitad de los fotogramas. Mientras
+// gira, la lista no atiende al ratón (.rueda-girando en style.css); vuelve
+// a los 200 ms de parar (con 120 se apagaba entre muesca y muesca). Solo lo
+// enciende la rueda: arrastrar una tarea también desplaza, y necesita las filas.
+(function() {
+  var scroller = document.querySelector(".task-list-scroll");
+  if (!scroller) return;
+  var fin = null;
+  function parar() {
+    fin = null;
+    scroller.classList.remove("rueda-girando");
+  }
+  function alargar() {
+    clearTimeout(fin);
+    fin = setTimeout(parar, 200);
+  }
+  scroller.addEventListener("wheel", function(e) {
+    if (e.ctrlKey || !e.deltaY) return;
+    if (!fin) scroller.classList.add("rueda-girando");
+    alargar();
+  }, { passive: true });
+  scroller.addEventListener("scroll", function() { if (fin) alargar(); }, { passive: true });
+})();
+
 // ─── STORAGE EVENT ───────────────────────────────────────────
 window.addEventListener("storage", function(event) {
   if (event.key === PROJECTS_KEY) {
