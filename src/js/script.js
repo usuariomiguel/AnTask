@@ -8734,15 +8734,12 @@ function _renderHoyHeaderExtra(done, total, overdueN) {
   // La cuenta va en su propio span y no suelta dentro de .hoy-stats: en
   // móvil se oculta (las pestañas Tareas/Hábitos ya la dicen) y las
   // vencidas, que no están en ninguna otra parte, tienen que quedarse.
-  // «N de M hechas» va por piezas porque en PC se lee «N/M» en grande con
-  // «hechas · 2 vencidas» debajo (ver escritorio-cajas.css); en móvil las
-  // piezas seguidas dan la frase entera.
-  var piezas = t("hoy.done_of").split(/\{done\}|\{total\}/);
   var statsHtml =
-    '<span class="hoy-stats-done"><strong>' + done + "</strong>" +
-    '<span class="hoy-stats-de">' + piezas[1] + "</span>" +
-    '<span class="hoy-stats-total">' + total + "</span>" +
-    '<span class="hoy-stats-pie">' + piezas[2] + "</span></span>" +
+    '<span class="hoy-stats-done">' +
+    t("hoy.done_of")
+      .replace("{done}", "<strong>" + done + "</strong>")
+      .replace("{total}", String(total)) +
+    "</span>" +
     overdueTxt;
 
   // El primer render construye el SVG; a partir de ahí se parchea en vez
