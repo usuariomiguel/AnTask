@@ -939,6 +939,48 @@ function startNewProject() {
 }
 newProjectBtn.addEventListener("click", function() { startNewProject(); });
 
+// ─── LIMPIAR COMPLETADAS (Ajustes → Datos, y menú del Inbox) ──
+/**
+ * ¿Se borra al limpiar? Las que se repiten no: marcadas solo están
+ * esperando su siguiente vuelta, y borrarlas acabaría con la repetición.
+ */
+function _esLimpiable(task) {
+  return !!task.done && !(task.recurDays > 0);
+}
+
+/** Quita las tareas completadas de las listas dadas, guarda y repinta. */
+function _limpiarCompletadas(listas) {
+  var abierta = _getOpenDetailTask();
+  if (abierta && _esLimpiable(abierta.task) && listas.indexOf(abierta.project) !== -1) closeTaskDetail();
+  listas.forEach(function(p) {
+    p.tasks = p.tasks.filter(function(tk) { return !_esLimpiable(tk); });
+  });
+  saveAndRender();
+}
+
+var clearCompletedBtn = document.getElementById("settings-clear-completed-btn");
+var _clearCompletedTimer = null;
+if (clearCompletedBtn) clearCompletedBtn.addEventListener("click", async function() {
+  // El resultado se dice en el propio botón: Ajustes tapa las listas y
+  // sin eso parecía que no había pasado nada.
+  function avisar(texto) {
+    var etiqueta = clearCompletedBtn.querySelector("span");
+    if (!etiqueta) return;
+    etiqueta.textContent = texto;
+    clearTimeout(_clearCompletedTimer);
+    _clearCompletedTimer = setTimeout(function() { etiqueta.textContent = t("settings.data.clear"); }, 2500);
+  }
+  var n = projects.reduce(function(suma, p) { return suma + p.tasks.filter(_esLimpiable).length; }, 0);
+  if (n === 0) { avisar(t("settings.data.clear_none")); return; }
+  var ok = await modalConfirm(
+    t(n === 1 ? "settings.data.clear_confirm_one" : "settings.data.clear_confirm_other").replace("{count}", String(n)),
+    t("settings.data.clear")
+  );
+  if (!ok) return;
+  _limpiarCompletadas(projects);
+  avisar(t("settings.data.clear_ok"));
+});
+
 // ─── ELIMINAR TODO (Ajustes → Datos) ─────────────────────────
 // Vacía el workspace entero: todas las listas, todas las tareas, todos
 // los grupos. Confirmación reforzada porque no hay deshacer — a
@@ -3511,8 +3553,7 @@ async function showTodayMenu(x, y) {
 async function showInboxMenu(inboxProject, x, y) {
   closeCtxMenu();
 
-  var pending = (inboxProject.tasks || []).filter(function(t) { return !t.done; });
-  var completed = (inboxProject.tasks || []).filter(function(t) { return t.done; });
+  var completed = (inboxProject.tasks || []).filter(_esLimpiable);
 
   var items = [];
 
@@ -3530,8 +3571,7 @@ async function showInboxMenu(inboxProject, x, y) {
         t("inbox.menu.clear_done_title")
       );
       if (!ok) return;
-      inboxProject.tasks = inboxProject.tasks.filter(function(t) { return !t.done; });
-      saveAndRender();
+      _limpiarCompletadas([inboxProject]);
     }
   });
 
@@ -3554,7 +3594,7 @@ async function showInboxMenu(inboxProject, x, y) {
   });
 
   // Si no hay nada, deshabilitamos las opciones de limpieza visualmente quitándolas.
-  if (pending.length === 0 && completed.length === 0) {
+  if ((inboxProject.tasks || []).length === 0) {
     items = items.filter(function(it) {
       if (!it) return true;
       return it._id !== "empty-inbox";

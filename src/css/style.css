@@ -115,13 +115,13 @@
 
   /* ─── 5. TYPOGRAPHY ─────────────────────────────────────────────
      Las tres familias del tema "tierra" del prototipo v1:
-       fontUI      → Figtree               (interfaz, texto de tarea; antes Inter)
+       fontUI      → Inter                 (interfaz, texto de tarea)
        fontMono    → JetBrains Mono        (solo números: contadores, horas)
        fontDisplay → Bricolage Grotesque   (títulos, marca)               */
-  --font-sans: 'Figtree Variable', 'Figtree', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'Fira Code', monospace;
   --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque',
-    'Figtree Variable', 'Figtree', system-ui, sans-serif;
+    'Inter Variable', 'Inter', system-ui, sans-serif;
 
   /* Escala alineada con el prototipo v1 (tema tierra). */
   --fs-xs: 11px;
@@ -146,9 +146,7 @@
   /* Títulos display — v1 tierra: titleWeight 700, titleTrack -0.035em. */
   --title-track: -0.035em;
 
-  /* 380 y no 300: con Figtree, 300 ya es «ligera» de verdad y el título de
-     las tareas se quedaba sin cuerpo, sobre todo en oscuro. */
-  --fw-semiregular: 380;
+  --fw-semiregular: 300;
   --fw-regular: 400;
   --fw-medium: 500;
   --fw-semibold: 600;
