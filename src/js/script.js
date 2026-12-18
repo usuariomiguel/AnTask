@@ -5260,6 +5260,21 @@ function _getOpenDetailTask() {
   return { task: task, project: project };
 }
 
+/**
+ * Marca la fila cuyo panel está abierto y desmarca la anterior. Antes se
+ * repintaba la lista entera solo para esto, y con muchas tareas el panel
+ * tardaba en arrancar.
+ */
+function _marcarFilaAbierta() {
+  if (!taskList) return;
+  taskList.querySelectorAll("[data-task-id], [data-hoy-task-id], [data-habit-id]").forEach(function(fila) {
+    var d = fila.dataset;
+    fila.classList.toggle("detail-open", d.habitId
+      ? d.habitId === openDetailHabitId
+      : Boolean(openDetailTaskId) && (d.taskId || d.hoyTaskId) === openDetailTaskId);
+  });
+}
+
 function openTaskDetail(taskId, projectId) {
   cerrarNotaAbierta(true);
   // Abrir con el panel ya abierto es cambiar de tarea, no un relevo con
@@ -5286,9 +5301,9 @@ function openTaskDetail(taskId, projectId) {
   document.body.classList.add("task-detail-active");
   _renderTaskDetail();
   _cascadaDetalle(desde);
-  renderTasks(); // refresca la barra de acento en la fila abierta
+  _marcarFilaAbierta();
   // .task-detail-wrap anima su ancho (62px → 100%/340px) durante
-  // --shell-collapse (320ms). _renderTaskDetail() ya llamó a
+  // 220ms. _renderTaskDetail() ya llamó a
   // _autoGrowTitle() en ese mismo instante, con el textarea todavía
   // estrecho a mitad de esa transición — el título se envolvía en un
   // montón de líneas y esa altura enorme se quedaba fijada para
@@ -5310,7 +5325,7 @@ function closeTaskDetail() {
   _soltarPanelHabito();
   if (_detailPanelEls.wrap) _detailPanelEls.wrap.classList.remove("task-detail-wrap--open");
   document.body.classList.remove("task-detail-active");
-  renderTasks(); // quita la barra de acento de la fila que tenía el panel abierto
+  _marcarFilaAbierta();
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -6180,7 +6195,8 @@ function _abrirDetalleHabito(habit) {
   if (cejilla) cejilla.textContent = t("detail.habit_title");
   els.wrap.classList.add("task-detail-wrap--open");
   document.body.classList.add("task-detail-active");
-  renderTasks(); // pinta el panel y la marca de la fila abierta
+  _renderHabitDetail();
+  _marcarFilaAbierta();
   _cascadaDetalle(yaAbierto ? "cambio" : "abrir");
 }
 

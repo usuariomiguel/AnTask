@@ -1219,7 +1219,9 @@ body {
   flex-shrink: 0;
   overflow: hidden;
   color: var(--text-primary);
-  transition: width var(--shell-collapse);
+  /* Más corta que la de la sidebar (--shell-collapse): se abre y se cierra
+     a cada rato, y cada fotograma recoloca la lista entera. */
+  transition: width 0.22s cubic-bezier(0.45, 0.05, 0.2, 1);
 }
 
 .task-detail-wrap.task-detail-wrap--open {
