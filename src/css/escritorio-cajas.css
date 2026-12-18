@@ -406,4 +406,80 @@
   :is(.task-item, .today-item) .task-subring {
     --anillo-tam: 30;
   }
+
+  /* ── Progreso de la cabecera ───────────────────────────────────
+     «1/10» en grande con «hechas · 4 vencidas» debajo y el anillo a 68,
+     para que no se pierda frente al número del día. El SVG se dibuja a 44
+     (script.js) y aquí solo se escala. */
+  .hoy-header-extra {
+    gap: 18px;
+    margin-right: 10px;
+  }
+
+  .hoy-stats {
+    font-size: 14px;
+    line-height: 19px;
+    text-align: right;
+  }
+
+  .hoy-stats :is(strong, .hoy-stats-total),
+  .hoy-stats-de::after {
+    font-size: 30px;
+    line-height: 32px;
+    letter-spacing: -0.02em;
+  }
+
+  .hoy-stats strong {
+    display: inline-block;
+  }
+
+  /* El « de » se queda para los lectores de pantalla y se ve como barra. */
+  .hoy-stats-de {
+    font-size: 0;
+  }
+
+  .hoy-stats-de::after {
+    content: "/" / "";
+  }
+
+  .hoy-stats-pie::before {
+    content: "\a" / "";
+    white-space: pre;
+  }
+
+  .hoy-stats-overdue {
+    display: inline;
+  }
+
+  .hoy-stats-overdue::before {
+    content: " · " / "";
+    color: var(--text-secondary);
+  }
+
+  .hoy-ring,
+  .hoy-ring svg {
+    width: 68px;
+    height: 68px;
+  }
+
+  /* Sobresale de su hueco: en las listas el título mide menos que el
+     anillo y sin esto la cabecera crecería. */
+  .hoy-ring {
+    margin-block: -8px;
+  }
+
+  .hoy-ring-pct {
+    font-size: 16px;
+    font-weight: 650;
+  }
+
+  .tasks-header :is(.theme-toggle-btn, .task-prefs-btn) {
+    width: 40px;
+    height: 40px;
+  }
+
+  .tasks-header :is(.theme-toggle-btn, .task-prefs-btn) .lucide {
+    width: 20px;
+    height: 20px;
+  }
 }
