@@ -11791,7 +11791,7 @@ button {
   .task-item .task-text,
   .today-item .today-text {
     font-size: 15px;
-    font-weight: 550;
+    font-weight: 450;
     letter-spacing: normal;
     white-space: nowrap;
     text-overflow: ellipsis;
