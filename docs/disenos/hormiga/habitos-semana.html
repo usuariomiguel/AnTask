@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hábitos · semana — maqueta</title>
+<!-- Maqueta del 16-dic-2026: hábitos con la semana a la vista, inspirada en
+     un diseño de cuadrícula semanal y pasada al formato de AnTrack (papel
+     kraft, hoja crema, piezas con relieve). Un solo color, el oliva, y sin
+     iconos: casillas grandes y poco más (lo pidió el usuario). ?oscuro para el modo
+     oscuro. Nada de esto está en la app. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  --kraft: #e7cf9b; --kraft-img: url("../../../src/img/papel-kraft-claro.png");
+  --hoja: #fbf4df;  --hoja-img: url("../../../src/img/papel-hoja-claro.png");
+  --txt: #2b2218; --txt2: #6d5f4b; --txt3: #9c8d74;
+  --oliva: #66733a; --oliva-claro: #8d9a5c; --sobre-oliva: #fbf4df;
+  --linea: rgba(90, 70, 40, 0.16);
+  --relieve: inset 0 1px 0 rgba(255,255,255,.75), 0 1px 2px rgba(80,55,10,.14), 0 6px 12px -8px rgba(80,55,10,.42);
+  --elegida: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 3px rgba(60,70,30,.25), 0 8px 14px -8px rgba(60,70,30,.55);
+  --hundida: inset 0 1px 2px rgba(80,55,10,.16), inset 0 0 0 1px rgba(90,70,40,.08);
+  --agua: var(--oliva); --leer: var(--oliva); --andar: var(--oliva); --meditar: var(--oliva);
+}
+:root.oscuro {
+  --kraft: #211a15; --kraft-img: url("../../../src/img/papel-kraft-oscuro.png");
+  --hoja: #352b23;  --hoja-img: url("../../../src/img/papel-hoja-oscuro.png");
+  --txt: #f1e6cf; --txt2: #c2b393; --txt3: #8a7c64;
+  --oliva: #a4b272; --oliva-claro: #a4b272; --sobre-oliva: #231c16;
+  --linea: rgba(255, 240, 210, 0.12);
+  --relieve: inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.4), 0 6px 12px -8px rgba(0,0,0,.7);
+  --elegida: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 3px rgba(0,0,0,.35), 0 8px 14px -8px rgba(0,0,0,.6);
+  --hundida: inset 0 1px 3px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,240,210,.05);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { min-height: 100vh; display: grid; place-items: center; background: #8a7a62; font-family: Figtree, system-ui, sans-serif; color: var(--txt); }
+.oscuro body { background: #0f0c0a; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.papel-kraft { background: var(--kraft) var(--kraft-img) 0 0 / 300px 300px repeat; }
+.papel-hoja { background: var(--hoja) var(--hoja-img) 0 0 / 260px 260px repeat; }
+.lucide { width: 18px; height: 18px; stroke-width: 2.1; }
+
+.tel { position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 0; }
+.estado { height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0; font-weight: 600; font-size: 15px; }
+.estado .ic { display: flex; gap: 6px; align-items: center; }
+
+/* Cabecera */
+.cab { display: flex; align-items: center; gap: 12px; padding: 0 20px; height: 70px; }
+.cab .num { font: 800 56px/0.9 "Bricolage Grotesque"; letter-spacing: -2px; color: var(--oliva); }
+.oscuro .cab .num { color: var(--oliva); }
+.cab .txt { flex: 1; line-height: 1.15; }
+.cab .hoy { font-size: 12px; font-weight: 700; color: var(--oliva); }
+.cab .hoy::before { content: "• "; }
+.cab .dia { font: 700 22px "Bricolage Grotesque"; letter-spacing: -.4px; }
+.cab .sub { font-size: 13px; color: var(--txt2); }
+.cab .sub b { color: var(--txt); }
+.redondo { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; box-shadow: var(--relieve); }
+
+/* Mes compacto: en Semana la tira de días sobra (la cuadrícula ya la tiene) */
+.mes { display: flex; align-items: center; gap: 8px; padding: 6px 20px 8px; }
+.mes .redondo { width: 34px; height: 34px; }
+.mes h2 { flex: 1; font: 700 19px "Bricolage Grotesque"; letter-spacing: -.3px; }
+
+/* Hoja */
+.hoja { position: absolute; left: 0; right: 0; top: 230px; bottom: 0; border-radius: 30px 30px 0 0; box-shadow: var(--relieve); padding: 0 18px 120px; overflow: hidden auto; scrollbar-width: none; }
+/* Tareas | Hábitos: pastillas sobre el kraft, como en la app */
+.pastillas { display: flex; gap: 8px; align-items: center; padding: 2px 20px 0; }
+.pastilla { height: 34px; padding: 0 15px; border-radius: 17px; font-weight: 600; font-size: 14px; box-shadow: var(--relieve); }
+.pastilla small { font-size: 12px; font-weight: 600; margin-left: 4px; color: var(--txt2); }
+.pastilla.on { background: var(--oliva); color: var(--sobre-oliva); box-shadow: var(--elegida); }
+.pastilla.on small { color: inherit; opacity: .8; }
+.pastillas .stats { margin-left: auto; width: 34px; height: 34px; }
+.pastillas .stats .lucide { width: 16px; height: 16px; }
+.pestanas { display: flex; gap: 26px; padding: 16px 4px 0; align-items: flex-end; }
+.pestana { font: 600 15px Figtree; color: var(--txt2); padding-bottom: 8px; border-bottom: 3px solid transparent; }
+.pestana small { font-size: 12px; margin-left: 3px; }
+.pestana.on { color: var(--txt); border-color: var(--oliva); }
+.pestanas .stats { margin-left: auto; padding-bottom: 8px; color: var(--txt2); }
+
+.seg { display: grid; grid-template-columns: 1fr 1fr; margin: 16px 0 0; padding: 4px; border-radius: 14px; box-shadow: var(--hundida); }
+.seg button { height: 32px; border-radius: 10px; font-weight: 600; font-size: 14px; color: var(--txt2); }
+.seg button.on { background: var(--oliva); color: var(--sobre-oliva); box-shadow: var(--elegida); }
+
+.semana-cab { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 2px 2px; }
+.semana-cab h3 { font: 700 17px "Bricolage Grotesque"; letter-spacing: -.2px; }
+.semana-cab h3 span { color: var(--txt2); font-weight: 500; }
+.semana-cab .n { font-size: 12px; color: var(--txt3); font-weight: 600; letter-spacing: .3px; display: flex; gap: 8px; align-items: center; }
+.semana-cab .n .lucide { width: 15px; height: 15px; }
+
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.letras { margin: 0 0 2px; padding-left: 0; }
+.letras span { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: .4px; color: var(--txt3); }
+.letras span.hoy { color: var(--oliva); }
+
+.habito { padding: 8px 0 12px; border-bottom: 1.5px dotted var(--linea); }
+.habito:last-of-type { border-bottom: 0; }
+.h-cab { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+.h-ic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.h-ic .lucide { width: 15px; height: 15px; }
+.h-nom { flex: 1; font-weight: 500; font-size: 16px; }
+.h-nom small { font-size: 12px; font-weight: 500; color: var(--txt3); margin-left: 6px; }
+.h-racha { display: flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 700; color: var(--oliva); margin-right: 8px; }
+.h-racha svg { width: 16px; height: 16px; }
+.h-cuenta { font: 700 16px "Bricolage Grotesque"; color: var(--txt2); }
+.h-cuenta b { color: var(--txt); }
+
+/* Las casillas del día: piezas de papel */
+.c { position: relative; height: 46px; border-radius: 13px; display: grid; place-items: center; overflow: hidden; }
+.c .lucide { width: 22px; height: 22px; stroke-width: 3; position: relative; }
+.c .tick { position: relative; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.c--falta { box-shadow: var(--relieve); }                         /* tocaba y no se hizo */
+.c--hecho { background: var(--c); color: var(--sobre-oliva); box-shadow: var(--elegida); }
+.oscuro .c--hecho { color: #231c16; }
+.c--hoy { box-shadow: inset 0 0 0 2px var(--oliva), var(--relieve); }
+.c--futuro { box-shadow: inset 0 0 0 1.5px var(--linea); background: transparent; }
+.c--libre { box-shadow: none; background: transparent; }           /* no tocaba (cada N días) */
+.c--libre::after { content: ""; width: 46%; height: 2px; border-radius: 2px; background: var(--txt3); opacity: .55; transform: rotate(-45deg); }
+.c--parcial { box-shadow: var(--relieve); }
+.c--parcial::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--p); background: color-mix(in srgb, var(--c) 75%, transparent); }
+.c--parcial.c--hoy { box-shadow: inset 0 0 0 2px var(--oliva), var(--relieve); }
+.c .cant { position: relative; font: 700 15px "Bricolage Grotesque"; color: var(--txt); }
+.c--nota::after { content: ""; position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--sobre-oliva); opacity: .9; }
+
+.semana-nota { margin: 10px 0 0; width: 100%; height: 44px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 14.5px; color: var(--oliva); border: 1.5px dashed color-mix(in srgb, var(--oliva) 55%, transparent); }
+.semana-nota .lucide { width: 17px; height: 17px; }
+
+/* Barra de abajo (la de producción) */
+.nav { position: absolute; left: 14px; bottom: 22px; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 34px; box-shadow: var(--relieve), 0 14px 24px -14px rgba(80,55,10,.45); }
+.nav button { width: 66px; height: 58px; border-radius: 28px; display: grid; place-items: center; align-content: center; gap: 2px; font-size: 11.5px; font-weight: 600; color: var(--txt2); }
+.nav button.on { background: var(--oliva); color: var(--sobre-oliva); box-shadow: var(--elegida); }
+.nav .yo { width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--oliva) 25%, var(--hoja)); margin: 0 10px; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--oliva) 40%, transparent); }
+.fab { position: absolute; right: 18px; bottom: 26px; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--oliva); color: var(--sobre-oliva); box-shadow: var(--elegida), 0 10px 18px -8px rgba(60,70,30,.5); }
+.fab .lucide { width: 28px; height: 28px; }
+
+/* Vista Hoy (la lista de siempre, con la racha) */
+/* Vista Hoy: una casilla grande por hábito (la misma pieza que en la semana) */
+.hoy-cab { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 2px 4px; }
+.hoy-cab h3 { font: 700 17px "Bricolage Grotesque"; letter-spacing: -.2px; }
+.hoy-cab h3 span { color: var(--txt2); font-weight: 500; }
+.hoy-cab .n { font-size: 13px; font-weight: 600; color: var(--txt2); }
+.hoy-cab .n b { color: var(--txt); font: 700 15px "Bricolage Grotesque"; }
+.lista-hoy { margin-top: 4px; }
+.fila { display: flex; align-items: center; gap: 14px; padding: 11px 0; border-bottom: 1.5px dotted var(--linea); }
+.fila:last-of-type { border-bottom: 0; }
+.fila .c { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 15px; }
+.fila .c .lucide { width: 24px; height: 24px; }
+.fila .c .cant { font-size: 17px; }
+.fila .txt { flex: 1; min-width: 0; }
+.fila .nom { font-size: 16px; font-weight: 500; }
+.fila .meta { font-size: 12.5px; color: var(--txt3); margin-top: 2px; }
+.fila.hecha .nom { color: var(--txt2); }
+.fila.libre .nom, .fila.libre .meta { color: var(--txt3); }
+.fila .h-racha { margin-right: 0; }
+.paso { display: flex; align-items: center; gap: 6px; }
+.paso button { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; box-shadow: var(--relieve); }
+.paso .lucide { width: 16px; height: 16px; stroke-width: 2.6; }
+.anadir { display: flex; align-items: center; gap: 14px; padding: 14px 0; color: var(--txt2); font-size: 15.5px; width: 100%; }
+.anadir span.mas { width: 52px; display: grid; place-items: center; }
+/* Añadir un hábito (como en la app), con la cantidad que entiende al escribir */
+.anadir-h { display: flex; align-items: center; gap: 10px; padding: 14px 2px 4px; color: var(--txt3); font-size: 15.5px; }
+.anadir-h .mas .lucide { width: 18px; height: 18px; }
+.anadir-h.escribiendo { color: var(--txt); }
+.anadir-h.escribiendo .escrito::after { content: ""; display: inline-block; width: 2px; height: 18px; margin-left: 1px; vertical-align: -3px; background: var(--oliva); }
+.chip-cant { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 13px; font-size: 12.5px; font-weight: 700; color: var(--sobre-oliva); background: var(--oliva); box-shadow: var(--elegida); }
+.chip-cant .lucide { width: 13px; height: 13px; stroke-width: 2.6; }
+/* Captura rápida de hábito: la de tareas, con sus atajos (repetir y veces) */
+.captura { position: absolute; z-index: 11; left: 0; right: 0; bottom: 0; padding: 0 18px 26px; border-radius: 30px 30px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.3); }
+.cap-hormiga { position: absolute; left: 36px; top: -24px; width: 28px; height: 28px; color: var(--oliva); }
+.cap-campo { margin-top: 4px; min-height: 54px; padding: 14px 16px; border-radius: 22px; border: 2px solid color-mix(in srgb, var(--oliva) 70%, transparent); font-size: 16.5px; line-height: 1.4; }
+.cap-campo mark { color: var(--oliva); background: color-mix(in srgb, var(--oliva) 14%, transparent); border-radius: 6px; padding: 1px 3px; }
+.cap-campo .cursor { display: inline-block; width: 2px; height: 19px; margin-left: 2px; vertical-align: -4px; background: var(--oliva); }
+.cap-chips { display: flex; gap: 8px; margin-top: 12px; }
+.cap-chip { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 17px; border: 1.5px solid var(--linea); font-weight: 600; font-size: 14px; }
+.cap-chip .lucide { width: 15px; height: 15px; color: var(--oliva); }
+.cap-ayuda { margin: 12px 2px 0; font-size: 13px; line-height: 1.45; color: var(--txt2); }
+.cap-ayuda b { color: var(--txt); }
+.cap-pie { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.cap-ic { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--txt2); }
+.cap-ic.on { color: var(--oliva); background: color-mix(in srgb, var(--oliva) 14%, transparent); }
+.cap-anadir { margin-left: auto; height: 44px; padding: 0 20px; border-radius: 22px; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15.5px; background: var(--oliva); color: var(--sobre-oliva); box-shadow: var(--elegida); }
+/* Hoja del hábito (la de detalles de la app), con la fila nueva */
+.velo { position: absolute; inset: 0; z-index: 10; background: rgba(30, 22, 12, .38); }
+.hoja-modal { position: absolute; z-index: 11; left: 0; right: 0; bottom: 0; padding: 0 22px 34px; border-radius: 30px 30px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.3); }
+.asa { display: block; width: 38px; height: 5px; margin: 9px auto 10px; border-radius: 3px; background: var(--txt3); opacity: .5; }
+.hm-titulo { font: 700 24px "Bricolage Grotesque"; letter-spacing: -.4px; padding: 4px 0 6px; }
+.hm-rotulo { margin: 14px 0 6px; font-size: 13px; font-weight: 650; color: var(--txt2); }
+.hm-fila { display: flex; align-items: center; gap: 12px; min-height: 52px; color: var(--txt2); }
+.hm-fila .hm-txt { flex: 1; color: var(--txt); font-size: 15.5px; }
+.hm-valor { color: var(--txt2); font-size: 14.5px; }
+.hm-flecha { opacity: .6; }
+.hm-n { min-width: 26px; text-align: center; font: 700 18px "Bricolage Grotesque"; color: var(--txt); }
+.hm-ayuda { font-size: 12.5px; line-height: 1.45; color: var(--txt3); margin: 2px 0 0 30px; }
+.hm-muestra { display: flex; align-items: center; gap: 8px; }
+.hm-muestra .c { width: 46px; height: 46px; flex: 0 0 46px; }
+.hm-muestra-txt { margin-left: 6px; font-size: 12.5px; color: var(--txt3); }
+/* La tira de días vuelve en Hoy: ahí sí se elige el día */
+.tira { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding: 0 18px 12px; }
+.tira .d { height: 62px; border-radius: 15px; display: grid; place-items: center; align-content: center; gap: 1px; box-shadow: var(--relieve); }
+.tira .d small { font-size: 10px; font-weight: 700; letter-spacing: .5px; color: var(--txt2); }
+.tira .d b { font: 700 18px "Bricolage Grotesque"; }
+.tira .d.on { background: var(--oliva); box-shadow: var(--elegida); color: var(--sobre-oliva); }
+.tira .d.on small { color: inherit; opacity: .85; }
+.tel .hoja { top: 300px; }
+.tira .d.hoy-d { box-shadow: inset 0 0 0 2px var(--oliva), var(--relieve); }
+.tira .d.hoy-d small, .tira .d.hoy-d b { color: var(--oliva); }
+.tira .puntos { display: flex; gap: 3px; height: 5px; margin-top: 2px; }
+.tira .puntos i { width: 5px; height: 5px; border-radius: 50%; background: var(--oliva); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="hormiga" viewBox="200.4 293.4 378.8 378.8"><g transform="translate(0,1024) scale(0.1,-0.1)"><path d="M4677 6971 c-226 -115 -446 -493 -447 -767 0 -71 16 -94 53 -77 18 8 31 35 56 111 18 55 53 137 79 183 62 111 203 254 321 324 100 59 124 87 124 146 0 85 -95 126 -186 80z"/><path d="M5250 6789 c-249 -65 -527 -292 -666 -543 -43 -78 -44 -119 -3 -124 23 -3 36 9 87 71 160 196 380 325 635 373 98 19 132 35 152 74 31 60 8 131 -50 156 -44 18 -64 17 -155 -7z"/><path d="M4283 6055 c-131 -29 -248 -116 -300 -223 -25 -50 -28 -68 -28 -152 0 -86 3 -101 32 -163 105 -222 420 -365 686 -313 276 54 383 265 260 514 -68 138 -222 272 -369 321 -82 27 -202 34 -281 16z"/><path d="M3762 5524 c-68 -34 -152 -127 -197 -218 -63 -126 -60 -285 6 -340 47 -40 98 -36 173 14 74 47 187 100 217 100 27 0 90 66 114 120 l18 40 -81 84 c-73 75 -132 164 -132 202 0 13 -23 24 -49 24 -9 0 -40 -12 -69 -26z"/><path d="M3234 5398 c-312 -32 -686 -360 -834 -732 -54 -137 -73 -236 -74 -381 0 -112 3 -136 21 -177 28 -62 67 -83 153 -82 204 3 498 164 704 386 94 101 156 198 198 309 29 78 31 92 29 194 -7 279 -6 286 22 356 15 36 27 71 27 77 0 38 -123 63 -246 50z"/><path d="M3960 5022 c-83 -28 -216 -100 -301 -164 -176 -132 -319 -323 -461 -613 -140 -287 -150 -405 -34 -405 36 0 46 6 91 54 32 34 109 154 210 328 260 444 297 494 383 505 62 8 108 -19 157 -96 23 -36 90 -158 150 -271 199 -378 263 -478 333 -511 73 -36 141 -6 157 68 8 42 -21 161 -92 366 -107 314 -228 574 -305 663 -73 83 -180 112 -288 76z"/></g></symbol>
+</svg>
+
+<div class="tel papel-kraft">
+  <div class="estado"><span>9:41</span><span class="ic"><i data-lucide="signal"></i><i data-lucide="wifi"></i><i data-lucide="battery-full"></i></span></div>
+
+  <div class="cab">
+    <div class="num">16</div>
+    <div class="txt">
+      <div class="hoy">Hoy</div>
+      <div class="dia">miércoles</div>
+      <div class="sub"><b>1/4</b> hábitos hoy</div>
+    </div>
+    <button class="redondo papel-hoja"><i data-lucide="search"></i></button>
+    <button class="redondo papel-hoja" onclick="document.documentElement.classList.toggle('oscuro')"><i data-lucide="sun"></i></button>
+  </div>
+
+  <div class="mes">
+    <button class="redondo papel-hoja"><i data-lucide="chevron-down"></i></button>
+    <h2>Diciembre 2026</h2>
+    <button class="redondo papel-hoja"><i data-lucide="chevron-left"></i></button>
+    <button class="redondo papel-hoja"><i data-lucide="chevron-right"></i></button>
+  </div>
+
+  <div class="tira" id="tira"></div>
+
+  <div class="pastillas">
+    <button class="pastilla papel-hoja">Tareas <small>0/2</small></button>
+    <button class="pastilla on">Hábitos <small>1/4</small></button>
+    <button class="redondo papel-hoja stats"><i data-lucide="chart-no-axes-column"></i></button>
+  </div>
+
+  <div class="hoja papel-hoja">
+
+    <section id="v-semana">
+      <div class="semana-cab">
+        <h3>Esta semana <span>· 14–20 dic</span></h3>
+        <span class="n">SEMANA 51 <i data-lucide="share"></i></span>
+      </div>
+      <div id="habitos"></div>
+      <button class="anadir-h" id="anadir-h"><span class="mas"><i data-lucide="plus"></i></span><span>Añadir un hábito…</span></button>
+      <button class="semana-nota"><i data-lucide="notebook-pen"></i> ¿Qué tal tu semana?</button>
+    </section>
+
+    <section id="v-hoy" hidden>
+      <div class="hoy-cab"><h3>Hoy <span>· miércoles 16</span></h3><span class="n" id="hoy-n"></span></div>
+      <div class="lista-hoy" id="lista-hoy"></div>
+      <button class="anadir"><span class="mas"><i data-lucide="plus"></i></span>Añadir un hábito…</button>
+    </section>
+  </div>
+
+  <div class="velo" id="velo" hidden></div>
+  <div class="hoja-modal papel-hoja" id="hoja-modal" hidden>
+    <span class="asa"></span>
+    <div class="hm-titulo">Beber agua</div>
+    <p class="hm-rotulo">Cada cuánto</p>
+    <div class="hm-fila"><i data-lucide="repeat"></i><span class="hm-txt">Frecuencia</span><span class="hm-valor">Cada día</span><i data-lucide="chevron-right" class="hm-flecha"></i></div>
+    <div class="hm-fila"><i data-lucide="hash"></i><span class="hm-txt">Veces al día</span>
+      <span class="paso"><button aria-label="Una menos"><i data-lucide="minus"></i></button><b class="hm-n">8</b><button aria-label="Una más"><i data-lucide="plus"></i></button></span></div>
+    <p class="hm-ayuda">Con más de una, la casilla se va llenando: cada toque suma una vez. Mantener pulsado, para quitar.</p>
+    <p class="hm-rotulo">Casilla</p>
+    <div class="hm-muestra" style="--c: var(--oliva)">
+      <span class="c c--parcial papel-hoja" style="--p:37%"><span class="cant">3</span></span>
+      <span class="c c--parcial papel-hoja" style="--p:75%"><span class="cant">6</span></span>
+      <span class="c c--hecho"><svg class="tick" viewBox="0 0 24 24"><path d="M4.2 12.8c1.1.6 2.4 2 3.6 3.6.6.8 1.1 1.3 1.5 1.1.4-.2 1-1.2 1.8-2.6C13 11.2 16.2 6.9 20.6 4.4"/></svg></span>
+      <span class="hm-muestra-txt">3 de 8 · 6 de 8 · hecho</span>
+    </div>
+  </div>
+
+  <div class="velo" id="velo-cap" hidden></div>
+  <div class="captura papel-hoja" id="captura" hidden>
+    <svg class="cap-hormiga" fill="currentColor"><use href="#hormiga"/></svg>
+    <span class="asa"></span>
+    <div class="cap-campo">Beber agua <mark>8 veces</mark> <mark>cada 2 días</mark><span class="cursor"></span></div>
+    <div class="cap-chips">
+      <span class="cap-chip"><i data-lucide="repeat"></i>Cada 2 días</span>
+      <span class="cap-chip"><i data-lucide="hash"></i>8 al día</span>
+    </div>
+    <p class="cap-ayuda">Se guarda como <b>«Beber agua»</b>. También entiende «cada día», «cada 3 días» o «x8».</p>
+    <div class="cap-pie">
+      <button class="cap-ic on"><i data-lucide="repeat"></i></button>
+      <button class="cap-ic on"><i data-lucide="hash"></i></button>
+      <button class="cap-anadir"><i data-lucide="arrow-right"></i>Añadir</button>
+    </div>
+  </div>
+
+  <nav class="nav papel-hoja">
+    <button class="on"><i data-lucide="calendar-check"></i>Hoy</button>
+    <button><i data-lucide="inbox"></i>Inbox</button>
+    <button><i data-lucide="notebook-pen"></i>Notas</button>
+    <span class="yo"></span>
+  </nav>
+  <button class="fab"><i data-lucide="plus"></i></button>
+</div>
+
+<script>
+if (location.search.indexOf("oscuro") !== -1) document.documentElement.classList.add("oscuro");
+// Estados por día (L..D). hoy = miércoles (índice 2).
+//  h = hecho · f = tocaba y no se hizo · p<n> = parcial (cantidad) · l = no tocaba
+//  · u = futuro · n = hecho con nota del día. El de hoy lleva además el filete.
+const HOY = 2;
+const HABITOS = [
+  { nom: "Beber agua", sub: "8 al día", ic: "droplet", c: "--agua", racha: 3, meta: 8, dias: ["h", "p5", "p3", "u", "u", "u", "u"] },
+  { nom: "Leer 10 minutos", sub: "", ic: "book-open", c: "--leer", racha: 9, dias: ["h", "n", "h", "u", "u", "u", "u"] },
+  { nom: "Salir a andar", sub: "Cada 2 días", ic: "footprints", c: "--andar", racha: 4, dias: ["h", "l", "f", "l", "u", "l", "u"] },
+  { nom: "Meditar", sub: "", ic: "flower-2", c: "--meditar", racha: 1, dias: ["f", "h", "f", "u", "u", "u", "u"] },
+];
+const TICK = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 12.8c1.1.6 2.4 2 3.6 3.6.6.8 1.1 1.3 1.5 1.1.4-.2 1-1.2 1.8-2.6C13 11.2 16.2 6.9 20.6 4.4"/></svg>';
+const ant = '<svg fill="currentColor"><use href="#hormiga"/></svg>';
+
+function casilla(h, est, i) {
+  const hoy = i === HOY ? " c--hoy" : "";
+  if (est === "h") return '<button class="c c--hecho" data-i="' + i + '">' + TICK + '</button>';
+  if (est === "n") return '<button class="c c--hecho c--nota" data-i="' + i + '" title="Con nota del día">' + TICK + '</button>';
+  if (est === "l") return '<span class="c c--libre" title="No tocaba"></span>';
+  if (est === "u") return '<span class="c c--futuro"></span>';
+  if (est[0] === "p") { const n = +est.slice(1); return '<button class="c c--parcial papel-hoja' + hoy + '" style="--p:' + Math.round(n / h.meta * 100) + '%" data-i="' + i + '"><span class="cant">' + n + '</span></button>'; }
+  return '<button class="c c--falta papel-hoja' + hoy + '" data-i="' + i + '"></button>';
+}
+function cuenta(h) {
+  let hechos = 0, tocaban = 0;
+  h.dias.forEach((d, i) => { if (i > HOY || d === "l" || d === "u") return; tocaban++; if (d === "h" || d === "n") hechos++; });
+  return '<span class="h-cuenta"><b>' + hechos + '</b>/' + tocaban + '</span>';
+}
+function pintar() {
+  document.getElementById("habitos").innerHTML = HABITOS.map((h, k) =>
+    '<div class="habito" style="--c: var(' + h.c + ')" data-k="' + k + '">' +
+      '<div class="h-cab">' +
+        '<span class="h-nom">' + h.nom + (h.sub ? '<small>' + h.sub + '</small>' : "") + '</span>' +
+        '<span class="h-racha" title="Racha">' + ant + h.racha + '</span>' + cuenta(h) + '</div>' +
+      '<div class="grid">' + h.dias.map((d, i) => casilla(h, d, i)).join("") + '</div>' +
+    '</div>').join("");
+  let hechos = 0, tocan = 0;
+  document.getElementById("lista-hoy").innerHTML = HABITOS.map((h, k) => {
+    const d = h.dias[HOY], ok = d === "h" || d === "n";
+    if (d !== "l") { tocan++; if (ok) hechos++; }
+    const meta = d === "l" ? "Hoy no toca · " + h.sub.toLowerCase()
+      : h.meta ? (d === "h" ? h.meta : (d[0] === "p" ? d.slice(1) : 0)) + " de " + h.meta
+      : (h.sub || "Cada día");
+    const lado = h.meta && d !== "l"
+      ? '<span class="paso"><button data-k="' + k + '" data-paso="-1" aria-label="Uno menos"><i data-lucide="minus"></i></button><button data-k="' + k + '" data-paso="1" aria-label="Uno más"><i data-lucide="plus"></i></button></span>'
+      : '<span class="h-racha" title="Racha">' + ant + h.racha + '</span>';
+    const casillaHoy = casilla(h, d, HOY).replace('<button class="c', '<button data-k="' + k + '" class="c');
+    return '<div class="fila' + (ok ? " hecha" : "") + (d === "l" ? " libre" : "") + '" style="--c: var(' + h.c + ')">' + casillaHoy +
+      '<span class="txt"><div class="nom">' + h.nom + '</div><div class="meta">' + meta + '</div></span>' + lado + '</div>';
+  }).join("");
+  document.getElementById("hoy-n").innerHTML = "<b>" + hechos + "</b>/" + tocan + " hechos";
+  document.getElementById("tira").innerHTML = ["LUN 14","MAR 15","MIÉ 16","JUE 17","VIE 18","SÁB 19","DOM 20"].map((x, i) =>
+    '<span class="d papel-hoja' + (i === HOY ? " hoy-d" : "") + '"><small>' + x.split(" ")[0] + '</small><b>' + x.split(" ")[1] + '</b>' + (i === HOY ? '<span class="puntos"><i></i><i></i></span>' : "") + '</span>').join("");
+  lucide.createIcons();
+}
+// Tocar una casilla: hecho ⇄ sin hacer; con cantidad, suma uno hasta la meta.
+function cantidad(h, d) { return d === "h" ? h.meta : (d[0] === "p" ? +d.slice(1) : 0); }
+function poner(h, i, n) { n = Math.max(0, Math.min(h.meta, n)); h.dias[i] = n >= h.meta ? "h" : (n === 0 ? "f" : "p" + n); }
+function tocar(h, i) {
+  const d = h.dias[i];
+  if (h.meta) poner(h, i, d === "h" ? 0 : cantidad(h, d) + 1);
+  else h.dias[i] = (d === "h" || d === "n") ? "f" : "h";
+}
+document.getElementById("habitos").addEventListener("click", (e) => {
+  const c = e.target.closest("button.c"); if (!c) return;
+  tocar(HABITOS[+c.closest(".habito").dataset.k], +c.dataset.i);
+  pintar();
+});
+document.getElementById("lista-hoy").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-k]"); if (!b) return;
+  const h = HABITOS[+b.dataset.k];
+  if (b.dataset.paso) poner(h, HOY, cantidad(h, h.dias[HOY]) + Number(b.dataset.paso));
+  else tocar(h, HOY);
+  pintar();
+});
+document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".seg button").forEach((x) => x.classList.toggle("on", x === b));
+  document.getElementById("v-semana").hidden = b.dataset.vista !== "semana";
+  document.getElementById("v-hoy").hidden = b.dataset.vista !== "hoy";
+  document.getElementById("tira").hidden = b.dataset.vista !== "hoy";
+  document.querySelector(".tel").classList.toggle("vista-hoy", b.dataset.vista === "hoy");
+}));
+if (location.hash === "#escribir") { document.getElementById("velo-cap").hidden = false; document.getElementById("captura").hidden = false; }
+document.getElementById("anadir-h").addEventListener("click", () => { document.getElementById("velo-cap").hidden = false; document.getElementById("captura").hidden = false; });
+document.getElementById("velo-cap").addEventListener("click", () => { document.getElementById("velo-cap").hidden = true; document.getElementById("captura").hidden = true; });
+if (location.hash === "#crear") { document.getElementById("velo").hidden = false; document.getElementById("hoja-modal").hidden = false; }
+pintar();
+</script>
+</body>
+</html>

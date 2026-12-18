@@ -372,3 +372,29 @@ Capturas nuevas: `movil-inbox-calendario`, `movil-semana`, `semana` y `movil-bie
 - Rehechas todas las de PC y tableta (por los contadores de la barra lateral) y las de acentos de PC.
 - En el móvil, rehechas `movil-notas` y `movil-ajustes-abajo`, más dos que estaban desfasadas y aún tenían la barra de abajo antigua: `movil-hoy` y `movil-deshacer`.
 - Cada una con su `-oscuro`.
+
+## Hábitos con la semana a la vista (16-dic-2026)
+
+- **Archivos:** `habitos-semana.html` (móvil, 390×844; `?oscuro` para el modo oscuro) y las capturas `movil-habitos-semana.png` y `movil-habitos-semana-oscuro.png`.
+- **De dónde sale:** una cuadrícula semanal de inspiración, pasada al formato de AnTrack (papel kraft, hoja crema, piezas con relieve). Un solo color, el oliva, y sin iconos: casillas grandes y poco más.
+- **Qué cambia:**
+  - **Tareas | Hábitos:** pastillas sobre el kraft, encima de la hoja (la elegida, rellena de oliva), como en la app.
+  - **Siempre la semana:** sin «Semana | Hoy» (lo descartó el usuario).
+  - **La tira de días, como en la app** (LUN 14…, hoy con su filete): hace de cabecera de las columnas, así que sobra la fila L M X J V S D.
+  - **El ✓ de la app** (el trazo a mano de `.task-check`), no el de iconos.
+  - **Cada hábito es una fila con siete casillas, de lunes a domingo:**
+    - hecho: relleno de su color, con ✓;
+    - hoy: con el filete oliva;
+    - tocaba y no se hizo: pieza de papel vacía;
+    - no tocaba (cada N días): una raya;
+    - lo que falta de semana: solo el contorno.
+  - **Racha:** una hormiguita con el número junto a cada hábito, y a la derecha lo cumplido de lo que tocaba hasta hoy (p. ej. 1/3).
+- **Nuevo en los datos (de momento solo idea):**
+  - **Cantidad por día:** p. ej. 8 vasos de agua. La casilla se llena desde abajo y enseña cuántos llevas.
+  - **Nota del día:** el puntito en la esquina.
+  - **«¿Qué tal tu semana?»:** abriría una nota «Semana 51».
+- **Hábitos de varias veces al día** (p. ej. agua, 8 veces):
+  - **al crearlo,** «Añadir un hábito…» abre la hoja de captura rápida de las tareas, con los atajos de hábito: «Beber agua 8 veces cada 2 días» resalta lo que entiende y lo enseña en chips («Cada 2 días», «8 al día»); abajo, repetir y veces (captura `movil-habitos-semana-escribir*.png`, `#escribir`);
+  - **después,** en su hoja de detalles, con una fila nueva «Veces al día» − 8 + debajo de «Frecuencia» (capturas `movil-habitos-semana-crear*.png`, `#crear`);
+  - **en la semana,** cada toque suma una vez y la casilla se llena desde abajo; al llegar a la meta, ✓. Mantener pulsado, para quitar una.
+- **Prueba:** tocar una casilla la marca o desmarca; en un hábito con cantidad, suma uno hasta la meta.
