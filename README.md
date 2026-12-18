@@ -181,7 +181,6 @@ AnTask/
         ├── analytics.js        # Vercel Analytics — solo tras consentimiento
         ├── consent.js          # Banner y estado de consentimiento de analítica
         ├── sync-loader.js      # Carga diferida del chunk de Firebase
-        ├── paste-utils.js      # Utilidades de pegado en editores
         ├── setup-lucide.js     # Registro/render de iconos Lucide
         ├── sections-and-profile.js  # Menú de perfil + ajustes
         ├── i18n/                # ── Internacionalización ───────────
@@ -205,7 +204,6 @@ AnTask/
         │   └── onboarding.js      # Tour guiado
         └── utils/                # ── Utilidades puras ───────────────
             ├── html.js             # escHtml
-            ├── sanitize-html.js    # Saneamiento de HTML (DOMPurify)
             ├── string.js           # capitalizeFirst
             ├── id.js               # generateId
             ├── date.js             # getDueDateState, formatDueDate
@@ -295,7 +293,6 @@ Los datos se almacenan en `/users/{uid}/workspace/data`. Si no se configura, la 
 | Tests          | Vitest (unit) + Playwright (e2e, con axe-core a11y) |
 | Almacenamiento | `localStorage`                                    |
 | Sincronización | Firebase Firestore modular v9+ (opcional)         |
-| Saneamiento    | DOMPurify (contenido de usuario)                  |
 | Analítica      | Vercel Analytics — opt-in, sin cookies            |
 | i18n           | Español / English                                 |
 | Iconos         | Lucide (self-hosted vía npm)                      |

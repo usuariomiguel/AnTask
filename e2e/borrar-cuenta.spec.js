@@ -82,6 +82,8 @@ test.describe("Borrar la cuenta", () => {
 
     // No deja borrar hasta escribir la palabra (da igual mayúsculas o no).
     await expect(borrar).toBeDisabled();
+    // El diálogo pone el foco solo al abrirse: escribir antes mandaba el texto al otro campo.
+    await expect(ventana.locator("#borrar-clave")).toBeFocused();
     await ventana.locator("#borrar-palabra").fill("borra");
     await expect(borrar).toBeDisabled();
     await ventana.locator("#borrar-palabra").fill("borrar");
@@ -110,6 +112,8 @@ test.describe("Borrar la cuenta", () => {
     await conSesion(page, { respuestas: ["antrack/a-medias"] });
     await page.click("#settings-delete-account-btn");
     const ventana = page.locator(".modal-box-v1:has(#borrar-palabra)");
+    // El diálogo pone el foco solo al abrirse: escribir antes mandaba el texto al otro campo.
+    await expect(ventana.locator("#borrar-clave")).toBeFocused();
     await ventana.locator("#borrar-palabra").fill("BORRAR");
     await ventana.locator(".modal-btn-danger").click();
 
@@ -128,6 +132,8 @@ test.describe("Borrar la cuenta", () => {
     await conSesion(page, { respuestas: ["antrack/datos-sin-confirmar|permission-denied"] });
     await page.click("#settings-delete-account-btn");
     const ventana = page.locator(".modal-box-v1:has(#borrar-palabra)");
+    // El diálogo pone el foco solo al abrirse: escribir antes mandaba el texto al otro campo.
+    await expect(ventana.locator("#borrar-clave")).toBeFocused();
     await ventana.locator("#borrar-palabra").fill("BORRAR");
     await ventana.locator("#borrar-clave").fill("buena");
     await ventana.locator(".modal-btn-danger").click();
@@ -144,6 +150,8 @@ test.describe("Borrar la cuenta", () => {
     const ventana = page.locator(".modal-box-v1:has(#borrar-palabra)");
     await expect(ventana.locator("#borrar-clave")).toHaveCount(0);
     await expect(ventana).toContainText("volver a entrar con Google");
+    // El diálogo pone el foco solo al abrirse: escribir antes mandaba el texto al otro campo.
+    await expect(ventana.locator("#borrar-palabra")).toBeFocused();
     await ventana.locator("#borrar-palabra").fill("BORRAR");
     await ventana.locator(".modal-btn-danger").click();
     await expect(ventana.locator('[role="alert"]')).toContainText("borra la cuenta en los 5 minutos siguientes");
@@ -167,6 +175,8 @@ test.describe("Borrar la cuenta en el móvil", () => {
     const caja = await ventana.boundingBox();
     expect(caja.x).toBeGreaterThanOrEqual(0);
     expect(caja.x + caja.width).toBeLessThanOrEqual(390);
+    // El diálogo pone el foco solo al abrirse: escribir antes mandaba el texto al otro campo.
+    await expect(ventana.locator("#borrar-clave")).toBeFocused();
     await ventana.locator("#borrar-palabra").fill("BORRAR");
     await ventana.locator("#borrar-clave").fill("buena");
     await ventana.locator(".modal-btn-danger").tap();

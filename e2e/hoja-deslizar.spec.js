@@ -78,6 +78,8 @@ test("deslizar hacia abajo cierra la nota y guarda lo escrito", async ({ page })
   await page.locator('.nota-tarjeta[data-nota-id="n1"]').tap();
   const hoja = page.locator(".modal-sheet.nota-editor");
   await expect(hoja).toBeVisible();
+  // La nota pone el foco en el texto al abrirse; antes de eso, lo escrito se iba allí.
+  await expect(page.locator(".nota-editor .nota-ed-texto")).toBeFocused();
   await page.locator(".nota-editor .nota-ed-titulo").fill("Compra del finde");
   await page.waitForTimeout(400);
 

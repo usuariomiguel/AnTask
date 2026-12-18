@@ -54,8 +54,6 @@
      terciario. */
   --surface-desk: #2a221c;
   /* escritorio detrás del panel flotante (canvas resultante: #362d26) */
-  --surface-deep: #2f2620;
-  /* sidebar, capa más profunda */
   --surface-canvas: rgba(255, 238, 214, 0.055);
   /* canvas principal (panel central hundido): crema al 5,5 % sobre el
      desk. Translúcido a propósito; su versión opaca es --capa-canvas. */
@@ -296,12 +294,9 @@
 
   /* Surfaces — "arena cálida": el beige anterior (#dcd1bc/#f8f4ea) leía
      grisáceo/apagado; este sube saturación y calidez sin tocar el
-     acento ni la tipografía. `--surface-deep` la usan solo la sidebar y
-     el panel de detalle: cargan el tono cálido y marcan el marco de la
-     app. `--surface-canvas` es la arena clara del panel central; aquí ya
+     acento ni la tipografía. `--surface-canvas` es la arena clara del panel central; aquí ya
      es opaca, así que `--capa-canvas` la toma tal cual. */
   --surface-desk: #f8e1aa;
-  --surface-deep: #e6d19e;
   --surface-canvas: #f3e8c9;
   --surface-card: #fffcf1;
   --surface-raised: #f3e8c9;
@@ -365,8 +360,7 @@
    de detalle re-declaraban aquí un set completo de tokens oscuros para
    permanecer oscuros incluso con el tema claro activo. Se quitó a
    petición del usuario — ahora los dos toman los mismos tokens que el
-   panel central salvo el fondo, propio vía `--surface-deep` (ver más
-   arriba). */
+   panel central. */
 
 /* ─── ACENTOS ALTERNATIVOS (Ajustes → Apariencia → Color de acento) ──
    Oliva es el valor por defecto (sin atributo, usa los tokens de
@@ -760,7 +754,7 @@ body {
    canvas flotando por delante — el único con sombra propia. */
 
 /* `--text-tertiary` y `--text-secondary` estaban afinados para dar AA
-   justo sobre el canvas — al separar `--surface-deep` del canvas para
+   justo sobre el canvas — al separar su fondo del canvas para
    que sidebar y panel de detalle se distingan (más oscuro que el
    canvas), ese mismo texto perdía AA sobre el nuevo fondo (p.ej. el
    nombre "Inbox" de la sidebar). Valores propios, solo aquí, recuperan
@@ -2362,18 +2356,6 @@ body {
   padding: 0 var(--sp-6) 0 var(--sp-3);
 }
 
-@keyframes panelIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .tasks-header {
   display: flex;
   align-items: center;
@@ -3948,12 +3930,6 @@ button:focus-visible {
     color: var(--c-primary-300);
   }
 
-  /* Sin celda no hay botón, pero el hueco tiene que seguir contando en la
-     rejilla para que el día 1 caiga en su columna. */
-  .hoy-cal-day--empty {
-    visibility: hidden;
-  }
-
   .hoy-cal-dots {
     display: flex;
     align-items: center;
@@ -3991,41 +3967,6 @@ button:focus-visible {
   .hoy-cal-dot--off,
   :root[data-theme="dark"] .hoy-cal-dot--off {
     background: transparent;
-  }
-
-  /* Solapa de Hábitos: anillo de progreso alrededor del número (la vuelta
-     entera es «todos hechos»). Va por encima del borde de 2px que guarda
-     el sitio del anillo de hoy, así que no se suman. */
-  /* Anillo de 10 puntos (como el de las subtareas), por fuera del círculo
-     del número: 4px más por cada lado. */
-  .hoy-cal-ring {
-    position: absolute;
-    inset: -4px;
-    width: calc(100% + 8px);
-    height: calc(100% + 8px);
-    overflow: visible;
-    pointer-events: none;
-  }
-
-  /* Anillo por tramos, como el progreso de la cabecera: empieza arriba. */
-  .hoy-cal-ring { transform: rotate(-90deg); }
-
-  .hoy-cal-ring-track {
-    stroke: color-mix(in srgb, var(--text-primary) 14%, transparent);
-  }
-
-  .hoy-cal-ring-bar {
-    stroke: var(--c-primary-500);
-  }
-
-  :root[data-theme="dark"] .hoy-cal-ring-bar {
-    stroke: var(--c-primary-300);
-  }
-
-  /* Con anillo, hoy no necesita el suyo: lo marca el número en acento. */
-  .hoy-cal-day--today .hoy-cal-day-num:has(.hoy-cal-ring),
-  :root[data-theme="dark"] .hoy-cal-day--today .hoy-cal-day-num:has(.hoy-cal-ring) {
-    border-color: transparent;
   }
 
   /* Día completo: el número también en acento, para que se vea de lejos. */
@@ -5771,18 +5712,6 @@ body.project-dragging .project-item {
   .filter-opt {
     font-size: 0.75rem;
     padding: 0.38rem 0.75rem;
-  }
-
-  @keyframes dropdownIn {
-    from {
-      opacity: 0;
-      transform: translateY(-5px) scale(0.97);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
   }
 
   @keyframes slideUpPanel {
@@ -8685,138 +8614,6 @@ label.profile-avatar-picker-label {
   color: var(--text-tertiary);
 }
 
-/* ── Paste options toast ───────────────────────────────────────────── */
-.paste-toast {
-  position: fixed;
-  bottom: 2rem;
-  left: 50%;
-  transform: translateX(-50%) translateY(100vh);
-  visibility: hidden;
-  background: #332b20;
-  border: 2px solid rgba(163, 179, 102, 0.32);
-  border-radius: 27px;
-  padding: 0.60rem 0.85rem 0.50rem;
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
-  z-index: 9999;
-  font-size: 0.82rem;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-:root[data-theme="light"] .paste-toast {
-  background: #fffcf1;
-  border-color: rgba(107, 115, 76, 0.20);
-  box-shadow: 0 4px 24px rgba(80, 55, 10, 0.12);
-}
-
-.paste-toast-visible {
-  transform: translateX(-50%) translateY(0);
-  visibility: visible;
-}
-
-.paste-toast-msg {
-  color: var(--text-secondary);
-  margin-right: 0.15rem;
-}
-
-.paste-toast-btn {
-  background: transparent;
-  border: 2px solid rgba(163, 179, 102, 0.35);
-  color: var(--text-secondary);
-  padding: 0.26rem 0.70rem;
-  border-radius: 23px;
-  font-size: 0.78rem;
-  font-family: inherit;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.paste-toast-btn-fmt {
-  border-color: rgba(163, 179, 102, 0.55);
-  color: var(--c-primary-400);
-  font-weight: 600;
-}
-
-.paste-toast-bar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 2px;
-  width: 100%;
-  background: var(--c-primary-400);
-  transform-origin: left;
-}
-
-@keyframes paste-bar-shrink {
-  from {
-    transform: scaleX(1);
-  }
-
-  to {
-    transform: scaleX(0);
-  }
-}
-
-/* ── Image resize overlay ──────────────────────────────────────────── */
-.img-resize-overlay {
-  position: absolute;
-  display: none;
-  outline: 2px solid var(--c-primary-400);
-  outline-offset: 1px;
-  pointer-events: none;
-  z-index: 800;
-  border-radius: 19px;
-}
-
-.img-resize-visible {
-  display: block;
-}
-
-.img-rh {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  background: var(--c-primary-400);
-  border: 2px solid #fff;
-  border-radius: 21px;
-  pointer-events: all;
-  touch-action: none;
-}
-
-.img-rh-nw {
-  top: -6px;
-  left: -6px;
-  cursor: nw-resize;
-}
-
-.img-rh-ne {
-  top: -6px;
-  right: -6px;
-  cursor: ne-resize;
-}
-
-.img-rh-sw {
-  bottom: -6px;
-  left: -6px;
-  cursor: sw-resize;
-}
-
-.img-rh-se {
-  bottom: -6px;
-  right: -6px;
-  cursor: se-resize;
-}
-
-/* Larger touch target for the active drag handle */
-.img-rh-se::after {
-  content: "";
-  position: absolute;
-  inset: -12px;
-}
-
 /* ═══════════════════════════════════════════════════════════════
    PANEL CALENDARIO
    ═══════════════════════════════════════════════════════════════ */
@@ -8876,23 +8673,6 @@ button {
 .sidebar-footer button {
   position: relative;
   overflow: hidden;
-}
-
-@keyframes btn-ripple {
-  0% {
-    transform: translate(-50%, -50%) scale(0);
-    opacity: 0.38;
-  }
-
-  70% {
-    transform: translate(-50%, -50%) scale(0.85);
-    opacity: 0.20;
-  }
-
-  100% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 0;
-  }
 }
 
 /* ── Counter flip animation ─────────────────────────────────── */
@@ -11450,13 +11230,6 @@ button {
   border-bottom: none;
 }
 
-.onb-cta-text {
-  font-size: var(--fs-md);
-  color: var(--text-secondary);
-  text-align: center;
-  margin-top: var(--sp-4);
-}
-
 /* ── Dots de progreso ───────────────────────────────────────── */
 .onb-dots {
   display: flex;
@@ -12459,11 +12232,6 @@ button {
   color: var(--c-overdue);
 }
 
-.hist-tile--racha .hist-flame {
-  width: 18px;
-  height: 18px;
-}
-
 .hist-tile-barra {
   display: block;
   height: 6px;
@@ -12719,63 +12487,8 @@ button {
   font-weight: var(--fw-semibold, 600);
 }
 
-/* La llama es un SVG de lucide, no el emoji: el emoji lo pinta la
-   fuente del sistema con su color propio y se quedaba blanco por mucho
-   que se le pusiera un color. El SVG hereda currentColor. */
-.hist-flame {
-  width: 14px;
-  height: 14px;
-  stroke-width: 2.4;
-  /* Los iconos son cajas alineadas a la base del texto; sin esto la
-     llama se apoya en la línea y queda un pelo alta respecto al número. */
-  align-self: center;
-}
-
 .hist-pct {
   color: var(--text-tertiary);
-}
-
-/* Hoy en la tira: aún por hacer (sin rojo, que no ha fallado) y con el
-   mismo anillo que en el mapa. */
-.hs-cell--pend {
-  background: transparent;
-}
-
-.hs-cell--hoy {
-  box-shadow: inset 0 0 0 1.5px var(--text-primary);
-}
-
-/* Tira por hábito: una celda por día, binaria. La intensidad no aplica
-   aquí — un hábito suelto solo puede estar hecho o no. */
-.hs-strip {
-  display: flex;
-  gap: 2px;
-  overflow: hidden;
-}
-
-/* Con la tira corta (30 días), las celdas tienen ancho de sobra: se les
-   da altura para que se lean como barras y no como una raya. */
-.hs-cell {
-  flex: 1 1 0;
-  min-width: 2px;
-  height: 16px;
-  border-radius: 4px;
-}
-
-.hs-cell--none {
-  background: var(--surface-raised);
-}
-
-.hs-cell--miss {
-  background: rgba(var(--c-overdue-rgb), 0.42);
-}
-
-.hs-cell--done {
-  background: var(--c-primary-500);
-}
-
-:root[data-theme="light"] .hs-cell--done {
-  background: var(--c-primary-700);
 }
 
 /* Resumen en texto de cada fila: existe para quien usa lector de
@@ -15287,7 +15000,9 @@ body.hoy-arrastrando * {
   }
 
   /* El número, sin círculo (salvo en Hábitos, donde lleva el anillo). */
-  html .hoy-cal-strip .hoy-cal-grid--semana .hoy-cal-day .hoy-cal-day-num:not(:has(.hoy-cal-ring)) {
+  /* La clase del número va doble en estas reglas para ganar a las de
+   «día completo» (mismo peso que tenían). */
+  html .hoy-cal-strip .hoy-cal-grid--semana .hoy-cal-day .hoy-cal-day-num.hoy-cal-day-num {
     width: auto;
     height: auto;
     border: 0;
@@ -15301,7 +15016,7 @@ body.hoy-arrastrando * {
     color: var(--text-primary);
   }
 
-  html .hoy-cal-strip .hoy-cal-grid--semana .hoy-cal-day--pasado .hoy-cal-day-num:not(:has(.hoy-cal-ring)) {
+  html .hoy-cal-strip .hoy-cal-grid--semana .hoy-cal-day--pasado .hoy-cal-day-num.hoy-cal-day-num {
     color: var(--text-secondary);
   }
 
@@ -15316,13 +15031,13 @@ body.hoy-arrastrando * {
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 14px -10px rgba(0, 0, 0, 0.6);
   }
 
-  html .hoy-cal-strip .hoy-cal-grid--semana:not(:has(.hoy-cal-day--selected)) .hoy-cal-day--today .hoy-cal-day-num:not(:has(.hoy-cal-ring)),
-  html .hoy-cal-strip .hoy-cal-grid--semana .hoy-cal-day--selected .hoy-cal-day-num:not(:has(.hoy-cal-ring)) {
+  html .hoy-cal-strip .hoy-cal-grid--semana:not(:has(.hoy-cal-day--selected)) .hoy-cal-day--today .hoy-cal-day-num.hoy-cal-day-num,
+  html .hoy-cal-strip .hoy-cal-grid--semana .hoy-cal-day--selected .hoy-cal-day-num.hoy-cal-day-num {
     color: var(--c-primary-600);
   }
 
-  :root[data-theme="dark"] .hoy-cal-strip .hoy-cal-grid--semana:not(:has(.hoy-cal-day--selected)) .hoy-cal-day--today .hoy-cal-day-num:not(:has(.hoy-cal-ring)),
-  :root[data-theme="dark"] .hoy-cal-strip .hoy-cal-grid--semana .hoy-cal-day--selected .hoy-cal-day-num:not(:has(.hoy-cal-ring)) {
+  :root[data-theme="dark"] .hoy-cal-strip .hoy-cal-grid--semana:not(:has(.hoy-cal-day--selected)) .hoy-cal-day--today .hoy-cal-day-num.hoy-cal-day-num,
+  :root[data-theme="dark"] .hoy-cal-strip .hoy-cal-grid--semana .hoy-cal-day--selected .hoy-cal-day-num.hoy-cal-day-num {
     color: var(--c-primary-300);
   }
 
@@ -15333,7 +15048,7 @@ body.hoy-arrastrando * {
   }
 
   /* Hoy, cuando se ha elegido otro día: el número en el acento, sin caja. */
-  html .hoy-cal-strip .hoy-cal-grid--semana:has(.hoy-cal-day--selected) .hoy-cal-day--today:not(.hoy-cal-day--selected) .hoy-cal-day-num:not(:has(.hoy-cal-ring)) {
+  html .hoy-cal-strip .hoy-cal-grid--semana:has(.hoy-cal-day--selected) .hoy-cal-day--today:not(.hoy-cal-day--selected) .hoy-cal-day-num.hoy-cal-day-num {
     color: var(--c-primary-500);
   }
 
@@ -15379,7 +15094,7 @@ body.hoy-arrastrando * {
     border-radius: 12px;
   }
 
-  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day .hoy-cal-day-num:not(:has(.hoy-cal-ring)) {
+  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day .hoy-cal-day-num.hoy-cal-day-num {
     width: auto;
     height: auto;
     border: 0;
@@ -15393,8 +15108,8 @@ body.hoy-arrastrando * {
     color: var(--text-primary);
   }
 
-  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day--pasado .hoy-cal-day-num:not(:has(.hoy-cal-ring)),
-  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day--muted .hoy-cal-day-num:not(:has(.hoy-cal-ring)) {
+  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day--pasado .hoy-cal-day-num.hoy-cal-day-num,
+  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day--muted .hoy-cal-day-num.hoy-cal-day-num {
     color: var(--text-secondary);
   }
 
@@ -15411,11 +15126,11 @@ body.hoy-arrastrando * {
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 14px -10px rgba(0, 0, 0, 0.6);
   }
 
-  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day--today .hoy-cal-day-num:not(:has(.hoy-cal-ring)) {
+  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day--today .hoy-cal-day-num.hoy-cal-day-num {
     color: var(--c-primary-600);
   }
 
-  :root[data-theme="dark"] .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day--today .hoy-cal-day-num:not(:has(.hoy-cal-ring)) {
+  :root[data-theme="dark"] .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day--today .hoy-cal-day-num.hoy-cal-day-num {
     color: var(--c-primary-300);
   }
 
@@ -16037,21 +15752,6 @@ body.hoy-arrastrando * {
 
 .hoja-tarea .hoja-fila.hoja-fila--on .hoja-accion-ico {
   color: var(--c-overdue);
-}
-
-/* Lista: punto de su color delante del nombre. */
-.hoja-fila-valor--lista {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.hoja-fila-valor--lista::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--proj-color, var(--text-tertiary));
 }
 
 /* El selector de fecha y hora nativo, invisible: solo se abre con
@@ -17263,17 +16963,6 @@ body.hoy-arrastrando * {
     box-shadow: var(--cal-relieve);
   }
 
-  /* En Hábitos, más alta: cabe el anillo de puntos alrededor del número. */
-  html .hoy-cal-strip .hoy-cal-grid--semana:has(.hoy-cal-ring) .hoy-cal-day {
-    height: 72px;
-  }
-
-  html .hoy-cal-strip .hoy-cal-grid--semana .hoy-cal-day-num:has(.hoy-cal-ring) {
-    width: 32px;
-    height: 32px;
-    margin-top: 4px;
-  }
-
   html .hoy-cal-strip .hoy-cal-grid--semana .hoy-cal-day-l {
     font-size: 9.5px;
     font-weight: 700;
@@ -17332,14 +17021,6 @@ body.hoy-arrastrando * {
 
   html .hoy-cal-strip .hoy-cal-grid .hoy-cal-day.hoy-cal-day--selected .hoy-cal-dot:not(.hoy-cal-dot--off) {
     background: var(--accent-on);
-  }
-
-  html .hoy-cal-strip .hoy-cal-grid .hoy-cal-day.hoy-cal-day--selected .hoy-cal-ring-bar {
-    stroke: var(--accent-on);
-  }
-
-  html .hoy-cal-strip .hoy-cal-grid .hoy-cal-day.hoy-cal-day--selected .hoy-cal-ring-track {
-    stroke: color-mix(in srgb, var(--accent-on) 30%, transparent);
   }
 }
 
@@ -17932,8 +17613,7 @@ html.nota-ventana #nota-ventana .nota-ed-titulo {
     box-shadow: none !important;
   }
 
-  html .tasks-panel > #hoy-tabs::before,
-  html .tasks-panel > #hoy-tabs .hoy-tabs-glider {
+  html .tasks-panel > #hoy-tabs::before {
     display: none !important;
   }
 

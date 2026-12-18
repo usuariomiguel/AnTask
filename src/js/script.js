@@ -6,7 +6,6 @@ import { getDueDateState, formatDueWeekday } from "./utils/date.js";
 import { generateId }                       from "./utils/id.js";
 import { parseNaturalLanguage }             from "./utils/nl-parse.js";
 import { buildNLChipsHTML, formatDueLabel, formatRecurLabel } from "./utils/nl-chips.js";
-import { sanitizeRichHtml }                 from "./utils/sanitize-html.js";
 import { safeLsSet }                        from "./utils/storage.js";
 import { esNativo }                         from "./nativo.js";
 import { normalizarEnlace, tituloDe, dominioDe, ENLACES_MAX } from "./utils/links.js";
@@ -27,7 +26,6 @@ import {
   THEME_KEY,
   SECTIONS_KEY,
   PROFILE_KEY,
-  MODE_KEY,
   HABITS_KEY,
   ACTIVITY_KEY,
   NOTAS_KEY,
@@ -37,7 +35,6 @@ import { hayQueSembrar, sembrar, soloHayMuestra } from "./state/seed.js";
 import {
   sanitizeProject,
   sanitizeTasks,
-  sanitizeSubtasks,
   sanitizeHabit,
   sanitizeHabits,
   recortarNota,
@@ -121,7 +118,7 @@ import {
   setAccent,
   ACCENT_KEY,
 } from "./ui/theme.js";
-import { initializeMode, setMode, isSimpleMode, isSimpleMobile } from "./ui/mode.js";
+import { initializeMode, isSimpleMode, isSimpleMobile } from "./ui/mode.js";
 
 // sections-and-profile.js usa window.toggleThemeWithTransition para
 // el fallback cuando se pulsa "Cambiar tema" sin View Transition API.
@@ -152,8 +149,6 @@ window.showGlobalSearch = openGlobalSearch;
 // !important }` es global, así que un `hidden=false` en JS es la única
 // forma de mostrarlos, un simple override CSS por especificidad no basta.
 window.isSimpleMode = isSimpleMode;
-window.setMode = setMode;
-window.applyRowStyle = applyRowStyle;
 
 /**
  * Abre la captura rápida. Detecta proyecto destino:
@@ -232,13 +227,9 @@ window.modalEmailPassword  = modalEmailPassword;
 window.modalConfirm        = modalConfirm;
 
 // ─── ALIASES DE GLOBALES (de otros módulos cargados antes) ───
-// setupPasteHandler y setupImageResizer se leen de window porque se
-// inicializan en paste-utils.js antes de que este módulo arranque.
 // AnsoSync NO se cachea en local: Firebase carga de forma diferida y
 // window.AnsoSync puede ser null al arrancar → siempre leer en tiempo
 // de ejecución con window.AnsoSync?.method().
-var setupPasteHandler = window.setupPasteHandler || null;
-var setupImageResizer = window.setupImageResizer || null;
 
 // ─── ELEMENTOS DOM ───────────────────────────────────────────
 const projectListEl    = document.getElementById("project-list");
@@ -606,9 +597,6 @@ function _abrirNotaEnVentana(id) {
   try { w.focus(); } catch (_) {}
   return true;
 }
-
-/** Re-disparable desde el menú de perfil. */
-window.showOnboardingAgain = function () { showOnboarding(); };
 
 // ─── CLOUD SYNC INIT ─────────────────────────────────────────
 // Firebase carga de forma diferida (dynamic import en main.js).
@@ -1719,7 +1707,6 @@ window.addEventListener("storage", function(event) {
   }
   if (event.key === THEME_KEY) initializeTheme();
   if (event.key === ACCENT_KEY) initializeAccent();
-  if (event.key === MODE_KEY) initializeMode();
 });
 
 // ═══════════════════════════════════════════════════════════════
@@ -4607,14 +4594,13 @@ function _bandera_quitable(el) {
 }
 
 /** Rellena los huecos de fecha, repetir e importante de una fila. */
-function _pintarHuecos(task, node, simpleRow) {
+function _pintarHuecos(task, node) {
   const cRecur = node.querySelector(".task-recur-container");
   const cPrio  = node.querySelector(".task-priority-container");
   const cFecha = node.querySelector(".task-due-container");
   [cRecur, cPrio, cFecha].forEach(function(c) {
     if (c) c.querySelectorAll(".chip-brote, .chip-sugerencia").forEach(function(el) { el.remove(); });
   });
-  if (simpleRow) return;
 
   // Sin `done` a propósito. Completar no repinta los chips —reiniciaría su
   // apagado en cadena, ver `firmaChips`—, así que si esto dependiera de
@@ -4716,8 +4702,8 @@ function _manejadorHuecos(task, project) {
  * fecha (Vencidas), su píldora "Mover a hoy" (Sin fecha) o es de hoy por
  * definición (Para hoy). No queda ningún hueco de fecha que rellenar.
  */
-function _pintarHuecosHoy(task, meta, simpleRow) {
-  if (simpleRow || !meta) return;
+function _pintarHuecosHoy(task, meta) {
+  if (!meta) return;
   const sug = sugerenciasPara(
     { text: task.text, recurDays: task.recurDays, priority: task.priority },
     _descartesDe(task.id)
@@ -4984,22 +4970,19 @@ function _updateTaskNode(node, task) {
   ].join("|");
   if (node._firmaChips !== firmaChips) {
     node._firmaChips = firmaChips;
-    // Sin modo simple desde dic-2026: el móvil enseña también prioridad,
-    // recordatorio y lista (antes solo fecha y repetir).
-    var simpleRow = false;
-    if (simpleRow || taskPrefs.showPriority === false) node.querySelector(".task-priority-container").innerHTML = "";
+    if (taskPrefs.showPriority === false) node.querySelector(".task-priority-container").innerHTML = "";
     else renderPriorityBadge(task, node.querySelector(".task-priority-container"));
-    if (simpleRow || taskPrefs.showReminder === false) node.querySelector(".task-reminder-container").innerHTML = "";
+    if (taskPrefs.showReminder === false) node.querySelector(".task-reminder-container").innerHTML = "";
     else renderReminderBadge(task, node.querySelector(".task-reminder-container"));
     // La etiqueta de lista solo aparece si la fila no cuelga de una cabecera
     // de grupo que ya la nombre (lo decide _buildTaskNode y queda en el nodo).
-    if (simpleRow || taskPrefs.showList === false) node.querySelector(".task-list-container").innerHTML = "";
+    if (taskPrefs.showList === false) node.querySelector(".task-list-container").innerHTML = "";
     else renderListBadge(node._showList ? node._project : null,
                     node.querySelector(".task-list-container"));
     renderDueBadge(task, node.querySelector(".task-due-container"));
-    if (!simpleRow && taskPrefs.showRecur === false) node.querySelector(".task-recur-container").innerHTML = "";
+    if (taskPrefs.showRecur === false) node.querySelector(".task-recur-container").innerHTML = "";
     else renderRecurBadge(task, node.querySelector(".task-recur-container"));
-    _pintarHuecos(task, node, simpleRow);
+    _pintarHuecos(task, node);
   }
 
   // El panel de detalle (columna derecha) sustituye a la expansión en la
@@ -9106,11 +9089,7 @@ function renderTodayItem(task, project, todayStr, tone) {
   meta.className = "today-meta";
   li.appendChild(meta);
 
-  // Sin modo simple desde dic-2026: prioridad, recordatorio y lista
-  // también en el móvil (ver _updateTaskNode).
-  var simpleRow = false;
-
-  if (!simpleRow && task.priority && taskPrefs.showPriority !== false) {
+  if (task.priority && taskPrefs.showPriority !== false) {
     var pEl = document.createElement("span");
     // Mismo chip que la fila del task-list — comparten clase, no una copia.
     // Ya no hay niveles: la bandera roja es la única marca de "importante".
@@ -9121,7 +9100,7 @@ function renderTodayItem(task, project, todayStr, tone) {
     meta.appendChild(pEl);
   }
 
-  if (!simpleRow && task.reminderAt && taskPrefs.showReminder !== false) {
+  if (task.reminderAt && taskPrefs.showReminder !== false) {
     var rEl = document.createElement("span");
     // Mismo chip que la fila del task-list — comparten clase, no una copia.
     rEl.className = "reminder-badge";
@@ -9145,14 +9124,14 @@ function renderTodayItem(task, project, todayStr, tone) {
   // Brotes y sugerencias en los huecos vacíos, como en Inbox. Hoy recrea
   // la fila en cada repintado, así que no hace falta firma que los
   // invalide: se pintan de cero cada vez.
-  _pintarHuecosHoy(task, meta, simpleRow);
+  _pintarHuecosHoy(task, meta);
   meta.addEventListener("click", _manejadorHuecos(task, project));
 
   // Etiqueta de lista (el `LabelTag` de v1) — aquí además es pulsable
   // y lleva al proyecto, que es lo que ya hacía esta vista. Las tareas
   // del Inbox no llevan ninguna: v1 omite la píldora cuando no hay
   // lista, para no dejar cápsulas vacías.
-  if (!simpleRow && project.id !== INBOX_ID && taskPrefs.showList !== false) {
+  if (project.id !== INBOX_ID && taskPrefs.showList !== false) {
     var projBadge = document.createElement("button");
     projBadge.type = "button";
     projBadge.className = "task-list-badge today-project-badge";
@@ -9233,8 +9212,7 @@ function renderTodayItem(task, project, todayStr, tone) {
   // Volver a pulsar la fila abierta lo cierra.
   li.addEventListener("click", function(e) {
     if (e.target.closest("button, input")) return;
-    // En el móvil, la hoja (la misma que en el Inbox). Va por el diseño de
-    // móvil y no por simpleRow, que desde dic-2026 es siempre false.
+    // En el móvil, la hoja (la misma que en el Inbox).
     if (isSimpleMobile()) { _abrirHojaTarea(task, project); return; }
     if (openDetailTaskId === task.id) { closeTaskDetail(); return; }
     openTaskDetail(task.id, project.id);
@@ -10834,11 +10812,6 @@ function _saveAccountCache(uid) {
 }
 
 var _syncWasConnected = false;
-// Se pone a true al terminar la primera sincronización de la sesión. Se
-// asignaba en seis sitios sin estar declarada, y en un módulo (modo
-// estricto) cada asignación lanzaba: la sincronización se cortaba a medias
-// —sin repintar al llegar datos de la nube, sin subir lo local al conectar—.
-var _primeraSincroHecha = false;
 
 function _syncOnAuthChange(user) {
   _updateProfileMenu(user);
@@ -11256,7 +11229,6 @@ function _primerContactoCuenta(cloudData, uid) {
   // Dispositivo ya usado con esta cuenta → comparar caché vs nube
   if (!cloudData || !Array.isArray(cloudData.projects)) {
     // Nube vacía → subir caché local
-    _primeraSincroHecha = true;
     try {
       projects = JSON.parse(localStorage.getItem(_acctKey(uid)) || "[]").map(sanitizeProject);
       sections = JSON.parse(localStorage.getItem(_acctSectKey(uid)) || "[]");
@@ -11301,7 +11273,6 @@ function _primerContactoCuenta(cloudData, uid) {
     } catch(e) {}
     _noPisarHabitosDeLaNube(cloudData, uid);
     _unirActividadDeLaNube(cloudData);
-    _primeraSincroHecha = true;
     window.AnsoSync?.scheduleSave?.(_workspace());
   }
   return;
@@ -11319,7 +11290,6 @@ function _primerContactoSinCache(cloudData, uid) {
 
   if (!cloudData || !Array.isArray(cloudData.projects)) {
     // Sin datos en la nube → inicializar caché con lo que haya en local
-    _primeraSincroHecha = true;
     _saveAccountCache(uid);
     if (projects.length > 0) window.AnsoSync?.scheduleSave?.(_workspace());
     return;
@@ -11344,7 +11314,6 @@ function _primerContactoSinCache(cloudData, uid) {
     else {
       _noPisarHabitosDeLaNube(cloudData, uid);
       _unirActividadDeLaNube(cloudData);
-      _primeraSincroHecha = true;
       _saveAccountCache(uid);
       window.AnsoSync?.scheduleSave?.(_workspace());
     }
@@ -11391,7 +11360,6 @@ function _showSyncConflictModal(cloudData, uid) {
     // hábitos que este dispositivo ni siquiera tiene.
     _noPisarHabitosDeLaNube(cloudData, uid);
       _unirActividadDeLaNube(cloudData);
-    _primeraSincroHecha = true;
     _saveAccountCache(uid);
     window.AnsoSync?.scheduleSave?.(_workspace());
   });
@@ -11494,7 +11462,6 @@ async function _syncApplyRemote(remote, uid, opts) {
     if (remoteAct) actividad = remoteAct;
 
     if (uid) _saveAccountCache(uid);
-    _primeraSincroHecha = true;
     // Este dispositivo tenía completados que la nube aún no: se suben. Con
     // la unión, el otro dispositivo recibe lo mismo que ya tiene y no
     // vuelve a subir, así que no hay ida y vuelta infinita.

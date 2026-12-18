@@ -1,6 +1,6 @@
 {
   "name": "antask",
-  "version": "2.89.2",
+  "version": "2.89.3",
   "private": true,
   "type": "module",
   "description": "Tareas y hábitos — sin servidores, sin cuentas, sin rastro.",
@@ -41,7 +41,6 @@
     "@fontsource-variable/inter": "^5.2.8",
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
     "@vercel/analytics": "^2.0.1",
-    "dompurify": "^3.4.5",
     "firebase": "^12.13.0",
     "lucide": "^1.16.0",
     "workbox-precaching": "^7.4.1"

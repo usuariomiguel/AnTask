@@ -64,7 +64,7 @@ The following are **out of scope**:
 - All user data is stored locally in `localStorage` by default — no server receives data without explicit opt-in.
 - When Firebase sync is enabled, Firestore rules enforce that each user can only read and write their own data (`/users/{uid}/workspace`).
 - The Firebase API key in the source code is intentionally public (it is not a secret); it is protected by Firestore security rules and Firebase App Check.
-- HTML content in notes is sanitized with DOMPurify before being rendered or stored.
+- Notes are stored as plain text and escaped before being rendered.
 - No analytics, tracking scripts, or third-party advertising SDKs are included.
 
 ---

@@ -11,7 +11,6 @@ import { olvidarCuentaLocal } from "./cuenta/borrar.js";
   // Aliases de globales expuestos por otros módulos
   var AnsoNotif                  = window.AnsoNotif                  || null;
   var modalAlert                 = window.modalAlert                 || null;
-  var toggleThemeWithTransition  = window.toggleThemeWithTransition  || null;
   var THEME_KEY                  = window.THEME_KEY                  || "mis-tareas-theme";
 
   var profileBtn      = document.getElementById("profile-btn");
@@ -19,7 +18,6 @@ import { olvidarCuentaLocal } from "./cuenta/borrar.js";
   var pfExportBtn     = document.getElementById("pf-export-btn");
   var pfImportInput   = document.getElementById("pf-import-input");
   var pfSigninBtn     = document.getElementById("pf-signin-btn");
-  var pfSyncSep       = document.getElementById("pf-sync-sep");
 
   if (!profileBtn || !profileDropdown) return;
 
@@ -216,7 +214,6 @@ import { olvidarCuentaLocal } from "./cuenta/borrar.js";
     settingsIndicador.style.height = activo.offsetHeight + "px";
     settingsIndicador.style.transform = "translateY(" + activo.offsetTop + "px)";
   }
-  window._moverIndicadorAjustes = _moverIndicadorAjustes;
 
   settingsNavBtns.forEach(function(btn) {
     btn.addEventListener("click", function() {
