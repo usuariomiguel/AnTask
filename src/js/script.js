@@ -1818,6 +1818,13 @@ function _marcarVistaHoy(esHoy) {
   // de Notas, que activateNotesView vuelve a poner, y se cierra la nota
   // abierta en el panel.
   if (ctrlBar) ctrlBar.classList.remove("ctrl-bar--notas");
+  // Inbox o una lista: en PC su cabecera lleva la fecha en vez del
+  // progreso, que baja al pie de la lista (ver escritorio-hoja.css). El
+  // pie solo es de esas vistas: las demás lo esconden al abrirse, y
+  // _renderTasksFooter lo vuelve a sacar.
+  if (ctrlBar) ctrlBar.classList.toggle("ctrl-bar--lista", activeView === "project");
+  var pie = document.getElementById("task-list-pie");
+  if (pie && activeView !== "project") pie.hidden = true;
   cerrarNotaAbierta(true);
   var txt = document.getElementById("capture-bar-text");
   if (txt) {
@@ -4446,11 +4453,18 @@ function _renderTasksFooter(project, isInbox) {
     .map(function(t) { return t.dueDate; })
     .sort()[0];
 
-  projectSubtitle.innerHTML = _subtituloEstado({
-    total: poolTasks.length, pendientes: pending, vencidas: vencidas, paraHoy: paraHoy, proxima: proxima,
+  // Bajo el título, la fecha de hoy (maqueta del Inbox, dic-2026). El
+  // estado de la lista («0 de 5 hechas · 1 vencida…») va al pie, junto a
+  // las tareas, que es donde se mira al marcar una. Este subtítulo es el
+  // de PC: el móvil tiene el suyo (_setMobileSubtitle).
+  var locale = getLang() === "en" ? "en-GB" : "es-ES";
+  projectSubtitle.textContent = new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
+  _pintarPieLista({
+    total: poolTasks.length, hechas: poolTasks.length - pending, vencidas: vencidas, paraHoy: paraHoy, proxima: proxima,
   });
   // El anillo de progreso, el mismo de Hoy y el de cada lista en la barra
-  // lateral. Sin tareas no hay nada que medir y se retira.
+  // lateral. Sin tareas no hay nada que medir y se retira. En PC no se ve
+  // en las listas (lo sustituye el pie), pero el móvil lo sigue usando.
   _renderHoyHeaderExtra(poolTasks.length - pending, poolTasks.length, 0);
   _setMobileSubtitle(pending, vencidas);
   var mobileHeaderCount = document.getElementById("mobile-header-count");
@@ -4461,14 +4475,29 @@ function _renderTasksFooter(project, isInbox) {
 }
 
 /**
- * Subtítulo de estado de una vista: «8 pendientes · 2 vencidas · 3 para hoy
- * · próxima: mar 23». Sin nada pendiente, «Todo hecho»; sin tareas, «Sin
- * tareas todavía». Devuelve HTML porque las vencidas van teñidas.
+ * Pie de una lista en PC: una barra con la parte hecha y debajo «0 de 5
+ * hechas · 1 vencida · 1 para hoy · próxima: mar 23»; con todo hecho,
+ * «5 de 5 hechas · todo en el hormiguero». Sin tareas no sale: la lista
+ * vacía ya lo dice. El nodo se reutiliza entre renders (el diff de la
+ * lista no lo toca: está fuera del <ul>), así que la barra anima su ancho
+ * al marcar una tarea.
+ * @param {{total:number, hechas:number, vencidas:number, paraHoy:number, proxima:(string|undefined)}} d
  */
-function _subtituloEstado(d) {
-  if (!d.total) return escHtml(t("header.empty"));
-  if (!d.pendientes) return '<span class="subtitle-hecho">' + escHtml(t("header.all_done")) + "</span>";
-  var partes = [escHtml(_plural(d.pendientes, "header.pending_one", "header.pending_other"))];
+function _pintarPieLista(d) {
+  var pie = document.getElementById("task-list-pie");
+  if (!pie) return;
+  pie.hidden = !d.total;
+  if (!d.total) return;
+  var pct = Math.round((d.hechas / d.total) * 100);
+  var barra = pie.querySelector(".task-list-pie-barra");
+  barra.setAttribute("aria-valuenow", String(pct));
+  pie.querySelector(".task-list-pie-relleno").style.width = pct + "%";
+  // «{done} de {total} hechas» con la cuenta en negrita: se escapa la
+  // plantilla y luego se envuelve lo que va de {done} a {total}.
+  var cuenta = escHtml(t("hoy.done_of")).replace(/\{done\}(.*?)\{total\}/, function(_, medio) {
+    return "<b>" + d.hechas + medio + d.total + "</b>";
+  });
+  var partes = [cuenta];
   if (d.vencidas) {
     partes.push('<span class="subtitle-vencidas">' +
       escHtml(_plural(d.vencidas, "header.overdue_one", "header.overdue_other")) + "</span>");
@@ -4477,7 +4506,10 @@ function _subtituloEstado(d) {
   if (d.proxima) {
     partes.push(escHtml(t("header.next").replace("{date}", formatDueLabel(d.proxima).toLowerCase())));
   }
-  return partes.join('<span class="subtitle-sep">·</span>');
+  if (d.hechas === d.total) partes.push('<span class="subtitle-hecho">' + escHtml(t("list.footer_all_done")) + "</span>");
+  var html = partes.join('<span class="subtitle-sep">·</span>');
+  var texto = pie.querySelector(".task-list-pie-texto");
+  if (texto.innerHTML !== html) texto.innerHTML = html;
 }
 
 /** Elige singular o plural y sustituye {n}. */
@@ -4908,13 +4940,14 @@ function _setRowTitle(el, text) {
   // _pintarIndicadorEnlaces): se busca la tinta entre los hijos en vez de
   // exigir que sea el único, o se rehacía en cada repintado y cortaba el
   // tachado animado al completar.
+  // Lo mismo con la cuenta de subtareas (_pintarAnilloSubtareas).
   var ink = el.firstElementChild;
   if (!ink || !ink.classList.contains("title-ink") || el.firstChild !== ink) {
     ink = document.createElement("span");
     ink.className = "title-ink";
-    var ind = el.querySelector(":scope > .title-links");
+    var extras = el.querySelectorAll(":scope > :is(.title-links, .task-subcuenta)");
     el.replaceChildren(ink);
-    if (ind) el.appendChild(ind);
+    extras.forEach(function(x) { el.appendChild(x); });
   }
   if (ink.textContent !== text) ink.textContent = text;
 }
@@ -8976,14 +9009,32 @@ function _pintarAnilloSubtareas(wrap, task) {
   if (!wrap) return;
   var subs = task.subtasks || [];
   var anillo = wrap.querySelector(".task-subring");
+  // La cuenta «1/2» tras el título, para que el anillo se entienda sin
+  // pasar el ratón. Va dentro de .task-text, como el clip de enlaces
+  // (_pintarIndicadorEnlaces), y solo en las filas de las listas: la fila
+  // de Hoy y el panel de detalle no tienen .task-summary. El CSS la
+  // enseña solo en PC (escritorio-hoja.css).
+  var resumen = wrap.closest(".task-summary");
+  var textoFila = resumen ? resumen.querySelector(".task-text") : null;
+  var cuenta = textoFila ? textoFila.querySelector(":scope > .task-subcuenta") : null;
   if (!subs.length || task.done) {
     if (anillo) anillo.remove();
+    if (cuenta) cuenta.remove();
     wrap.classList.remove("con-subtareas");
     delete wrap.dataset.subtareas;
     return;
   }
   var total = subs.length;
   var hechas = subs.filter(function(s) { return s.done; }).length;
+  if (textoFila) {
+    if (!cuenta) {
+      cuenta = document.createElement("span");
+      cuenta.className = "task-subcuenta";
+      cuenta.setAttribute("aria-hidden", "true");
+      textoFila.appendChild(cuenta);
+    }
+    cuenta.textContent = hechas + "/" + total;
+  }
   var llenos = Math.round(ANILLO_PUNTOS * hechas / total);
   // Con alguna hecha, al menos un punto: si no, 1 de 12 no se vería.
   if (hechas > 0 && llenos === 0) llenos = 1;

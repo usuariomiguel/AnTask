@@ -1,0 +1,308 @@
+/* ═══════════════════════════════════════════════════════════════
+   LA HOJA DE LAS LISTAS EN PC
+   ═══════════════════════════════════════════════════════════════
+   Solo PC (≥769px): el móvil no cambia. La cabecera, los filtros, las
+   filas y la barra de captura del Inbox y las listas, como en la maqueta
+   del Inbox (dic-2026, lienzo «Inbox en PC: ahora y propuesta»):
+     · título grande y, en el Inbox y las listas, la fecha de hoy debajo;
+     · el progreso baja de la cabecera al pie de la lista (#task-list-pie);
+     · columna de 760px en vez de 960;
+     · texto de las tareas más fuerte, y filas de 54px con una raya;
+     · bandera, repetir y calendario vacíos solo al pasar el ratón;
+     · la fecha pegada al borde de la fila; la vencida, en texto rojo, y
+       su caja con la flecha de «Mover a hoy» solo al pasar el ratón;
+     · «1/2» tras el título de una tarea con subtareas;
+     · barra de captura más pequeña, con el atajo solo al pasar el ratón.
+
+   Va en su propio fichero, cargado el último (ver el <head> de
+   index.html): no edita ninguna regla de style.css ni de
+   escritorio-cajas.css, y les gana por orden a igual especificidad.
+   Donde allí pesan más, se dice al lado. Las fechas de las filas siguen
+   en la letra normal, no en mono: lo fija con !important el bloque «MENOS
+   MONOESPACIADA» de style.css (nov-2026) y aquí se respeta. */
+
+/* La cuenta de subtareas y el pie son de PC: en el móvil no salen. */
+.task-subcuenta {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .task-list-pie {
+    display: none;
+  }
+}
+
+@media (min-width: 769px) {
+
+  /* ── 1. Columna de 760px ─────────────────────────────────────
+     Título, filtros, filas y pie, alineados al píxel como antes a 960. */
+  .tasks-header,
+  .task-list,
+  .task-list-pie {
+    max-width: 760px;
+  }
+
+  .list-filter-row {
+    padding-inline: max(16px, calc((100% - 760px) / 2));
+  }
+
+  /* ── 2. Cabecera ─────────────────────────────────────────────
+     Más aire arriba, el título grande (56px en un monitor de 24", menos
+     en un portátil) y el subtítulo a 15px, 12px por debajo. En el Inbox
+     y las listas el subtítulo es la fecha de hoy (ver _renderTasksFooter
+     en script.js). */
+  .main-panel > .ctrl-bar {
+    padding-top: 40px;
+    padding-bottom: 0;
+  }
+
+  /* Hábitos no lleva filtros (#list-filter-row--off): sin este margen su
+     primera sección se pegaba al subtítulo. 8px de la lista más los 22px
+     que separan el subtítulo de los filtros en las otras vistas. La fila
+     de filtros es hermana de la caja de la lista en #tasks-panel (en PC
+     la pone ahí _colocarPestanasMovil), no hija de .ctrl-bar. */
+  #list-filter-row.list-filter-row--off ~ .task-list-scroll > .task-list {
+    padding-top: 30px;
+  }
+
+  .project-title {
+    font-size: clamp(2rem, 1.2rem + 1.9vw, 3.5rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  .tasks-header .subtitle {
+    display: flex;
+    margin-top: 12px;
+    font-size: 15px;
+  }
+
+  /* El progreso de la cabecera (cuenta y anillo) no sale en el Inbox ni
+     en las listas: lo sustituye el pie. En Hoy y Hábitos se queda. */
+  .ctrl-bar--lista #hoy-header-extra {
+    display: none;
+  }
+
+  /* ── 3. Filtros ──────────────────────────────────────────────
+     Las pestañas a 15px y «Otros» igual que las demás. El indicador que
+     se desliza bajo la activa lo mide script.js, así que sigue el
+     tamaño nuevo solo. */
+  .list-filter-row {
+    padding-top: 22px;
+    padding-bottom: 4px;
+  }
+
+  .filter-segment,
+  .filter-trigger-btn {
+    min-height: 40px;
+    padding: 0 17px;
+    font-size: 15px;
+  }
+
+  /* ── 4. Filas ────────────────────────────────────────────────
+     Texto a 19px y peso 450 (venía a 17,5 y 300); las hechas, a 400. Igual
+     en las listas y en Hoy, que style.css mantiene gemelos a propósito.
+     Las filas compactas van a 15px (venían a 12). */
+  .task-list.task-list--project {
+    padding-top: 10px;
+  }
+
+  :is(.task-text, .today-text) {
+    font-weight: 450;
+  }
+
+  :is(.task-text, .today-text) {
+    font-size: 19px;
+    letter-spacing: -0.012em;
+  }
+
+  /* La vista compacta, a 15px: los 12px de style.css (--fs-sm) se
+     quedaban diminutos junto al título grande. Hoy no tiene vista
+     compacta, así que solo baja .task-text. Mismo peso que la regla de
+     style.css; gana por ir después. */
+  body.tasks-compact .task-text {
+    font-size: 15px;
+  }
+
+  :is(.task-item.done .task-text, .today-item--done .today-text) {
+    font-weight: 400;
+  }
+
+  /* Filas de 54px con una raya debajo, en el Inbox y las listas. La raya
+     es un fondo y no un borde: la fila ya lleva 2px de borde transparente
+     y el de la abierta en el detalle (style.css) lo colorea entero; así
+     no se mezclan. Al pasar el ratón o con la fila abierta, el tinte
+     sustituye al fondo y la raya se va con él. [data-row-style] sube el
+     peso por encima del `background: transparent` de «Limpio». */
+  .task-list[data-row-style]:is(.task-list--project, .task-list--grupos) .task-item {
+    background-image: linear-gradient(color-mix(in srgb, var(--border-default) 55%, transparent), color-mix(in srgb, var(--border-default) 55%, transparent));
+    background-size: calc(100% - 12px) 1px;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+  }
+
+  body:not(.tasks-compact) .task-list:is(.task-list--project, .task-list--grupos) .task-item {
+    min-height: 54px;
+    align-content: center;
+  }
+
+  /* Bandera, repetir y «+ fecha» vacíos: invisibles en reposo y enteros al
+     pasar el ratón por la fila (eso ya lo hace style.css). Antes se veían
+     a 0,28 en cada fila: decenas de iconos que no decían nada. */
+  .task-list {
+    --brote-reposo: 0;
+  }
+
+  /* La fecha, pegada al borde derecho de la fila y no a la izquierda de
+     su hueco: «Hoy» dejaba 100px vacíos a su derecha. Los 20px de la
+     derecha son para la flecha de la vencida, que sale ahí al pasar el
+     ratón sin mover nada; todas las fechas acaban en la misma x. El hueco
+     baja de 148px a 120px (cabe «mié 28 oct» con la flecha), para que la
+     bandera no quede lejos de una fecha corta. `--col-fecha` no se toca:
+     la usa también la rejilla de Hoy. */
+  .task-list[id] .task-due-container {
+    width: 120px;
+    justify-content: flex-end;
+    padding-left: 0;
+    padding-right: 20px;
+  }
+
+  /* La vencida, en texto rojo como las demás fechas, sin caja. La caja y
+     la flecha de «Mover a hoy» salen al pasar el ratón por la fila: la
+     caja es un ::before que se dibuja alrededor sin ocupar sitio, y la
+     flecha va en el hueco de 20px de la derecha. Pesa más que las reglas
+     de la píldora de style.css (.due-badge--action, una clase). */
+  .task-list[id] .due-badge--action {
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+    padding: 0;
+    border-color: transparent;
+    background: none;
+  }
+
+  .task-list[id] .due-badge--action .due-badge-arrow {
+    position: absolute;
+    left: calc(100% + 5px);
+    top: 50%;
+    translate: 0 -50%;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .task-list[id] .due-badge--action::before {
+    content: "";
+    position: absolute;
+    inset: -5px -24px -5px -10px;
+    z-index: -1;
+    border: 2px solid rgba(var(--c-overdue-boton-rgb), 0.32);
+    border-radius: var(--r-pill);
+    background: rgba(var(--c-overdue-boton-rgb), 0.09);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .task-list[id] .task-item:hover .due-badge--action .due-badge-arrow,
+  .task-list[id] .task-item:hover .due-badge--action::before {
+    opacity: 1;
+  }
+
+  /* «1/2» tras el título: el anillo de puntos de la casilla, en número.
+     La mono es para las cuentas (ver «MENOS MONOESPACIADA» en style.css). */
+  .task-subcuenta {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 7px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--r-pill);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.4;
+    color: var(--text-tertiary);
+    vertical-align: 2px;
+  }
+
+  /* ── 5. El pie de la lista ───────────────────────────────────
+     Barra fina con lo hecho y «0 de 5 hechas · 1 vencida · 1 para hoy»
+     debajo (lo pinta _pintarPieLista en script.js). Sin `display`: el
+     atributo hidden lo esconde cuando la lista no tiene tareas. */
+  .task-list-pie {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 20px auto 0;
+    padding-inline: 6px;
+  }
+
+  .task-list-pie-barra {
+    height: 6px;
+    border-radius: var(--r-pill);
+    overflow: hidden;
+    background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  }
+
+  .task-list-pie-relleno {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--c-primary-500);
+    transition: width 0.45s cubic-bezier(0.3, 0.8, 0.3, 1);
+  }
+
+  .task-list-pie-texto {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--text-secondary);
+  }
+
+  .task-list-pie-texto b {
+    font-weight: 650;
+    color: var(--text-primary);
+  }
+
+  /* ── 6. Barra de captura ─────────────────────────────────────
+     Más pequeña (470px en vez de la mitad del panel) y el atajo de
+     teclado en texto suelto, que sale al pasar el ratón o con el foco:
+     en reposo era lo que más llamaba la atención de la pantalla. */
+  .capture-bar {
+    width: min(470px, calc(100% - 32px));
+    height: 52px;
+    gap: 10px;
+    padding: 0 16px 0 6px;
+  }
+
+  .capture-bar-ico {
+    width: 38px;
+    height: 38px;
+  }
+
+  .capture-bar-text {
+    font-size: 16px;
+  }
+
+  .capture-bar-kbd {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .capture-bar:is(:hover, :focus-visible) .capture-bar-kbd {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 769px) and (prefers-reduced-motion: reduce) {
+  .task-list-pie-relleno,
+  .capture-bar-kbd,
+  .task-list[id] .due-badge--action::before,
+  .task-list[id] .due-badge--action .due-badge-arrow {
+    transition: none;
+  }
+}

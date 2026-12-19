@@ -591,6 +591,8 @@ export const en = {
   "theme.toggle":             "Toggle theme",
   "list.search_placeholder":  "Search tasks…",
   "list.search_clear":        "Clear search",
+  "list.footer_progress":     "List progress",
+  "list.footer_all_done":     "all in the anthill",
   "task.no_other_projects":   "No other lists available.",
   "task.nothing_to_export":   "No lists to export.",
   "view.eyebrow_tasks":       "List",

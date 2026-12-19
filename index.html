@@ -127,6 +127,9 @@
     <!-- Escritorio en cajas: después de style.css para ganarle por orden.
          Ver la cabecera del propio fichero. -->
     <link rel="stylesheet" href="./src/css/escritorio-cajas.css">
+    <!-- La hoja de las listas en PC (maqueta del Inbox, dic-2026): la
+         última, para ganar a las dos anteriores por orden. -->
+    <link rel="stylesheet" href="./src/css/escritorio-hoja.css">
   </head>
   <body>
 
@@ -742,6 +745,17 @@
                borde del panel, como v1); la lista va centrada a 932px dentro. -->
           <div class="task-list-scroll">
             <ul id="task-list" class="task-list" aria-live="polite"></ul>
+            <!-- Pie de una lista (Inbox o lista): una barra con lo hecho y
+                 «0 de 5 hechas · 1 vencida · 1 para hoy». Solo en PC, donde
+                 sustituye al progreso de la cabecera. Fuera del <ul> para
+                 no contar como una tarea más. Lo pinta _pintarPieLista()
+                 en script.js. -->
+            <div class="task-list-pie" id="task-list-pie" hidden>
+              <div class="task-list-pie-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progreso de la lista" data-i18n-aria="list.footer_progress">
+                <span class="task-list-pie-relleno"></span>
+              </div>
+              <p class="task-list-pie-texto"></p>
+            </div>
           </div>
         </div>
 

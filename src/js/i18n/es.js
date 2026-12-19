@@ -594,6 +594,8 @@ export const es = {
   "theme.toggle":             "Cambiar tema",
   "list.search_placeholder":  "Buscar tareas…",
   "list.search_clear":        "Limpiar búsqueda",
+  "list.footer_progress":     "Progreso de la lista",
+  "list.footer_all_done":     "todo en el hormiguero",
   "task.no_other_projects":   "No hay otras listas disponibles.",
   "task.nothing_to_export":   "No hay listas que exportar.",
   "view.eyebrow_tasks":       "Lista",
