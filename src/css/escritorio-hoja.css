@@ -4,28 +4,29 @@
    Solo PC (≥769px): el móvil no cambia. La cabecera, los filtros, las
    filas y la barra de captura del Inbox y las listas, como en la maqueta
    del Inbox (dic-2026, lienzo «Inbox en PC: ahora y propuesta»):
-     · título grande y, en el Inbox y las listas, la fecha de hoy debajo;
-     · el progreso baja de la cabecera al pie de la lista (#task-list-pie);
+     · título grande y, en el Inbox y las listas, la fecha de hoy debajo,
+       sin el progreso de la cabecera;
      · columna de 760px en vez de 960;
-     · texto de las tareas más fuerte, y filas de 54px con una raya;
-     · bandera, repetir y calendario vacíos solo al pasar el ratón;
-     · la fecha pegada al borde de la fila; la vencida, en texto rojo, y
-       su caja con la flecha de «Mover a hoy» solo al pasar el ratón;
-     · «1/2» tras el título de una tarea con subtareas;
+     · texto de las tareas más fuerte, y filas de 54px;
      · barra de captura más pequeña, con el atajo solo al pasar el ratón.
+
+   Lo que pasa al pasar el ratón por una fila (bandera, «+ fecha», la
+   píldora de la vencida) y los chips de importante y fecha siguen como
+   en style.css: aquí no se tocan (lo pidió el usuario el 19-dic).
+
+   De momento, quitados (19-dic, el usuario los quiere fuera por ahora):
+     · el pie con el progreso bajo la lista (#task-list-pie): no lo pinta
+       nadie (ver la llamada comentada en _renderTasksFooter), pero su CSS
+       sigue abajo para cuando vuelva;
+     · la raya bajo cada fila: comentada en el § 4; descuadraba el hover y
+       la fila abierta.
 
    Va en su propio fichero, cargado el último (ver el <head> de
    index.html): no edita ninguna regla de style.css ni de
    escritorio-cajas.css, y les gana por orden a igual especificidad.
-   Donde allí pesan más, se dice al lado. Las fechas de las filas siguen
-   en la letra normal, no en mono: lo fija con !important el bloque «MENOS
-   MONOESPACIADA» de style.css (nov-2026) y aquí se respeta. */
+   Donde allí pesan más, se dice al lado. */
 
-/* La cuenta de subtareas y el pie son de PC: en el móvil no salen. */
-.task-subcuenta {
-  display: none;
-}
-
+/* El pie es de PC: en el móvil no sale. */
 @media (max-width: 768px) {
   .task-list-pie {
     display: none;
@@ -78,7 +79,8 @@
   }
 
   /* El progreso de la cabecera (cuenta y anillo) no sale en el Inbox ni
-     en las listas: lo sustituye el pie. En Hoy y Hábitos se queda. */
+     en las listas: el usuario lo quería fuera de arriba. Iba a
+     sustituirlo el pie, quitado de momento. En Hoy y Hábitos se queda. */
   .ctrl-bar--lista #hoy-header-extra {
     display: none;
   }
@@ -108,11 +110,8 @@
   }
 
   :is(.task-text, .today-text) {
-    font-weight: 450;
-  }
-
-  :is(.task-text, .today-text) {
     font-size: 19px;
+    font-weight: 450;
     letter-spacing: -0.012em;
   }
 
@@ -128,106 +127,31 @@
     font-weight: 400;
   }
 
-  /* Filas de 54px con una raya debajo, en el Inbox y las listas. La raya
-     es un fondo y no un borde: la fila ya lleva 2px de borde transparente
-     y el de la abierta en el detalle (style.css) lo colorea entero; así
-     no se mezclan. Al pasar el ratón o con la fila abierta, el tinte
-     sustituye al fondo y la raya se va con él. [data-row-style] sube el
-     peso por encima del `background: transparent` de «Limpio». */
+  /* Filas de 54px en el Inbox y las listas. */
+  body:not(.tasks-compact) .task-list:is(.task-list--project, .task-list--grupos) .task-item {
+    min-height: 54px;
+    align-content: center;
+  }
+
+  /* La raya bajo cada fila, quitada de momento (19-dic): el tinte del
+     hover y el de la fila abierta se montaban sobre las rayas de las
+     vecinas y no cuadraba. Para volver a ponerla, descomentar; es un
+     fondo y no un borde porque la fila ya lleva 2px de borde
+     transparente, que la abierta colorea entero.
+
   .task-list[data-row-style]:is(.task-list--project, .task-list--grupos) .task-item {
     background-image: linear-gradient(color-mix(in srgb, var(--border-default) 55%, transparent), color-mix(in srgb, var(--border-default) 55%, transparent));
     background-size: calc(100% - 12px) 1px;
     background-position: center bottom;
     background-repeat: no-repeat;
   }
+  */
 
-  body:not(.tasks-compact) .task-list:is(.task-list--project, .task-list--grupos) .task-item {
-    min-height: 54px;
-    align-content: center;
-  }
-
-  /* Bandera, repetir y «+ fecha» vacíos: invisibles en reposo y enteros al
-     pasar el ratón por la fila (eso ya lo hace style.css). Antes se veían
-     a 0,28 en cada fila: decenas de iconos que no decían nada. */
-  .task-list {
-    --brote-reposo: 0;
-  }
-
-  /* La fecha, pegada al borde derecho de la fila y no a la izquierda de
-     su hueco: «Hoy» dejaba 100px vacíos a su derecha. Los 20px de la
-     derecha son para la flecha de la vencida, que sale ahí al pasar el
-     ratón sin mover nada; todas las fechas acaban en la misma x. El hueco
-     baja de 148px a 120px (cabe «mié 28 oct» con la flecha), para que la
-     bandera no quede lejos de una fecha corta. `--col-fecha` no se toca:
-     la usa también la rejilla de Hoy. */
-  .task-list[id] .task-due-container {
-    width: 120px;
-    justify-content: flex-end;
-    padding-left: 0;
-    padding-right: 20px;
-  }
-
-  /* La vencida, en texto rojo como las demás fechas, sin caja. La caja y
-     la flecha de «Mover a hoy» salen al pasar el ratón por la fila: la
-     caja es un ::before que se dibuja alrededor sin ocupar sitio, y la
-     flecha va en el hueco de 20px de la derecha. Pesa más que las reglas
-     de la píldora de style.css (.due-badge--action, una clase). */
-  .task-list[id] .due-badge--action {
-    position: relative;
-    isolation: isolate;
-    overflow: visible;
-    padding: 0;
-    border-color: transparent;
-    background: none;
-  }
-
-  .task-list[id] .due-badge--action .due-badge-arrow {
-    position: absolute;
-    left: calc(100% + 5px);
-    top: 50%;
-    translate: 0 -50%;
-    opacity: 0;
-    transition: opacity 0.15s;
-  }
-
-  .task-list[id] .due-badge--action::before {
-    content: "";
-    position: absolute;
-    inset: -5px -24px -5px -10px;
-    z-index: -1;
-    border: 2px solid rgba(var(--c-overdue-boton-rgb), 0.32);
-    border-radius: var(--r-pill);
-    background: rgba(var(--c-overdue-boton-rgb), 0.09);
-    opacity: 0;
-    transition: opacity 0.15s;
-  }
-
-  .task-list[id] .task-item:hover .due-badge--action .due-badge-arrow,
-  .task-list[id] .task-item:hover .due-badge--action::before {
-    opacity: 1;
-  }
-
-  /* «1/2» tras el título: el anillo de puntos de la casilla, en número.
-     La mono es para las cuentas (ver «MENOS MONOESPACIADA» en style.css). */
-  .task-subcuenta {
-    display: inline-block;
-    margin-left: 8px;
-    padding: 1px 7px;
-    border: 1px solid var(--border-default);
-    border-radius: var(--r-pill);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0;
-    line-height: 1.4;
-    color: var(--text-tertiary);
-    vertical-align: 2px;
-  }
-
-  /* ── 5. El pie de la lista ───────────────────────────────────
+  /* ── 5. El pie de la lista (quitado de momento) ──────────────
      Barra fina con lo hecho y «0 de 5 hechas · 1 vencida · 1 para hoy»
      debajo (lo pinta _pintarPieLista en script.js). Sin `display`: el
-     atributo hidden lo esconde cuando la lista no tiene tareas. */
+     atributo hidden lo esconde cuando la lista no tiene tareas. Desde el
+     19-dic no lo pinta nadie y se queda con el `hidden` del HTML. */
   .task-list-pie {
     box-sizing: border-box;
     width: 100%;
@@ -300,9 +224,7 @@
 
 @media (min-width: 769px) and (prefers-reduced-motion: reduce) {
   .task-list-pie-relleno,
-  .capture-bar-kbd,
-  .task-list[id] .due-badge--action::before,
-  .task-list[id] .due-badge--action .due-badge-arrow {
+  .capture-bar-kbd {
     transition: none;
   }
 }

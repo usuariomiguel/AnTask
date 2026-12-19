@@ -1819,9 +1819,8 @@ function _marcarVistaHoy(esHoy) {
   // abierta en el panel.
   if (ctrlBar) ctrlBar.classList.remove("ctrl-bar--notas");
   // Inbox o una lista: en PC su cabecera lleva la fecha en vez del
-  // progreso, que baja al pie de la lista (ver escritorio-hoja.css). El
-  // pie solo es de esas vistas: las demás lo esconden al abrirse, y
-  // _renderTasksFooter lo vuelve a sacar.
+  // progreso (ver escritorio-hoja.css). El pie de la lista, quitado de
+  // momento, solo sería de esas vistas: las demás lo esconden al abrirse.
   if (ctrlBar) ctrlBar.classList.toggle("ctrl-bar--lista", activeView === "project");
   var pie = document.getElementById("task-list-pie");
   if (pie && activeView !== "project") pie.hidden = true;
@@ -4453,18 +4452,20 @@ function _renderTasksFooter(project, isInbox) {
     .map(function(t) { return t.dueDate; })
     .sort()[0];
 
-  // Bajo el título, la fecha de hoy (maqueta del Inbox, dic-2026). El
-  // estado de la lista («0 de 5 hechas · 1 vencida…») va al pie, junto a
-  // las tareas, que es donde se mira al marcar una. Este subtítulo es el
-  // de PC: el móvil tiene el suyo (_setMobileSubtitle).
+  // Bajo el título, la fecha de hoy (maqueta del Inbox, dic-2026). Este
+  // subtítulo es el de PC: el móvil tiene el suyo (_setMobileSubtitle).
   var locale = getLang() === "en" ? "en-GB" : "es-ES";
   projectSubtitle.textContent = new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
-  _pintarPieLista({
-    total: poolTasks.length, hechas: poolTasks.length - pending, vencidas: vencidas, paraHoy: paraHoy, proxima: proxima,
-  });
+  // El pie de la lista («0 de 5 hechas · 1 vencida…» con su barra), quitado
+  // de momento (19-dic): el usuario no lo quiere en ninguna vista por ahora.
+  // Sin esta llamada #task-list-pie se queda con su `hidden` del HTML.
+  // _pintarPieLista y su CSS se quedan para cuando vuelva.
+  // _pintarPieLista({
+  //   total: poolTasks.length, hechas: poolTasks.length - pending, vencidas: vencidas, paraHoy: paraHoy, proxima: proxima,
+  // });
   // El anillo de progreso, el mismo de Hoy y el de cada lista en la barra
   // lateral. Sin tareas no hay nada que medir y se retira. En PC no se ve
-  // en las listas (lo sustituye el pie), pero el móvil lo sigue usando.
+  // en las listas (ver escritorio-hoja.css), pero el móvil lo sigue usando.
   _renderHoyHeaderExtra(poolTasks.length - pending, poolTasks.length, 0);
   _setMobileSubtitle(pending, vencidas);
   var mobileHeaderCount = document.getElementById("mobile-header-count");
@@ -4940,14 +4941,13 @@ function _setRowTitle(el, text) {
   // _pintarIndicadorEnlaces): se busca la tinta entre los hijos en vez de
   // exigir que sea el único, o se rehacía en cada repintado y cortaba el
   // tachado animado al completar.
-  // Lo mismo con la cuenta de subtareas (_pintarAnilloSubtareas).
   var ink = el.firstElementChild;
   if (!ink || !ink.classList.contains("title-ink") || el.firstChild !== ink) {
     ink = document.createElement("span");
     ink.className = "title-ink";
-    var extras = el.querySelectorAll(":scope > :is(.title-links, .task-subcuenta)");
+    var ind = el.querySelector(":scope > .title-links");
     el.replaceChildren(ink);
-    extras.forEach(function(x) { el.appendChild(x); });
+    if (ind) el.appendChild(ind);
   }
   if (ink.textContent !== text) ink.textContent = text;
 }
@@ -9009,32 +9009,14 @@ function _pintarAnilloSubtareas(wrap, task) {
   if (!wrap) return;
   var subs = task.subtasks || [];
   var anillo = wrap.querySelector(".task-subring");
-  // La cuenta «1/2» tras el título, para que el anillo se entienda sin
-  // pasar el ratón. Va dentro de .task-text, como el clip de enlaces
-  // (_pintarIndicadorEnlaces), y solo en las filas de las listas: la fila
-  // de Hoy y el panel de detalle no tienen .task-summary. El CSS la
-  // enseña solo en PC (escritorio-hoja.css).
-  var resumen = wrap.closest(".task-summary");
-  var textoFila = resumen ? resumen.querySelector(".task-text") : null;
-  var cuenta = textoFila ? textoFila.querySelector(":scope > .task-subcuenta") : null;
   if (!subs.length || task.done) {
     if (anillo) anillo.remove();
-    if (cuenta) cuenta.remove();
     wrap.classList.remove("con-subtareas");
     delete wrap.dataset.subtareas;
     return;
   }
   var total = subs.length;
   var hechas = subs.filter(function(s) { return s.done; }).length;
-  if (textoFila) {
-    if (!cuenta) {
-      cuenta = document.createElement("span");
-      cuenta.className = "task-subcuenta";
-      cuenta.setAttribute("aria-hidden", "true");
-      textoFila.appendChild(cuenta);
-    }
-    cuenta.textContent = hechas + "/" + total;
-  }
   var llenos = Math.round(ANILLO_PUNTOS * hechas / total);
   // Con alguna hecha, al menos un punto: si no, 1 de 12 no se vería.
   if (hechas > 0 && llenos === 0) llenos = 1;
