@@ -7366,6 +7366,8 @@ function _hoyCalDiaCorto(d, locale) {
   return d.toLocaleDateString(locale, { weekday: "short" }).replace(/\.$/, "").slice(0, 3).toUpperCase();
 }
 
+var _hoyCalSinClick = 0;
+
 function _renderHoyCalStrip() {
   var host = document.getElementById("hoy-cal-strip");
   if (!host) return;
@@ -7524,11 +7526,13 @@ function _renderHoyCalStrip() {
       cellsHtml +
     '</div>';
   host.hidden = false;
+  // La fila del mes solo se ve con el mes desplegado o fuera de la semana de
+  // hoy (para volver). En la semana de hoy no aporta nada: el día está en
+  // la cabecera y en la tira (dic-2026).
+  host.classList.toggle("hoy-cal-strip--cabeza", _hoyCalExpanded || fueraDeHoy);
   if (window.lucide) window.lucide.createIcons({ nodes: [host] });
 
-  host.querySelectorAll("[data-cal-step]").forEach(function(btn) {
-    btn.addEventListener("click", function() {
-      var paso = parseInt(btn.dataset.calStep, 10);
+  function irPaso(paso) {
       if (_hoyCalExpanded) {
         var d = new Date(viewISO + "T00:00");
         // Al día 1 antes de sumar meses: en un día 29-31, sumar un mes corto
@@ -7541,8 +7545,28 @@ function _renderHoyCalStrip() {
       }
       _renderHoyCalStrip();
       if (_hoyTab === "habits") renderTasks();
-    });
+  }
+  host.querySelectorAll("[data-cal-step]").forEach(function(btn) {
+    btn.addEventListener("click", function() { irPaso(parseInt(btn.dataset.calStep, 10)); });
   });
+  // Deslizar la tira (o el mes) a los lados pasa de semana (o de mes);
+  // hacia abajo despliega el mes y hacia arriba lo recoge.
+  var rejilla = host.querySelector(".hoy-cal-grid");
+  var x0 = null, y0 = 0;
+  rejilla.addEventListener("touchstart", function(e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  rejilla.addEventListener("touchend", function(e) {
+    if (x0 == null) return;
+    var p = e.changedTouches[0], dx = p.clientX - x0, dy = p.clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      _hoyCalSinClick = Date.now() + 400;
+      irPaso(dx < 0 ? 1 : -1);
+    } else if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx) * 1.5 && (dy > 0) !== _hoyCalExpanded) {
+      _hoyCalSinClick = Date.now() + 400;
+      var tg = host.querySelector("[data-cal-toggle]");
+      if (tg) tg.click();
+    }
+  }, { passive: true });
   var volverBtn = host.querySelector("[data-cal-today]");
   if (volverBtn) volverBtn.addEventListener("click", function() {
     _hoyCalViewISO = todayISO;
@@ -7565,6 +7589,7 @@ function _renderHoyCalStrip() {
   });
   host.querySelectorAll("[data-cal-day]").forEach(function(btn) {
     btn.addEventListener("click", function() {
+      if (Date.now() < _hoyCalSinClick) return;   // el toque que acaba un deslizamiento
       var iso = btn.dataset.calDay;
       // Volver a tocar el día ya seleccionado deshace el filtro: sin esto,
       // la única salida sería el botón "Volver a Hoy" de la sección.
@@ -8816,8 +8841,25 @@ function _pintarHoyFecha(quedan, hechas, total, vencidas) {
   var d = new Date();
   var mes = d.toLocaleDateString(locale, { month: "long" });
   host.querySelector(".hoy-fecha-dia").textContent = String(d.getDate());
-  host.querySelector(".hoy-fecha-eyebrow").textContent = t("view.today_title");
+  // «Hoy» y, solo en el móvil (CSS), «, martes 22»: allí no está el número
+  // grande, que repetía el día de la tira (dic-2026).
+  host.querySelector(".hoy-fecha-eyebrow").innerHTML = escHtml(t("view.today_title")) +
+    '<span class="hoy-fecha-eb-dia">' + escHtml(", " + d.toLocaleDateString(locale, { weekday: "long", day: "numeric" })) + "</span>";
   host.querySelector(".hoy-fecha-dsem").textContent = d.toLocaleDateString(locale, { weekday: "long" });
+  var saludo = host.querySelector(".hoy-fecha-saludo");
+  if (!saludo) {
+    saludo = document.createElement("span");
+    saludo.className = "hoy-fecha-saludo";
+    host.querySelector(".hoy-fecha-dsem").after(saludo);
+    // En el móvil, tocar la fecha despliega el mes (la fila del mes ya no
+    // está a la vista; ver _renderHoyCalStrip).
+    host.addEventListener("click", function() {
+      if (!_esMovil()) return;
+      var tg = document.querySelector("#hoy-cal-strip [data-cal-toggle]");
+      if (tg) tg.click();
+    });
+  }
+  saludo.textContent = _saludoHoy(d);
   host.querySelector(".hoy-fecha-mes").innerHTML =
     '<span class="hoy-fecha-mesnombre">' + escHtml(en ? mes : "de " + mes) + "</span>" +
     '<span class="subtitle-sep">·</span>' +
@@ -8836,6 +8878,16 @@ function _pintarHoyFecha(quedan, hechas, total, vencidas) {
   if (vencidas > 0) partes.push('<span class="subtitle-vencidas">' + vencidas + " " +
     escHtml(vencidas === 1 ? t("hoy.overdue_one") : t("hoy.overdue_other")) + "</span>");
   resumen.innerHTML = partes.join('<span class="subtitle-sep">·</span>');
+}
+
+var _nombreCuenta = "";
+
+/** «Buenos días, Ana»: según la hora, con el nombre del perfil o de la cuenta. */
+function _saludoHoy(d) {
+  var h = d.getHours();
+  var s = t(h >= 6 && h < 14 ? "hoy.hello_morning" : h >= 14 && h < 21 ? "hoy.hello_afternoon" : "hoy.hello_night");
+  var nombre = (userProfile.name && userProfile.name.trim()) || _nombreCuenta;
+  return nombre ? t("hoy.hello_name").replace("{saludo}", s).replace("{nombre}", nombre) : s;
 }
 
 function _renderHoyHeaderExtra(done, total, overdueN) {
@@ -11027,6 +11079,8 @@ function _updateProfileMenu(user) {
 
   // Valores base según el modo (cuenta Google vs. local).
   var baseName, baseInitial;
+  // El saludo de Hoy usa el nombre del perfil y, si no hay, el de la cuenta.
+  _nombreCuenta = user && user.displayName ? user.displayName.trim().split(/\s+/)[0] : "";
   if (user) {
     baseInitial = user.displayName ? user.displayName.charAt(0).toUpperCase() : (user.email ? user.email.charAt(0).toUpperCase() : "☁");
     baseName = user.displayName || user.email || t("profile.user_default");

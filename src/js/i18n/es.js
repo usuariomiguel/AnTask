@@ -153,6 +153,10 @@ export const es = {
 
   // ── Vistas ────────────────────────────────────────────────
   "view.today_title":         "Hoy",
+  "hoy.hello_morning":        "Buenos días",
+  "hoy.hello_afternoon":      "Buenas tardes",
+  "hoy.hello_night":          "Buenas noches",
+  "hoy.hello_name":           "{saludo}, {nombre}",
 
   // ── Accesibilidad ─────────────────────────────────────────
   "a11y.mobile_settings":     "Ajustes",

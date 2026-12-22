@@ -15065,6 +15065,66 @@ body.hoy-arrastrando * {
   }
 }
 
+/* ─── CABECERA DE HOY EN EL MÓVIL: SALUDO (dic-2026) ───────────
+   El número grande y el día de la semana repetían lo que ya dice la tira
+   de días. En su lugar, «Buenas tardes, Ana» y, encima, «● Hoy, martes 22»
+   con una flecha: tocarlo despliega el mes. La fila del mes de la tira se
+   esconde salvo con el mes abierto o fuera de la semana de hoy (ver
+   _renderHoyCalStrip). En el PC no cambia nada. */
+.hoy-fecha-eb-dia,
+.hoy-fecha-saludo {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .ctrl-bar--hoy .hoy-fecha {
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  .ctrl-bar--hoy .hoy-fecha-dia,
+  .ctrl-bar--hoy .hoy-fecha-dsem {
+    display: none;
+  }
+
+  .ctrl-bar--hoy .hoy-fecha-eb-dia {
+    display: inline;
+    margin-left: -6px;
+  }
+
+  .ctrl-bar--hoy .hoy-fecha-eyebrow::after {
+    content: "";
+    width: 5px;
+    height: 5px;
+    margin: -3px 0 0 2px;
+    border-right: 1.8px solid currentColor;
+    border-bottom: 1.8px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  .ctrl-bar--hoy .hoy-fecha-saludo {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hoy-cal-strip:not(.hoy-cal-strip--cabeza) .hoy-cal-head {
+    display: none;
+  }
+
+  .hoy-cal-strip:not(.hoy-cal-strip--cabeza) {
+    padding-top: 2px;
+  }
+}
+
 /* Móvil: el filete de puntos también tras el rótulo (lo pidió el usuario,
    dic-2026). Se ocultaba para dejar sitio al botón de la sección; con
    flex: 1 y base 0 ocupa solo el hueco que sobra, y si no cabe ni el
@@ -17129,9 +17189,15 @@ body.hoy-arrastrando * {
     color: var(--c-primary-300);
   }
 
-  /* En el mes, hoy sin relleno: solo el filete. */
-  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day.hoy-cal-day--today:not(.hoy-cal-day--selected) {
-    background: none;
+  /* Mes: cada día, una pieza, como en la semana (dic-2026). Hoy, con su
+     filete; los días de los meses vecinos, con el número tenue. */
+  html .hoy-cal-strip .hoy-cal-grid--mes {
+    row-gap: 6px;
+  }
+
+  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day {
+    background: var(--surface-card);
+    box-shadow: var(--cal-relieve);
   }
 
   /* Elegido: relleno oliva, con todo en crema (también los puntos). */
@@ -17675,6 +17741,7 @@ body.hoy-arrastrando * {
 
   html .hoy-cal-strip :is(.hoy-cal-nav, .hoy-cal-toggle),
   html .hoy-cal-strip .hoy-cal-grid--semana .hoy-cal-day:not(.hoy-cal-day--selected),
+  html .hoy-cal-strip .hoy-cal-grid--mes .hoy-cal-day:not(.hoy-cal-day--selected),
   html .tasks-header :is(#mobile-search-btn, #theme-toggle-btn),
   html .tasks-header .hoy-ring,
   html .hoy-section-action,

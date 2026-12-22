@@ -73,16 +73,34 @@ test("los puntos distinguen vencido y hecho, y el día se anuncia entero", async
   expect(etiqueta).toMatch(/pendientes|pendiente/);
 });
 
+// Deslizar la tira con el dedo (dic-2026: sin la fila del mes, no hay flechas a la vista).
+async function deslizar(page, haciaIzquierda) {
+  await page.evaluate((izq) => {
+    const el = document.querySelector(".hoy-cal-grid"), r = el.getBoundingClientRect(), y = r.top + r.height / 2;
+    const toque = (tipo, x) => { const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+      el.dispatchEvent(new TouchEvent(tipo, { touches: tipo === "touchend" ? [] : [t], changedTouches: [t], bubbles: true })); };
+    toque("touchstart", izq ? r.right - 40 : r.left + 40);
+    toque("touchend", izq ? r.left + 60 : r.right - 60);
+  }, haciaIzquierda);
+}
+
 test("el botón «Hoy» aparece al navegar y devuelve al periodo actual", async ({ page }) => {
   await carga(page);
   expect(await page.locator("[data-cal-today]").count()).toBe(0);
-  await page.locator('[data-cal-step="1"]').click();
+  // En la semana de hoy la fila del mes no se ve; fuera de ella, sí.
+  await expect(page.locator(".hoy-cal-head")).toBeHidden();
+  await deslizar(page, true);
+  await expect(page.locator(".hoy-cal-head")).toBeVisible();
   await page.waitForTimeout(300);
   await expect(page.locator("[data-cal-today]")).toBeVisible();
   await page.locator("[data-cal-today]").click();
   await page.waitForTimeout(300);
   expect(await page.locator("[data-cal-today]").count()).toBe(0);
   await expect(page.locator(`[data-cal-day="${iso(0)}"]`)).toBeVisible();
+  await expect(page.locator(".hoy-cal-head")).toBeHidden();
+  // Y deslizar al otro lado vuelve a la semana anterior.
+  await deslizar(page, false);
+  await expect(page.locator(`[data-cal-day="${iso(-7)}"]`)).toBeVisible();
 });
 
 // ── Solapa de Hábitos: el mismo calendario, con lo hecho de cada día ──
