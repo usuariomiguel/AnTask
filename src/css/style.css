@@ -17925,8 +17925,11 @@ html.nota-ventana #nota-ventana .nota-ed-titulo {
 :root[data-theme="dark"] .hsem { --hsem-relieve: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.45), 0 7px 12px -7px rgba(0, 0, 0, 0.8); }
 .hsem-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 6px 2px 4px; }
 .hsem-cab h3 { margin: 0; font: 700 17px var(--font-display, inherit); letter-spacing: -0.2px; color: var(--text-primary); }
-.hsem-cab h3 span { font-weight: 500; color: var(--text-secondary); }
-.hsem-num { font-size: 12px; font-weight: 600; letter-spacing: 0.3px; text-transform: uppercase; color: var(--text-tertiary); }
+.hsem-cab h3 span { margin-left: 4px; font: 500 13px var(--font-sans); color: var(--text-tertiary); }
+.hsem-cab h3 { margin-right: auto; }
+.hsem-cab .hsem-historial { align-self: center; }
+.hsem-total { font-size: 12.5px; color: var(--text-tertiary); white-space: nowrap; }
+.hsem-total b { font: 700 14px var(--font-display, inherit); color: var(--text-primary); }
 
 .hsem-habito { padding: 9px 0 10px; border-bottom: 1.5px dotted var(--border-subtle); }
 .hsem-habito:last-child { border-bottom: 0; }
@@ -17989,6 +17992,61 @@ button.hsem-c { cursor: pointer; }
   border: 1.5px dashed color-mix(in srgb, var(--c-primary-500) 55%, transparent);
 }
 .hsem-nota .lucide { width: 17px; height: 17px; }
+
+/* ─── HÁBITOS: LA SEMANA, rediseño (dic-2026) ─────────────────
+   Maqueta docs/disenos/hormiga/habitos-rediseno.html.
+   Móvil, «cuadros»: icono y nombre arriba, casillas cuadradas debajo.
+   PC, «en línea»: una fila por hábito, con las casillas en columnas bajo
+   las letras de los días. La fila de letras usa la misma rejilla que los
+   hábitos para que las columnas casen. Todo va dentro de .hsem-habito:
+   el historial (.hist-sem) también usa .hsem-c y no cambia. */
+.hsem { --hsem-cs: 38px; --hsem-gap: 6px; }
+.hsem-habito, .hsem-dias-fila {
+  display: grid; grid-template-columns: 30px minmax(0, 1fr) auto;
+  grid-template-areas: "av cab cuenta" ". grid grid";
+  column-gap: 10px; row-gap: 8px; align-items: center;
+}
+.hsem-habito { padding: 10px 0 12px; }
+.hsem-dias-fila { grid-template-areas: ". dias dias"; padding: 2px 0; }
+.hsem-av {
+  grid-area: av; width: 30px; height: 30px; border-radius: 10px;
+  display: grid; place-items: center; color: var(--c-primary-500);
+  background: color-mix(in srgb, var(--c-primary-500) 13%, transparent);
+}
+.hsem-av .lucide { width: 16px; height: 16px; }
+.hsem-habito .hsem-h-cab { grid-area: cab; min-width: 0; margin: 0; }
+.hsem-habito .hsem-nom { display: flex; align-items: baseline; gap: 7px; font-size: 15.5px; font-weight: 550; }
+.hsem-nom-tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hsem-habito .hsem-nom small { flex: none; margin-left: 0; }
+.hsem-habito .hsem-cuenta { grid-area: cuenta; font-size: 15px; }
+.hsem-habito .hsem-grid, .hsem-dias {
+  grid-area: grid; display: grid; gap: var(--hsem-gap);
+  grid-template-columns: repeat(7, minmax(0, var(--hsem-cs)));
+}
+.hsem-dias { grid-area: dias; }
+.hsem-dias span { text-align: center; font-size: 11px; font-weight: 600; color: var(--text-tertiary); }
+.hsem-dias .hsem-dia-hoy { color: var(--c-primary-500); font-weight: 750; }
+.hsem-habito .hsem-c { height: auto; aspect-ratio: 1; border-radius: 30%; }
+/* No toca: un puntito, no una raya. No se hizo: el papel, apagado. */
+.hsem-habito .hsem-c--libre::after { width: 4px; height: 4px; border-radius: 50%; transform: none; opacity: 0.45; }
+.hsem-habito .hsem-c--falta:not(.hsem-c--hoy) { opacity: 0.6; }
+.hsem-anadir .hsem-av--mas { background: none; border: 1.5px dashed var(--border-default); color: var(--text-tertiary); }
+.hsem-anadir .hsem-av--mas .lucide { width: 15px; height: 15px; }
+@media (min-width: 769px) {
+  .hsem { --hsem-cs: 30px; }
+  .hsem-habito, .hsem-dias-fila {
+    grid-template-columns: 30px minmax(0, 1fr) auto 44px;
+    grid-template-areas: "av cab grid cuenta";
+  }
+  .hsem-habito { min-height: 56px; padding: 6px 0; }
+  .hsem-dias-fila { grid-template-areas: ". . dias ."; }
+  .hsem-habito .hsem-grid, .hsem-dias { grid-template-columns: repeat(7, var(--hsem-cs)); margin-right: 4px; }
+  .hsem-habito .hsem-cuenta { text-align: right; }
+  /* Sin overflow en el botón (ya recorta .hsem-nom-tx): si no, se comía
+     el borde izquierdo de la primera letra. */
+  .hsem-habito .hsem-nom { flex-direction: column; align-items: flex-start; gap: 1px; overflow: visible; }
+  .hsem-nom-tx { max-width: 100%; }
+}
 @media (prefers-reduced-motion: reduce) {
   .hsem-c--pop, .hsem-c--pop .hsem-tick path { animation: none; stroke-dashoffset: 0; }
 }

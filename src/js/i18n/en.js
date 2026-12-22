@@ -258,7 +258,6 @@ export const en = {
   "act.done_that_day":        "Done this day",
   "hist.tab_summary":         "Summary",
   "hist.tab_activity":        "Activity",
-  "habits.other_days":        "Other days",
   "habits.not_due":           "Not due today",
 
   // ── Historial de hábitos ──────────────────────────────────
@@ -293,7 +292,8 @@ export const en = {
   "hsem.times_help":         "With more than one, the box fills up: each tap adds one. Press and hold to take one off.",
   "hsem.this_week":          "This week",
   "hsem.week":               "Week",
-  "hsem.week_n":             "Week {n}",
+  "hsem.total":              "{n} of {total} done",
+  "hsem.days":               "M,T,W,T,F,S,S",
   "hsem.done":               "done",
   "hsem.not_done":           "not done",
   "hsem.weekly":             "Every week",

@@ -260,7 +260,6 @@ export const es = {
   "act.done_that_day":        "Hechas este día",
   "hist.tab_summary":         "Resumen",
   "hist.tab_activity":        "Actividad",
-  "habits.other_days":        "Otros días",
   "habits.not_due":           "Hoy no toca",
 
   // ── Historial de hábitos ──────────────────────────────────
@@ -295,7 +294,8 @@ export const es = {
   "hsem.times_help":         "Con más de una, la casilla se va llenando: cada toque suma una vez. Mantener pulsado, para quitar una.",
   "hsem.this_week":          "Esta semana",
   "hsem.week":               "Semana",
-  "hsem.week_n":             "Semana {n}",
+  "hsem.total":              "{n} de {total} hechos",
+  "hsem.days":               "L,M,X,J,V,S,D",
   "hsem.done":               "hecho",
   "hsem.not_done":           "sin hacer",
   "hsem.weekly":             "Cada semana",

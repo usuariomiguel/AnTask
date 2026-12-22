@@ -8349,7 +8349,6 @@ function renderHabitsView() {
   // vista, y `isDueOn` ya los descarta de los de hoy.
   var activos = habits.filter(function(h) { return !h.archived; });
   var deHoy   = activos.filter(function(h) { return isDueOn(h, today); });
-  var otros   = activos.filter(function(h) { return !isDueOn(h, today); });
   var hechos  = deHoy.filter(function(h) { return isDoneOn(h, today); }).length;
 
   // «2 de 3 para hoy · mejor racha 12 días»: el estado del día y el dato que
@@ -8375,31 +8374,10 @@ function renderHabitsView() {
   var abrirHistorial = activos.length > 0
     ? function() { openHabitsHistory(habits, _localDateISO(new Date()), actividad); }
     : null;
-  var secHoy = _hoySectionEl("habits", t("hoy.for_today"), hechos + "/" + deHoy.length,
-    abrirHistorial ? t("hist.open") : null, abrirHistorial);
-  deHoy.forEach(function(h) {
-    secHoy.list.appendChild(_renderHabitItem(h, today));
-  });
-  // Fuera de la lista, como en Hoy: la lista es la tarjeta redondeada y su
-  // `overflow: hidden` se comería el borde del alta.
-  secHoy.li.appendChild(_hoyHabitAddEl());
-  taskList.appendChild(secHoy.li);
-
-  if (otros.length > 0) {
-    var secOtros = _hoySectionEl("habits-later", t("habits.other_days"), String(otros.length), null, null);
-    otros.forEach(function(h) {
-      secOtros.list.appendChild(_renderHabitItem(h, today, true));
-    });
-    taskList.appendChild(secOtros.li);
-  }
-
-  if (window.lucide) lucide.createIcons();
-
-  if (_hoyHabitAddRefocus) {
-    _hoyHabitAddRefocus = false;
-    var qh = taskList.querySelector(".hoy-quickadd--habit .hoy-quickadd-input");
-    if (qh) qh.focus();
-  }
+  // Todos los hábitos con la semana en línea (dic-2026): la casilla de hoy
+  // marca, las de días pasados apuntan uno olvidado y el nombre abre sus
+  // detalles. Sustituye a la lista «Para hoy / Otros días».
+  _renderHabitosSemana(today, { lunes: _hoyCalMondayOf(today), historial: abrirHistorial });
 }
 
 /**
@@ -8534,8 +8512,14 @@ function _hsemLunes(today) {
   return _hoyCalMondayOf(_hoyCalExpanded ? (_hoySelectedDate || today) : (_hoyCalViewISO || today));
 }
 
-function _renderHabitosSemana(today) {
-  var lunes = _hsemLunes(today);
+/**
+ * La semana de hábitos. Móvil: la solapa Hábitos de Hoy, con la semana de
+ * la tira. PC: la vista Hábitos, siempre con la semana actual (`opts.lunes`)
+ * y el botón del historial en la cabecera (`opts.historial`).
+ */
+function _renderHabitosSemana(today, opts) {
+  opts = opts || {};
+  var lunes = opts.lunes || _hsemLunes(today);
   var dias = [];
   for (var i = 0; i < 7; i++) dias.push(_hoyCalAddDays(lunes, i));
   var locale = getLang() === "en" ? "en-GB" : "es-ES";
@@ -8555,10 +8539,18 @@ function _renderHabitosSemana(today) {
   var nSemana = _semanaISO(lunes);
   var cab = document.createElement("div");
   cab.className = "hsem-cab";
-  cab.innerHTML = '<h3>' + escHtml(estaSemana ? t("hsem.this_week") : t("hsem.week")) +
-    ' <span>· ' + escHtml(rango) + '</span></h3>' +
-    '<span class="hsem-num">' + escHtml(t("hsem.week_n").replace("{n}", String(nSemana))) + '</span>';
   li.appendChild(cab);
+  var totHechos = 0, totTocaban = 0;
+
+  // Las letras de los días, una vez arriba, alineadas con las casillas.
+  var letras = t("hsem.days").split(",");
+  var diasFila = document.createElement("div");
+  diasFila.className = "hsem-dias-fila";
+  diasFila.setAttribute("aria-hidden", "true");
+  diasFila.innerHTML = '<div class="hsem-dias">' + dias.map(function(iso, i) {
+    return '<span' + (iso === today ? ' class="hsem-dia-hoy"' : "") + '>' + escHtml(letras[i] || "") + '</span>';
+  }).join("") + '</div>';
+  li.appendChild(diasFila);
 
   var hormiga = document.querySelector(".capture-bar-hormiga");
   var hormigaHTML = hormiga ? hormiga.outerHTML.replace('class="capture-bar-hormiga"', 'class="hsem-hormiga"') : "";
@@ -8596,15 +8588,22 @@ function _renderHabitosSemana(today) {
     if (timesPerDay(h) > 1) subs.push(t("hsem.per_day").replace("{n}", String(timesPerDay(h))));
     var sub = subs.join(" · ");
     var racha = computeStreak(h, today);
+    totHechos += hechos; totTocaban += tocaban;
+    // Móvil: icono y nombre arriba, casillas debajo. PC: todo en una fila
+    // (ver «HÁBITOS: LA SEMANA» en style.css).
     fila.innerHTML =
+      '<span class="hsem-av" aria-hidden="true"><i data-lucide="' + _iconoHabito(h) + '"></i></span>' +
       '<div class="hsem-h-cab">' +
-        '<button type="button" class="hsem-nom">' + escHtml(h.name) + (sub ? '<small>' + escHtml(sub) + '</small>' : "") + '</button>' +
+        '<button type="button" class="hsem-nom"><span class="hsem-nom-tx">' + escHtml(h.name) + '</span>' + (sub ? '<small>' + escHtml(sub) + '</small>' : "") + '</button>' +
         (racha >= 2 ? '<span class="hsem-racha" title="' + escHtml(t("hist.streak")) + '">' + hormigaHTML + racha + '</span>' : "") +
-        '<span class="hsem-cuenta"><b>' + hechos + '</b>/' + tocaban + '</span>' +
       '</div>' +
-      '<div class="hsem-grid">' + casillas + '</div>';
+      '<div class="hsem-grid">' + casillas + '</div>' +
+      '<span class="hsem-cuenta"><b>' + hechos + '</b>/' + tocaban + '</span>';
 
-    fila.querySelector(".hsem-nom").addEventListener("click", function() { _abrirHojaHabito(h); });
+    // Móvil: la hoja desde abajo. PC: los detalles en el panel de la derecha.
+    fila.querySelector(".hsem-nom").addEventListener("click", function() {
+      if (_esMovil()) _abrirHojaHabito(h); else _abrirDetalleHabito(h);
+    });
     fila.querySelectorAll("[data-dia]").forEach(function(b) {
       var iso = b.dataset.dia;
       // Con una vez al día, tocar marca o desmarca. Con varias, cada toque
@@ -8642,10 +8641,23 @@ function _renderHabitosSemana(today) {
   });
   li.appendChild(lista);
 
+  // «Esta semana · 21–27 dic» y, a la derecha, «4 de 7 hechos».
+  cab.innerHTML = '<h3>' + escHtml(estaSemana ? t("hsem.this_week") : t("hsem.week")) +
+    ' <span>' + escHtml(rango) + '</span></h3>' +
+    '<span class="hsem-total">' + t("hsem.total").replace("{n}", "<b>" + totHechos + "</b>").replace("{total}", String(totTocaban)) + '</span>';
+  if (opts.historial) {
+    var hist = document.createElement("button");
+    hist.type = "button";
+    hist.className = "hoy-section-action hsem-historial";
+    hist.innerHTML = '<i data-lucide="arrow-right"></i> <span class="hoy-section-action-label">' + escHtml(t("hist.open")) + '</span>';
+    hist.addEventListener("click", opts.historial);
+    cab.appendChild(hist);
+  }
+
   var anadir = document.createElement("button");
   anadir.type = "button";
   anadir.className = "hsem-anadir";
-  anadir.innerHTML = '<i data-lucide="plus"></i><span>' + escHtml(t("hoy.habit_name_ph")) + '</span>';
+  anadir.innerHTML = '<span class="hsem-av hsem-av--mas"><i data-lucide="plus"></i></span><span>' + escHtml(t("hoy.habit_name_ph")) + '</span>';
   anadir.addEventListener("click", _abrirCapturaHabito);
   li.appendChild(anadir);
 
@@ -8658,6 +8670,36 @@ function _renderHabitosSemana(today) {
 
   taskList.appendChild(li);
   if (window.lucide) lucide.createIcons();
+}
+
+/**
+ * Icono de un hábito: el suyo si lo tiene (campo `icon`, nombre de Lucide)
+ * y, si no, uno que cuadre con el nombre; si nada cuadra, un brote.
+ * Solo nombres registrados en setup-lucide.js.
+ */
+var HABITO_ICONOS = [
+  [/agua|beber|water|drink/i, "droplet"],
+  [/le[eé]r|libro|p[aá]ginas|read|book/i, "book-open"],
+  [/correo|e-?mail|mail|inbox/i, "mail"],
+  [/carpeta|archivo|ordenar|folder|files|tidy/i, "folder"],
+  [/gimnasio|gym|pesas|entrenar|workout|flexiones/i, "dumbbell"],
+  [/andar|caminar|pasear|pasos|walk|steps/i, "footprints"],
+  [/bici|bike|cycl/i, "bike"],
+  [/meditar|respirar|medita|mindful|breath/i, "brain"],
+  [/pastilla|medicaci|vitamina|pill|medic/i, "pill"],
+  [/caf[eé]|t[eé]\b|coffee|tea\b/i, "coffee"],
+  [/fruta|verdura|manzana|fruit|veg/i, "apple"],
+  [/comer|cenar|desayun|almorz|pan\b|cocinar|eat|cook|breakfast|lunch|dinner/i, "utensils"],
+  [/dormir|acostar|siesta|sleep|bed/i, "bed"],
+  [/escribir|diario|journal|write/i, "pencil-line"],
+  [/guitarra|piano|m[uú]sica|cantar|music|guitar|sing/i, "music"],
+  [/ingl[eé]s|idioma|franc[eé]s|alem[aá]n|english|language|spanish/i, "languages"],
+  [/ahorr|gasto|dinero|save|money|budget/i, "wallet"],
+];
+function _iconoHabito(h) {
+  if (h.icon && (h.icon === "sprout" || HABITO_ICONOS.some(function(x) { return x[1] === h.icon; }))) return h.icon;
+  for (var i = 0; i < HABITO_ICONOS.length; i++) if (HABITO_ICONOS[i][0].test(h.name || "")) return HABITO_ICONOS[i][1];
+  return "sprout";
 }
 
 var _hsemSinClick = 0;   // tras mantener pulsado, el clic que llega detrás no suma

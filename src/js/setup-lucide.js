@@ -82,6 +82,21 @@ import {
   UserRound,
   X,
   Zap,
+  // Iconos de los hábitos (ver _iconoHabito en script.js)
+  Apple,
+  Bed,
+  Bike,
+  BookOpen,
+  Brain,
+  Coffee,
+  Droplet,
+  Dumbbell,
+  Folder,
+  Footprints,
+  Music,
+  Pill,
+  Utensils,
+  Wallet,
 } from "lucide";
 
 const icons = {
@@ -165,6 +180,20 @@ const icons = {
   UserRound,
   X,
   Zap,
+  Apple,
+  Bed,
+  Bike,
+  BookOpen,
+  Brain,
+  Coffee,
+  Droplet,
+  Dumbbell,
+  Folder,
+  Footprints,
+  Music,
+  Pill,
+  Utensils,
+  Wallet,
 };
 
 /**
