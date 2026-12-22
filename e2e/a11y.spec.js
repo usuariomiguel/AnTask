@@ -310,6 +310,9 @@ test.describe("modo oscuro", () => {
   test("a11y oscuro: buscador con una tarea hecha seleccionada", async ({ page }) => {
     await cargarOscuro(page);
     await page.keyboard.press("Control+k");
+    // Sin escribir solo salen las pendientes: las hechas van en su grupo
+    // al buscar.
+    await page.locator(".search-input").fill("tarea");
     await page.waitForSelector(".search-result-done");
     // Lleva la selección a la tarea hecha: es la combinación más apagada.
     for (let i = 0; i < 4; i++) {

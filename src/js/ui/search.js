@@ -1,21 +1,18 @@
 // ═══════════════════════════════════════════════════════════════
-// Búsqueda global — paleta de comandos
+// Búsqueda global — paleta de comandos (maqueta «hormiga», #buscar)
 //
-// El módulo no conoce el estado de la app: recibe los datos vía
-// callbacks (`getProjects`) y delega la navegación al caller
-// (`onNavigateToTask`).
+// Filtros Todo · Tareas · Notas · Listas con su cuenta (Tab los recorre),
+// resultados por grupos —tareas, notas, listas y las hechas al final— y
+// la primera fila marcada para abrirla con Enter.
 //
-// Esto permite usarlo desde el botón "Buscar" de la sidebar,
-// el atajo Cmd+K, o el botón del bottom-nav móvil con la misma API.
+// El módulo no conoce el estado de la app: recibe los datos y la
+// navegación por callbacks. Se abre desde el botón «Buscar» de la barra
+// lateral, Ctrl+K y la lupa del móvil con la misma API.
 // ═══════════════════════════════════════════════════════════════
 
 import { createModalBase, closeModal } from "./modal.js";
 import { escHtml } from "../utils/html.js";
 import { t } from "../i18n/index.js";
-
-/** Cuántos resultados se muestran. v1: 7 en reposo, 8 al filtrar. */
-const MAX_REPOSO = 7;
-const MAX_FILTRO = 8;
 
 /**
  * @typedef {Object} SearchDeps
@@ -23,10 +20,30 @@ const MAX_FILTRO = 8;
  * @property {(projectId: string, taskId: string) => void} onNavigateToTask
  * @property {() => Array<any>} [getNotas]   Notas vivas (sin las borradas).
  * @property {(notaId: string) => void} [onOpenNota]
+ * @property {(projectId: string) => void} [onOpenList]
+ * @property {(project: any) => string} [colorDe]      Color de la lista.
+ * @property {(iso: string) => string} [fechaDe]       «Hoy», «vie 20 jul»…
+ * @property {(project: any) => string} [anilloDe]     El anillo de la barra lateral (HTML).
+ * @property {() => string} [hormiga]                  La hormiga del pie (HTML).
+ * @property {string} [locale]
  */
 
-/** Cuántas notas como mucho, debajo de las tareas. */
-const MAX_NOTAS = 5;
+/** Grupos en el orden en que salen. */
+const GRUPOS = ["tareas", "notas", "listas", "hechas"];
+
+/** Filtros: cada uno enseña uno o varios grupos. */
+const FILTROS = [
+  { id: "todo",   grupos: GRUPOS },
+  { id: "tareas", grupos: ["tareas", "hechas"] },
+  { id: "notas",  grupos: ["notas"] },
+  { id: "listas", grupos: ["listas"] },
+];
+
+/** Cuántas filas por grupo con «Todo»; con un filtro concreto, hasta TOPE. */
+const MAX_EN_TODO = { tareas: 6, notas: 3, listas: 3, hechas: 3 };
+const TOPE = 50;
+/** Sin nada escrito, «Todo» abre con las primeras pendientes (como v1). */
+const MAX_REPOSO = 7;
 
 /**
  * Texto buscable de una nota: el cuerpo sin las marcas internas de las
@@ -50,8 +67,14 @@ function textoNota(body) {
 function fragmento(texto, q) {
   const at = norm(texto).indexOf(norm(q));
   if (at < 0) return texto.slice(0, 60);
-  const ini = Math.max(0, at - 24);
-  return (ini > 0 ? "…" : "") + texto.slice(ini, at + q.length + 36) + (at + q.length + 36 < texto.length ? "…" : "");
+  // Unas palabras antes de lo encontrado, empezando en una palabra entera.
+  let ini = Math.max(0, at - 16);
+  if (ini > 0) {
+    const espacio = texto.indexOf(" ", ini);
+    ini = espacio > -1 && espacio < at ? espacio + 1 : ini;
+  }
+  const fin = at + q.length + 40;
+  return (ini > 0 ? "…" : "") + texto.slice(ini, fin) + (fin < texto.length ? "…" : "");
 }
 
 /**
@@ -83,26 +106,44 @@ function highlightMatch(text, q) {
   return out;
 }
 
-/** Aplana todas las tareas de todos los proyectos en una sola lista. */
-function recolectar(deps) {
-  const out = [];
-  (deps.getProjects() || []).forEach(function (project) {
+/**
+ * Todo lo que se puede encontrar, por grupos y sin recortar.
+ * Las tareas casan por su texto y su nota; las listas, por el nombre.
+ * Con `q` vacío no hay búsqueda: cada grupo trae lo suyo para hojear.
+ * @param {SearchDeps} deps
+ * @param {string} q
+ */
+function buscar(deps, q) {
+  const nq = norm(q);
+  const casa = function (s) { return !nq || norm(s).includes(nq); };
+  const proyectos = (deps.getProjects() || []).filter(function (p) { return !p.archived; });
+  const tareas = [], hechas = [];
+  proyectos.forEach(function (project) {
     (project.tasks || []).forEach(function (task) {
-      out.push({ task: task, project: project });
+      if (!casa(task.text) && !(nq && norm(task.comment || "").includes(nq))) return;
+      (task.done ? hechas : tareas).push({ task: task, project: project });
     });
   });
-  return out;
+  const notas = (typeof deps.getNotas === "function" ? (deps.getNotas() || []) : [])
+    .filter(function (n) { return casa(n.title) || (nq && norm(textoNota(n.body)).includes(nq)); });
+  const listas = proyectos.filter(function (p) { return casa(p.name); });
+  return {
+    tareas: tareas.map(function (r) { return Object.assign({ tipo: "tarea" }, r); }),
+    hechas: hechas.map(function (r) { return Object.assign({ tipo: "tarea" }, r); }),
+    notas: notas.map(function (n) { return { tipo: "nota", nota: n }; }),
+    listas: listas.map(function (p) { return { tipo: "lista", project: p }; }),
+  };
 }
 
-/** Filtra por texto de tarea, nombre de lista y notas — como v1. */
-function filtrar(todas, q) {
-  if (!q) return todas.slice(0, MAX_REPOSO);
-  const nq = norm(q);
-  return todas.filter(function (r) {
-    return norm(r.task.text).includes(nq) ||
-           norm(r.project.name).includes(nq) ||
-           norm(r.task.comment || "").includes(nq);
-  }).slice(0, MAX_FILTRO);
+/** Fecha corta de una nota: «lun» esta semana, «12 dic» antes. */
+function fechaNota(iso, locale) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  const dias = (Date.now() - d.getTime()) / 86400000;
+  return dias < 6
+    ? d.toLocaleDateString(locale, { weekday: "short" }).replace(".", "")
+    : d.toLocaleDateString(locale, { day: "numeric", month: "short" }).replace(".", "");
 }
 
 /**
@@ -112,10 +153,11 @@ function filtrar(todas, q) {
  */
 export function showGlobalSearch(deps) {
   const { overlay, box } = createModalBase();
+  const locale = deps.locale || "es-ES";
 
-  // Paleta tipo "spotlight" (prototipo v1): overlay superior + fila con
-  // icono de lupa + input sin borde + píldora ESC, resultados y pie.
-  overlay.classList.add("modal-overlay--top");
+  // Paleta tipo "spotlight": overlay superior, la lupa con el campo sin
+  // borde y la píldora Esc, los filtros, los resultados y el pie.
+  overlay.classList.add("modal-overlay--top", "modal-overlay--buscar");
   box.className = "modal-box modal-box-search";
   box.innerHTML =
     '<div class="search-head">' +
@@ -127,51 +169,49 @@ export function showGlobalSearch(deps) {
         ' role="combobox" aria-expanded="true" aria-controls="search-results"' +
         ' aria-autocomplete="list" aria-label="' + t("sidebar.search") + '"' +
         ' placeholder="' + t("search.placeholder") + '" />' +
-      '<button type="button" class="search-esc" aria-label="' + t("modal.close") + '">esc</button>' +
+      '<button type="button" class="search-esc" aria-label="' + t("modal.close") + '">Esc</button>' +
+    '</div>' +
+    '<div class="search-filtros" role="tablist" aria-label="' + t("search.filters_aria") + '">' +
+      FILTROS.map(function (f) {
+        return '<button type="button" class="search-filtro" role="tab" data-filtro="' + f.id + '" tabindex="-1">' +
+          escHtml(t("search.f_" + f.id)) + '<span class="search-filtro-n"></span></button>';
+      }).join("") +
     '</div>' +
     '<div id="search-results" class="search-results" role="listbox" aria-label="' + t("search.results_aria") + '"></div>' +
     '<div class="search-foot">' +
-      '<span class="search-foot-hint">' + t("search.hint_nav") + '</span>' +
-      '<span class="search-foot-hint">' + t("search.hint_open") + '</span>' +
-      '<span class="search-foot-count" id="search-foot-count"></span>' +
+      '<span class="search-foot-hint"><kbd>↑</kbd><kbd>↓</kbd>' + escHtml(t("search.hint_move")) + '</span>' +
+      '<span class="search-foot-hint"><kbd>↵</kbd>' + escHtml(t("search.hint_enter")) + '</span>' +
+      '<span class="search-foot-hint"><kbd>Tab</kbd>' + escHtml(t("search.hint_filter")) + '</span>' +
+      '<span class="search-foot-hormiga" aria-hidden="true"></span>' +
     '</div>';
 
   if (window.lucide) window.lucide.createIcons({ nodes: [box] });
+  const hormiga = typeof deps.hormiga === "function" ? deps.hormiga() : "";
+  if (hormiga) box.querySelector(".search-foot-hormiga").innerHTML = hormiga;
 
   const input   = box.querySelector(".search-input");
   const results = box.querySelector("#search-results");
   const esc     = box.querySelector(".search-esc");
-  const countEl = box.querySelector("#search-foot-count");
+  const botones = Array.from(box.querySelectorAll(".search-filtro"));
 
-  const todas = recolectar(deps);
-  /** @type {Array<{task:any,project:any}>} */
+  /** @type {Array<any>} */
   let visibles = [];
   let sel = 0;
+  let filtro = "todo";
 
   function doClose() { closeModal(overlay); }
   overlay._cancel = doClose;
   esc.addEventListener("click", doClose);
 
-  const notas = typeof deps.getNotas === "function" ? (deps.getNotas() || []) : [];
-
-  /** Las notas que contienen la búsqueda (título, texto o casillas). */
-  function filtrarNotas(q) {
-    if (!q) return [];
-    const nq = norm(q);
-    return notas.filter(function (n) {
-      return norm(n.title).includes(nq) || norm(textoNota(n.body)).includes(nq);
-    }).slice(0, MAX_NOTAS);
-  }
-
   function abrir(i) {
     const r = visibles[i];
     if (!r) return;
     doClose();
-    if (r.nota) {
+    if (r.tipo === "nota") {
       if (typeof deps.onOpenNota === "function") deps.onOpenNota(r.nota.id);
-      return;
-    }
-    if (typeof deps.onNavigateToTask === "function") {
+    } else if (r.tipo === "lista") {
+      if (typeof deps.onOpenList === "function") deps.onOpenList(r.project.id);
+    } else if (typeof deps.onNavigateToTask === "function") {
       deps.onNavigateToTask(r.project.id, r.task.id);
     }
   }
@@ -193,73 +233,112 @@ export function showGlobalSearch(deps) {
     }
   }
 
-  function pintar(q) {
-    visibles = filtrar(todas, q).concat(filtrarNotas(q).map(function (n) { return { nota: n }; }));
-    sel = 0;
-    results.innerHTML = "";
+  /** La parte derecha de una tarea: «Hoy · ● Trabajo». */
+  function ladoTarea(r) {
+    const fecha = r.task.dueDate && typeof deps.fechaDe === "function"
+      ? deps.fechaDe(r.task.dueDate) : t("search.no_date");
+    const color = typeof deps.colorDe === "function" ? deps.colorDe(r.project) : "";
+    return '<span class="search-result-fecha">' + escHtml(fecha) + ' ·</span>' +
+      '<span class="search-result-punto" style="background:' + escHtml(color) + '"></span>' +
+      '<span class="search-result-list">' + escHtml(r.project.name) + "</span>";
+  }
 
-    if (visibles.length === 0) {
-      results.innerHTML = '<p class="search-hint">' + t("search.no_results") +
-                          ' <em>' + escHtml(q) + '</em></p>';
-      countEl.textContent = "";
-      return;
+  function fila(r, i, q) {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.id = "search-opt-" + i;
+    el.setAttribute("role", "option");
+    let izq = "", texto = "", der = "";
+    if (r.tipo === "nota") {
+      const n = r.nota;
+      const titulo = n.title.trim() || textoNota(n.body).slice(0, 60) || t("notas.untitled");
+      const enTitulo = !q || norm(titulo).includes(norm(q));
+      el.className = "search-result-item search-result-nota";
+      izq = '<span class="search-result-caja"><i data-lucide="notebook-pen"></i></span>';
+      texto = highlightMatch(titulo, q) +
+        (enTitulo ? "" : '<small class="search-result-frag">' + highlightMatch(fragmento(textoNota(n.body), q), q) + "</small>");
+      der = '<span class="search-result-list">' + escHtml(n.archived ? t("notas.tab_archived") : fechaNota(n.updatedAt || n.createdAt, locale)) + "</span>";
+    } else if (r.tipo === "lista") {
+      const p = r.project;
+      const hechas = (p.tasks || []).filter(function (x) { return x.done; }).length;
+      el.className = "search-result-item search-result-lista";
+      el.style.setProperty("--project-color", typeof deps.colorDe === "function" ? deps.colorDe(p) : "");
+      izq = '<span class="search-result-caja">' + (typeof deps.anilloDe === "function" ? deps.anilloDe(p) : "") + "</span>";
+      texto = highlightMatch(p.name, q);
+      der = '<span class="search-result-list">' + hechas + "/" + (p.tasks || []).length + "</span>";
+    } else {
+      el.className = "search-result-item" + (r.task.done ? " search-result-done" : "");
+      izq = '<span class="search-result-check"></span>';
+      texto = highlightMatch(r.task.text, q);
+      der = ladoTarea(r);
     }
+    el.innerHTML = izq +
+      '<span class="search-result-text">' + texto + "</span>" +
+      '<span class="search-result-dcha">' + der + '<kbd class="search-result-enter" aria-hidden="true">↵</kbd></span>';
+    // El ratón manda sobre el teclado: pasar por encima selecciona, para
+    // que no haya dos "activos" a la vez.
+    el.addEventListener("mouseenter", function () { sel = i; pintarSeleccion(); });
+    el.addEventListener("click", function () { abrir(i); });
+    return el;
+  }
 
-    visibles.forEach(function (r, i) {
-      // Las notas, en su propio grupo debajo de las tareas.
-      if (r.nota && (i === 0 || !visibles[i - 1].nota)) {
-        const cab = document.createElement("p");
-        cab.className = "search-group";
-        cab.setAttribute("role", "presentation");
-        cab.textContent = t("notas.title");
-        results.appendChild(cab);
-      }
-      if (r.nota) {
-        const n = r.nota;
-        const titulo = n.title.trim() || textoNota(n.body).slice(0, 60) || t("notas.untitled");
-        const enTitulo = norm(titulo).includes(norm(q));
-        const nItem = document.createElement("button");
-        nItem.type = "button";
-        nItem.id = "search-opt-" + i;
-        nItem.setAttribute("role", "option");
-        nItem.className = "search-result-item search-result-nota";
-        nItem.innerHTML =
-          '<i data-lucide="notebook-pen" class="search-result-nota-ico"></i>' +
-          '<span class="search-result-text">' + highlightMatch(titulo, q) +
-            (enTitulo ? "" : '<span class="search-result-frag"> — ' + highlightMatch(fragmento(textoNota(n.body), q), q) + "</span>") +
-          "</span>" +
-          '<span class="search-result-list"></span>' +
-          '<i data-lucide="arrow-right" class="search-result-go"></i>';
-        nItem.querySelector(".search-result-list").textContent = n.archived ? t("notas.tab_archived") : t("search.note");
-        nItem.addEventListener("mouseenter", function () { sel = i; pintarSeleccion(); });
-        nItem.addEventListener("click", function () { abrir(i); });
-        results.appendChild(nItem);
-        return;
-      }
-      const item = document.createElement("button");
-      item.type = "button";
-      item.id = "search-opt-" + i;
-      item.setAttribute("role", "option");
-      item.className = "search-result-item" + (r.task.done ? " search-result-done" : "");
-      item.innerHTML =
-        '<span class="search-result-check"></span>' +
-        '<span class="search-result-text">' + highlightMatch(r.task.text, q) + '</span>' +
-        '<span class="search-result-list"></span>' +
-        '<i data-lucide="arrow-right" class="search-result-go"></i>';
-      item.querySelector(".search-result-list").textContent = r.project.name;
-      // El ratón manda sobre el teclado: pasar por encima selecciona,
-      // igual que en v1, para que no haya dos "activos" a la vez.
-      item.addEventListener("mouseenter", function () { sel = i; pintarSeleccion(); });
-      item.addEventListener("click", function () { abrir(i); });
-      results.appendChild(item);
+  function pintar() {
+    const q = input.value.trim();
+    const todo = buscar(deps, q);
+    const def = FILTROS.find(function (f) { return f.id === filtro; });
+
+    // Cuentas de los filtros: solo con algo escrito (sin búsqueda no hay
+    // nada que contar).
+    botones.forEach(function (b) {
+      const f = FILTROS.find(function (x) { return x.id === b.dataset.filtro; });
+      const n = f.grupos.reduce(function (s, g) { return s + todo[g].length; }, 0);
+      const on = f.id === filtro;
+      b.classList.toggle("search-filtro--on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.querySelector(".search-filtro-n").textContent = q ? String(n) : "";
     });
 
-    if (window.lucide) window.lucide.createIcons({ nodes: [results] });
-    countEl.textContent = visibles.length === 1
-      ? t("search.count_one")
-      : t("search.count_other").replace("{n}", String(visibles.length));
+    visibles = [];
+    results.innerHTML = "";
+    const grupos = !q && filtro === "todo" ? ["tareas"] : def.grupos;
+    grupos.forEach(function (g) {
+      const tope = !q && filtro === "todo" ? MAX_REPOSO : filtro === "todo" ? MAX_EN_TODO[g] : TOPE;
+      const filas = todo[g].slice(0, tope);
+      if (!filas.length) return;
+      const cab = document.createElement("p");
+      cab.className = "search-group";
+      cab.setAttribute("role", "presentation");
+      cab.innerHTML = '<span>' + escHtml(t("search.g_" + g)) + '</span><span class="search-group-puntos"></span>';
+      results.appendChild(cab);
+      filas.forEach(function (r) {
+        results.appendChild(fila(r, visibles.length, q));
+        visibles.push(r);
+      });
+    });
+
+    if (!visibles.length) {
+      results.innerHTML = q
+        ? '<p class="search-hint">' + escHtml(t("search.no_results")) + ' <em>' + escHtml(q) + "</em></p>"
+        : '<p class="search-hint">' + escHtml(t("search.nothing")) + "</p>";
+    } else if (window.lucide) {
+      window.lucide.createIcons({ nodes: [results] });
+    }
+    sel = 0;
     pintarSeleccion();
   }
+
+  function elegirFiltro(id) {
+    if (id === filtro) return;
+    filtro = id;
+    pintar();
+  }
+
+  botones.forEach(function (b) {
+    b.addEventListener("click", function () {
+      elegirFiltro(b.dataset.filtro);
+      input.focus();
+    });
+  });
 
   input.addEventListener("keydown", function (e) {
     if (e.key === "Escape") { doClose(); return; }
@@ -274,17 +353,22 @@ export function showGlobalSearch(deps) {
     } else if (e.key === "Enter") {
       e.preventDefault();
       abrir(sel);
+    } else if (e.key === "Tab") {
+      // Tab recorre los filtros (Mayús+Tab hacia atrás) sin sacar el foco
+      // del campo.
+      e.preventDefault();
+      const i = FILTROS.findIndex(function (f) { return f.id === filtro; });
+      const paso = e.shiftKey ? FILTROS.length - 1 : 1;
+      elegirFiltro(FILTROS[(i + paso) % FILTROS.length].id);
     }
     // El resto de teclas no salen del modal: fuera esperan los atajos
     // globales de la app y dispararían acciones sobre la lista de detrás.
     e.stopPropagation();
   });
 
-  input.addEventListener("input", function () {
-    pintar(input.value.trim());
-  });
+  input.addEventListener("input", pintar);
 
-  // v1 abre con contenido: las primeras tareas, no una caja vacía.
-  pintar("");
+  // Abre con contenido: las primeras tareas, no una caja vacía.
+  pintar();
   setTimeout(function () { input.focus(); }, 50);
 }

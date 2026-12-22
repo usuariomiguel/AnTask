@@ -444,13 +444,22 @@ export const en = {
 
   // ── Search ────────────────────────────────────────────────
   "search.results_aria":      "Search results",
-  "search.hint_nav":          "↑↓ navigate",
-  "search.hint_open":         "↵ open",
   "search.placeholder":       "Search tasks and notes…",
-  "search.note":              "Note",
+  "search.filters_aria":      "Search in",
+  "search.f_todo":            "All",
+  "search.f_tareas":          "Tasks",
+  "search.f_notas":           "Notes",
+  "search.f_listas":          "Lists",
+  "search.g_tareas":          "Tasks",
+  "search.g_notas":           "Notes",
+  "search.g_listas":          "Lists",
+  "search.g_hechas":          "Done",
+  "search.hint_move":         "move",
+  "search.hint_enter":        "open",
+  "search.hint_filter":       "filter",
+  "search.no_date":           "no date",
+  "search.nothing":           "Nothing here yet",
   "search.no_results":        "No results for",
-  "search.count_one":         "1 result",
-  "search.count_other":       "{n} results",
 
   // ── Quick capture ─────────────────────────────────────────
   "novedades.eyebrow":        "What's new",

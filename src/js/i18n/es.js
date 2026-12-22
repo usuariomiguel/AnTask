@@ -446,13 +446,22 @@ export const es = {
 
   // ── Búsqueda ──────────────────────────────────────────────
   "search.results_aria":      "Resultados de la búsqueda",
-  "search.hint_nav":          "↑↓ navegar",
-  "search.hint_open":         "↵ abrir",
   "search.placeholder":       "Buscar tareas y notas…",
-  "search.note":              "Nota",
+  "search.filters_aria":      "Buscar en",
+  "search.f_todo":            "Todo",
+  "search.f_tareas":          "Tareas",
+  "search.f_notas":           "Notas",
+  "search.f_listas":          "Listas",
+  "search.g_tareas":          "Tareas",
+  "search.g_notas":           "Notas",
+  "search.g_listas":          "Listas",
+  "search.g_hechas":          "Hechas",
+  "search.hint_move":         "moverse",
+  "search.hint_enter":        "abrir",
+  "search.hint_filter":       "filtro",
+  "search.no_date":           "sin fecha",
+  "search.nothing":           "Aquí no hay nada todavía",
   "search.no_results":        "Sin resultados para",
-  "search.count_one":         "1 resultado",
-  "search.count_other":       "{n} resultados",
 
   // ── Captura rápida ────────────────────────────────────────
   "novedades.eyebrow":        "Novedades",

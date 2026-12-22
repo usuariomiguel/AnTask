@@ -139,6 +139,15 @@ function openGlobalSearch() {
     onNavigateToTask:   navigateToTask,
     getNotas:           function() { return notasVisibles(notas); },
     onOpenNota:         _abrirNotaPorId,
+    onOpenList:         activateProject,
+    colorDe:            _projectColor,
+    fechaDe:            formatDueLabel,
+    anilloDe:           _anilloListaHTML,
+    hormiga:            function() {
+      var h = document.querySelector(".capture-bar-hormiga");
+      return h ? h.outerHTML.replace('class="capture-bar-hormiga"', 'class="search-hormiga"') : "";
+    },
+    locale:             getLang() === "en" ? "en-GB" : "es-ES",
   });
 }
 // Lo expone también vía window porque el inline script de
@@ -3102,6 +3111,19 @@ function _segmentedRingDash(total, done, C, strokeWidth, huecoVisible) {
     fill = parts.join(" ");
   }
   return { track: track, fill: fill };
+}
+
+/** El anillo de una lista, el de la barra lateral (lo usa también el buscador). */
+function _anilloListaHTML(project) {
+  var tareas = project.tasks || [];
+  var R = 8, STROKE = 2, C = 2 * Math.PI * R;
+  var dash = _segmentedRingDash(tareas.length, tareas.filter(function(x) { return x.done; }).length, C, STROKE, ANILLO_HUECO);
+  return '<span class="project-ring" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20">' +
+    '<circle class="project-ring-track" cx="10" cy="10" r="' + R + '" fill="none" stroke-width="' + STROKE + '" stroke-linecap="round" ' +
+      'stroke-dasharray="' + dash.track + '" transform="rotate(-90 10 10)"></circle>' +
+    '<circle class="project-ring-fill" cx="10" cy="10" r="' + R + '" fill="none" stroke-width="' + STROKE + '" stroke-linecap="round" ' +
+      'stroke-dasharray="' + dash.fill + '" transform="rotate(-90 10 10)"></circle>' +
+    "</svg></span>";
 }
 
 function renderProjectItem(project) {
