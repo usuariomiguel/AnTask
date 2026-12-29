@@ -1,0 +1,148 @@
+name: TestFlight
+
+# Firma la app de iPhone y la sube a App Store Connect (TestFlight), en un
+# Mac de GitHub: no hace falta tener un Mac. Solo corre a mano:
+# Actions → TestFlight → Run workflow.
+#
+# Necesita la cuenta de Apple Developer y estos secretos del repositorio
+# (Settings → Secrets and variables → Actions), explicados en docs/APP-IOS.md:
+#   APPLE_TEAM_ID   el Team ID de la cuenta (10 letras y números)
+#   ASC_KEY_ID      el Key ID de la clave de la API de App Store Connect
+#   ASC_ISSUER_ID   el Issuer ID de esa misma página
+#   ASC_KEY_P8      el contenido del archivo AuthKey_XXXX.p8, tal cual
+#
+# La firma la hace Xcode solo («firma en la nube»): con la clave de la API
+# (rol Admin) crea o recupera el certificado y el perfil que hagan falta,
+# así que no hay que generar ni guardar certificados aquí.
+#
+# Sin probar todavía con la cuenta de verdad: si la primera subida falla,
+# el error de xcodebuild dice qué falta (lo más normal: el App ID sin la
+# capacidad «Sign in with Apple», o la app sin crear en App Store Connect).
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión que se ve en la App Store (vacío = la de package.json)"
+        required: false
+        default: ""
+
+jobs:
+  subir:
+    name: Firmar y subir a TestFlight
+    runs-on: macos-15
+    timeout-minutes: 60
+
+    steps:
+      - name: Comprobar los secretos
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          falta=""
+          [ -n "$APPLE_TEAM_ID" ] || falta="$falta APPLE_TEAM_ID"
+          [ -n "$ASC_KEY_ID" ]    || falta="$falta ASC_KEY_ID"
+          [ -n "$ASC_ISSUER_ID" ] || falta="$falta ASC_ISSUER_ID"
+          [ -n "$ASC_KEY_P8" ]    || falta="$falta ASC_KEY_P8"
+          if [ -n "$falta" ]; then
+            echo "::error::Faltan secretos:$falta (ver docs/APP-IOS.md)"
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Igual que en ios.yml: los «package traits» piden Xcode 16.3 o más.
+      - name: Elegir Xcode
+        run: |
+          XCODE="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Build web y sincronizar con iOS
+        run: npm run ios:sync
+
+      - name: Clave de la API de App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/claves"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/claves/AuthKey_$ASC_KEY_ID.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/claves/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
+
+      # Versión: la que se pida al lanzar o la de package.json. El número de
+      # compilación es el número de esta ejecución: siempre sube, como pide
+      # App Store Connect.
+      - name: Versión y número de compilación
+        env:
+          VERSION_PEDIDA: ${{ inputs.version }}
+        run: |
+          VERSION="${VERSION_PEDIDA:-$(node -p "require('./package.json').version")}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "BUILD=${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "Versión $VERSION, compilación ${{ github.run_number }}"
+
+      - name: Archivar (firmado)
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/AnTrack.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="$BUILD" \
+            archive
+
+      - name: Exportar y subir a App Store Connect
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/AnTrack.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "Subida: en unos minutos aparece en App Store Connect → TestFlight."
+
+      - name: Borrar la clave
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/claves"

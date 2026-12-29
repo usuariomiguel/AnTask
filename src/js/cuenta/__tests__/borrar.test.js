@@ -92,6 +92,49 @@ describe("borrarCuenta", () => {
     expect(e.causa.code).toBe("auth/requires-recent-login");
     expect(p.borrarDatos).toHaveBeenCalled();
   });
+
+  describe("cuenta de Apple", () => {
+    const conApple = (cambios) => pasos(Object.assign({
+      conApple: true,
+      reautenticarConApple: vi.fn(async () => ({ tipo: "codigo", token: "c0d1g0" })),
+    }, cambios));
+
+    it("vuelve a entrar con Apple aunque la sesión sea reciente", async () => {
+      const { p } = conApple();
+      await borrarCuenta(p);
+      expect(p.reautenticarConApple).toHaveBeenCalled();
+      expect(p.esReciente).not.toHaveBeenCalled();
+    });
+
+    it("retira el permiso después de borrar los datos y antes de borrar la cuenta", async () => {
+      const revocarApple = vi.fn(async () => {});
+      const { p, orden } = conApple({ revocarApple: vi.fn(async (x) => { orden.push("revocar"); return revocarApple(x); }) });
+      await borrarCuenta(p);
+      expect(revocarApple).toHaveBeenCalledWith({ tipo: "codigo", token: "c0d1g0" });
+      expect(orden.slice(-3)).toEqual(["datos", "revocar", "usuario"]);
+    });
+
+    it("si no se puede retirar el permiso, la cuenta se borra igual", async () => {
+      const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const { p } = conApple({ revocarApple: falla("auth/invalid-credential") });
+      await borrarCuenta(p);
+      expect(p.borrarUsuario).toHaveBeenCalled();
+      aviso.mockRestore();
+    });
+
+    it("hoja de Apple cerrada: no se toca nada", async () => {
+      const { p } = conApple({ reautenticarConApple: falla("auth/popup-closed-by-user") });
+      await expect(borrarCuenta(p)).rejects.toMatchObject({ code: "auth/popup-closed-by-user" });
+      expect(p.pararSync).not.toHaveBeenCalled();
+      expect(p.borrarDatos).not.toHaveBeenCalled();
+    });
+
+    it("donde no se puede volver a entrar con Apple, se sigue como cualquier otra cuenta", async () => {
+      const { p } = conApple({ conApple: false, esReciente: vi.fn(async () => false) });
+      await expect(borrarCuenta(p)).rejects.toMatchObject({ code: "antrack/requiere-login-reciente" });
+      expect(p.reautenticarConApple).not.toHaveBeenCalled();
+    });
+  });
 });
 
 describe("conPlazo", () => {

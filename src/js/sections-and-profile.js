@@ -6,6 +6,7 @@ import { t } from "./i18n/index.js";
 import { loadSync } from "./sync-loader.js";
 import { modalBorrarCuenta } from "./ui/modal.js";
 import { olvidarCuentaLocal } from "./cuenta/borrar.js";
+import { appleDisponible } from "./cuenta/apple.js";
 import { bloqueado, onCambioPro } from "./pro/pro.js";
 import { abrirHojaPro, iniciarFilaAjustesPro } from "./pro/hoja-pro.js";
 
@@ -342,8 +343,12 @@ import { abrirHojaPro, iniciarFilaAjustesPro } from "./pro/hoja-pro.js";
   // ─── AnTrack Pro (Ajustes › Cuenta) ───────────────────────────
   iniciarFilaAjustesPro();
 
-  // ─── Cuenta / sincronización con Google ───────────────────────
-  function doSignIn() {
+  // ─── Cuenta / sincronización con Google (y con Apple) ────────
+  function doSignIn() { return _entrar("signIn"); }
+  // «Iniciar sesión con Apple», junto a Google: ver cuenta/apple.js.
+  function doSignInApple() { return _entrar("signInWithApple"); }
+  /** @param {"signIn"|"signInWithApple"} metodo */
+  function _entrar(metodo) {
     // El desplegable puede no existir (la pantalla «Perfil» de móvil llama
     // aquí directamente, sin pasar por él).
     if (profileDropdown) profileDropdown.hidden = true;
@@ -355,14 +360,21 @@ import { abrirHojaPro, iniciarFilaAjustesPro } from "./pro/hoja-pro.js";
         if (window.modalAlert) modalAlert("La sincronización no está disponible ahora mismo. Inténtalo de nuevo en un momento.", "info");
         return;
       }
-      return AnsoSync.signIn().catch(function(e) {
+      return AnsoSync[metodo]().catch(function(e) {
         if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") return;
-        var msg = e.code === "auth/popup-blocked"
+        var conApple = metodo === "signInWithApple";
+        // Con Apple, el email puede ser el de una cuenta que ya existe (de
+        // Google o con contraseña): Firebase no deja crear la segunda.
+        var msg = conApple && e.code === "auth/account-exists-with-different-credential"
+          ? t("auth.apple_email_exists")
+          : conApple && e.code === "auth/operation-not-allowed"
+          ? t("auth.apple_not_enabled")
+          : e.code === "auth/popup-blocked"
           ? "El navegador ha bloqueado la ventana emergente. Permite popups para este sitio e inténtalo de nuevo."
           : e.code === "auth/unauthorized-domain"
           ? "Este dominio no está autorizado en Firebase. Añádelo en Firebase Console → Authentication → Dominios autorizados."
           : e.code === "auth/user-cancelled"
-          ? "Google no ha completado el inicio de sesión. Si la app está instalada, ciérrala y ábrela de nuevo antes de reintentar."
+          ? (conApple ? "Apple" : "Google") + " no ha completado el inicio de sesión. Si la app está instalada, ciérrala y ábrela de nuevo antes de reintentar."
           : "Error al iniciar sesión: " + (e.message || e.code);
         console.error("AnsoSync signIn error:", e);
         if (window.modalAlert) modalAlert(msg, "error");
@@ -530,11 +542,14 @@ import { abrirHojaPro, iniciarFilaAjustesPro } from "./pro/hoja-pro.js";
      doSignIn carga el módulo de sincronización bajo demanda y distingue
      popup cerrado, popup bloqueado y dominio no autorizado. */
   window.antrackSignIn  = doSignIn;
+  window.antrackSignInApple = doSignInApple;
   window.antrackSignOut = doSignOut;
   window.antrackSignInPassword = doSignInPassword;
   [pfSigninBtn, document.getElementById("settings-signin-btn")].forEach(function(btn) {
     if (btn) btn.addEventListener("click", doSignIn);
   });
+  var settingsSigninAppleBtn = document.getElementById("settings-signin-apple-btn");
+  if (settingsSigninAppleBtn && appleDisponible()) settingsSigninAppleBtn.addEventListener("click", doSignInApple);
   var settingsSigninEmailBtn = document.getElementById("settings-signin-email-btn");
   if (settingsSigninEmailBtn) settingsSigninEmailBtn.addEventListener("click", doSignInEmail);
   var settingsSigninPasswordBtn = document.getElementById("settings-signin-password-btn");

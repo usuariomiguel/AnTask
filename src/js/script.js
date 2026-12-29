@@ -8,6 +8,7 @@ import { parseNaturalLanguage }             from "./utils/nl-parse.js";
 import { buildNLChipsHTML, formatDueLabel, formatRecurLabel } from "./utils/nl-chips.js";
 import { safeLsSet }                        from "./utils/storage.js";
 import { esNativo }                         from "./nativo.js";
+import { appleDisponible, iconoApple }      from "./cuenta/apple.js";
 import { normalizarEnlace, tituloDe, dominioDe, ENLACES_MAX } from "./utils/links.js";
 import {
   createModalBase,
@@ -1322,7 +1323,8 @@ function showProfileMenu() {
     const btn = '<button type="button" class="pmenu-row" ' + attrs + ">" +
       '<span class="pmenu-row-ico' + (color ? " pmenu-row-ico--color" : "") + '"' +
         (color ? ' style="background:' + escHtml(color) + '"' : "") + ">" +
-        '<i data-lucide="' + icon + '"></i>' +
+        // Un icono que no es de Lucide (el logo de Apple) llega ya en SVG.
+        (icon.charAt(0) === "<" ? icon : '<i data-lucide="' + icon + '"></i>') +
       "</span>" +
       '<span class="pmenu-row-label">' + escHtml(label) + "</span>" +
       (count != null ? '<span class="pmenu-row-count">' + count + "</span>" : "") +
@@ -1365,7 +1367,8 @@ function showProfileMenu() {
     fila('data-act="settings"', null, "settings", t("profile.settings")) +
     (signedIn
       ? fila('data-act="signout"', null, "log-out", t("profile.signout"))
-      : fila('data-act="signin"', null, "log-in", t("profile.signin"))) +
+      : (appleDisponible() ? fila('data-act="signin-apple"', null, iconoApple(), t("profile.signin_apple")) : "") +
+        fila('data-act="signin"', null, "log-in", t("profile.signin"))) +
   "</div>";
 
   sheet.insertAdjacentHTML("beforeend", html);
@@ -1394,6 +1397,7 @@ function showProfileMenu() {
       // carga bajo demanda del módulo de sincronización y el tratamiento de
       // popup cerrado / bloqueado / dominio no autorizado.
       case "signin":    if (window.antrackSignIn)  window.antrackSignIn();  break;
+      case "signin-apple": if (window.antrackSignInApple) window.antrackSignInApple(); break;
       case "signout":   if (window.antrackSignOut) window.antrackSignOut(); break;
       // "close" no necesita caso: closeSheet(overlay) ya se disparó arriba.
     }
@@ -11076,6 +11080,7 @@ function _updateProfileMenu(user) {
   var pfSubTop       = document.getElementById("profile-sub-top");
   var settingsSub    = document.getElementById("settings-sub");
   var settingsSigninBtn         = document.getElementById("settings-signin-btn");
+  var settingsSigninAppleBtn    = document.getElementById("settings-signin-apple-btn");
   var settingsSigninEmailBtn    = document.getElementById("settings-signin-email-btn");
   var settingsSigninPasswordBtn = document.getElementById("settings-signin-password-btn");
   var settingsSyncUser          = document.getElementById("settings-sync-user");
@@ -11084,6 +11089,7 @@ function _updateProfileMenu(user) {
   if (pfSigninBtn) pfSigninBtn.hidden = Boolean(user);
   if (pfSyncUser)  pfSyncUser.hidden  = !user;
   if (settingsSigninBtn)         settingsSigninBtn.hidden         = Boolean(user);
+  if (settingsSigninAppleBtn)    settingsSigninAppleBtn.hidden    = Boolean(user) || !appleDisponible();
   // En la app nativa no: el enlace del correo abriría el navegador, no la app.
   if (settingsSigninEmailBtn)    settingsSigninEmailBtn.hidden    = Boolean(user) || esNativo();
   if (settingsSigninPasswordBtn) settingsSigninPasswordBtn.hidden = Boolean(user);

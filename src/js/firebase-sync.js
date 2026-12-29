@@ -75,6 +75,9 @@ import {
   reauthenticateWithPopup,
   EmailAuthProvider,
   signInWithCredential,
+  OAuthProvider,
+  revokeAccessToken,
+  updateProfile,
 } from "firebase/auth";
 import { modalAlert, modalPrompt } from "./ui/modal.js";
 import {
@@ -92,6 +95,7 @@ import {
 import { markSyncEnabled, clearSyncEnabled } from "./sync-loader.js";
 import { borrarCuenta, conPlazo, PLAZO_RECIENTE_MS, PLAZO_BORRADO_MS } from "./cuenta/borrar.js";
 import { esNativo } from "./nativo.js";
+import { esCancelacionApple, revocarCodigoApple } from "./cuenta/apple.js";
 import { proPublicado, setEstadoPro } from "./pro/pro.js";
 
 // El login con Google vuelve a la app a través de la página /__/auth/handler
@@ -356,6 +360,38 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
       });
     }
 
+    // «Iniciar sesión con Apple» (ver cuenta/apple.js). En la app, con la
+    // hoja nativa del sistema y el mismo truco que Google: el plugin solo
+    // devuelve las credenciales y se entra aquí. Además del pase, trae el
+    // código para retirar el permiso al borrar la cuenta, y el nombre, que
+    // Apple da solo la primera vez y no llega solo al SDK web.
+    function _apple() {
+      var p = new OAuthProvider("apple.com");
+      p.addScope("email");
+      p.addScope("name");
+      return p;
+    }
+    function _credencialAppleNativa() {
+      return import("@capacitor-firebase/authentication").then(function (m) {
+        return m.FirebaseAuthentication.signInWithApple();
+      }).then(function (r) {
+        var c = r && r.credential;
+        if (!c || !c.idToken) {
+          throw Object.assign(new Error("Sin credenciales de Apple"), { code: "auth/popup-closed-by-user" });
+        }
+        return {
+          cred: _apple().credential({ idToken: c.idToken, rawNonce: c.nonce }),
+          codigo: c.authorizationCode || "",
+          nombre: (r.user && r.user.displayName) || "",
+        };
+      }, function (e) {
+        if (esCancelacionApple(e)) {
+          throw Object.assign(new Error("Hoja de Apple cerrada"), { code: "auth/popup-closed-by-user" });
+        }
+        throw e;
+      });
+    }
+
     window.AnsoSync = {
       isConfigured: true,
 
@@ -481,6 +517,34 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
       },
 
       /**
+       * «Iniciar sesión con Apple», junto a Google (no en su lugar). En la
+       * app, con la hoja nativa; en la web, igual que Google: ventana, o
+       * redirección con la app instalada.
+       */
+      signInWithApple: function () {
+        if (esNativo()) {
+          return _credencialAppleNativa().then(function (a) {
+            return signInWithCredential(auth, a.cred).then(function (res) {
+              var u = res && res.user;
+              if (!a.nombre || !u || u.displayName) return res;
+              return updateProfile(u, { displayName: a.nombre }).then(function () {
+                // El aviso de sesión ya salió sin nombre: se repite con él.
+                if (typeof _onAuthChange === "function" && auth.currentUser === u) _onAuthChange(u);
+                return res;
+              }, function () { return res; });
+            });
+          });
+        }
+        if (_isStandalone()) {
+          // Lo mismo que con Google en signIn(), por las mismas razones.
+          markSyncEnabled();
+          try { sessionStorage.setItem("antrack-redirect-pending", "1"); } catch (e) {}
+          return signInWithRedirect(auth, _apple());
+        }
+        return signInWithPopup(auth, _apple());
+      },
+
+      /**
        * Alternativa a signIn() con Google: envía un enlace de un solo uso
        * al email indicado. Pensada para la PWA instalada en iOS, donde
        * Google bloquea el login dentro de un WebView embebido — este
@@ -554,6 +618,7 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
         }
         const uid = user.uid;
         const conGoogle = user.providerData.some(function (p) { return p.providerId === "google.com"; });
+        const conApple  = user.providerData.some(function (p) { return p.providerId === "apple.com"; });
         return borrarCuenta({
           clave: (opts && opts.clave) || "",
           esReciente: function () {
@@ -576,6 +641,30 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
               });
             }
             return reauthenticateWithPopup(user, new GoogleAuthProvider());
+          },
+          // Apple: se vuelve a entrar siempre, para sacar con qué retirarle
+          // el permiso a la app (ver cuenta/borrar.js). En la app instalada
+          // la ventana falla como la de Google: allí se sigue sin retirarlo.
+          conApple: conApple && (esNativo() || !_isStandalone()),
+          reautenticarConApple: function () {
+            if (esNativo()) {
+              return _credencialAppleNativa().then(function (a) {
+                return reauthenticateWithCredential(user, a.cred).then(function () {
+                  return { tipo: "codigo", token: a.codigo };
+                });
+              });
+            }
+            return reauthenticateWithPopup(user, _apple()).then(function (res) {
+              var c = OAuthProvider.credentialFromResult(res);
+              return { tipo: "acceso", token: (c && c.accessToken) || "" };
+            });
+          },
+          revocarApple: function (permiso) {
+            if (!permiso || !permiso.token) return Promise.resolve();
+            if (permiso.tipo === "acceso") return revokeAccessToken(auth, permiso.token);
+            return user.getIdToken().then(function (idToken) {
+              return revocarCodigoApple(fetch, firebaseConfig.apiKey, idToken, permiso.token);
+            });
           },
           comprobarConexion: function () { return getDocFromServer(docRef()); },
           pararSync: function () {

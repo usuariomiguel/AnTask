@@ -36,6 +36,9 @@ export const en = {
   "profile.signin":           "Sync with Google",
   "profile.signin_email":     "Email link",
   "profile.signin_password":  "Email and password",
+  "profile.signin_apple":     "Continue with Apple",
+  "auth.apple_email_exists":  "You already have an account with that email. Sign in with Google or with email and password.",
+  "auth.apple_not_enabled":   "Sign in with Apple isn't available yet.",
   "auth.signin_title":        "Sign in",
   "auth.signup_title":        "Create account",
   "auth.signin_btn":          "Sign in",
@@ -50,7 +53,7 @@ export const en = {
   "settings.nav.data":                 "Data",
   "settings.nav.about":                "About",
 
-  "settings.account.sync":             "Sync with Google",
+  "settings.account.sync":             "Cloud sync",
   "settings.account.sync_desc":        "Your tasks are saved to the cloud.",
   "settings.account.connected":        "Connected",
   "settings.account.language":         "Language",

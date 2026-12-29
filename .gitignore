@@ -36,3 +36,6 @@ src/img/reference-design/
 
 # Compilación de iOS (en un Mac o en CI)
 build/ios/
+
+# Capturas de la ficha de la App Store: se rehacen con `npm run ios:capturas`
+docs/app-store/capturas/

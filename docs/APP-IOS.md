@@ -2,61 +2,137 @@
 
 La misma web de AnTrack, empaquetada como app nativa de iOS con [Capacitor](https://capacitorjs.com/). Este documento dice qué hay hecho, qué te toca a ti y qué viene después.
 
-## Estado (14-dic-2026)
+## Estado (29-dic-2026)
 
 **Hecho:**
 - **Capacitor 8 y el proyecto de iOS** (`ios/`), con Swift Package Manager, sin CocoaPods.
-- **Login de Google nativo**, preparado. Falta el archivo de Firebase (paso 1).
+- **Login de Google nativo**, con el archivo de Firebase para iOS (v2.76.1).
+- **«Iniciar sesión con Apple»**, junto a Google y sin quitarlo:
+  - en Ajustes › Cuenta, en el menú de perfil del móvil y en el último paso del tutorial;
+  - al borrar una cuenta de Apple se retira también el permiso, como pide Apple.
+- **Icono y pantalla de arranque**, en claro y en oscuro (`npm run ios:iconos`).
+- **Solo iPhone y en vertical:** el iPad queda fuera de esta primera versión.
+- **La respuesta sobre cifrado** ya va en `Info.plist`, y App Store Connect no la pregunta en cada subida.
 - **En la app:**
   - no se registra el service worker;
-  - no hay analítica de Vercel;
-  - no sale «Enlace por email».
-- **Un flujo de GitHub Actions** que compila la app en un Mac de GitHub, sin firmar.
+  - no hay analítica;
+  - no sale «Enlace por email»;
+  - Pro está apagado.
+- **Dos flujos de GitHub Actions:**
+  - uno compila la app en un Mac de GitHub sin firmar;
+  - otro la firma y la sube a TestFlight. Este necesita la cuenta de Apple y todavía no se ha probado.
+- **La ficha de la App Store**, con los textos en español e inglés, las capturas y las respuestas de privacidad, en [`docs/app-store/FICHA.md`](app-store/FICHA.md).
 
-**Falta:** la cuenta de Apple Developer (a 29-dic, todavía sin pedir), «Iniciar sesión con Apple», iconos y pantalla de arranque, notificaciones, firma y TestFlight. El archivo de Firebase para iOS ya está (v2.76.1).
+**Falta:** la cuenta de Apple Developer (a 29-dic, todavía sin pedir) y los pasos de abajo que dependen de ella. Las notificaciones con la app cerrada llegan en una actualización.
 
 ## El identificador
 
 `com.antasks.antrack` (en `capacitor.config.json`). Se puede cambiar hasta que crees la ficha en App Store Connect; después, ya no.
 
-El **nombre** de la app en la tienda («AnTrack») también tiene que estar libre allí: se comprueba al crear la ficha.
+El **nombre** de la app en la tienda («AnTrack») también tiene que estar libre allí: se comprueba al crear la ficha. Si está cogido, en la ficha hay una versión larga.
 
 ## Qué es cada cosa
 
 | Archivo | Para qué |
 |---|---|
-| `capacitor.config.json` | Identificador, nombre y configuración de Capacitor y del plugin de login. Solo entra el SDK de Google, no el de Facebook. |
+| `capacitor.config.json` | Identificador, nombre y configuración de Capacitor y del plugin de login (Google y Apple). Solo entra el SDK de Google, no el de Facebook. |
 | `ios/` | El proyecto de Xcode. Se versiona entero, salvo `ios/App/App/public`, que es una copia de `dist/` y se rehace en cada sincronización. |
+| `ios/App/App/App.entitlements` | Pide la capacidad «Sign in with Apple». |
 | `src/js/nativo.js` | `esNativo()`: lo que cambia dentro de la app respecto a la web. |
+| `src/js/cuenta/apple.js` | Dónde sale el botón de Apple y cómo se retira su permiso al borrar la cuenta. |
 | `scripts/ios-google.mjs` | Configura el login de Google a partir de `GoogleService-Info.plist`. Se ejecuta solo tras cada `cap sync`. |
+| `scripts/ios-iconos.mjs` | Dibuja el icono y la pantalla de arranque desde `src/img/logo-hormiga.svg` (`npm run ios:iconos`). |
+| `scripts/ios-capturas.mjs` | Hace las capturas de la ficha con datos de ejemplo (`npm run ios:capturas`, con `npm run dev` abierto). |
 | `.github/workflows/ios.yml` | Compila para el simulador en un Mac de GitHub. |
+| `.github/workflows/testflight.yml` | Firma y sube a TestFlight. Solo se lanza a mano. |
 
 ## Lo que te toca ahora
 
-### 1. Registrar la app de iOS en Firebase
+### 1. Pedir la cuenta de Apple Developer
 
-Es gratis y no necesita cuenta de Apple.
+En developer.apple.com › **Account**. Cuesta 99 $ al año y puede tardar uno o dos días en activarse. Hace falta para todo lo de abajo.
 
-1. Ve a la consola de Firebase, al proyecto **antask-7a86f**, y abre ⚙ **Configuración del proyecto** › **Tus apps** › **Añadir app** › **iOS**.
-2. Rellena **ID del paquete:** `com.antasks.antrack`. El **apodo** puede ser «AnTrack iOS». Deja vacío el ID de App Store.
-3. Descarga **`GoogleService-Info.plist`** y ponlo en `ios/App/App/`.
-4. Los pasos del asistente de «añadir el SDK» y «código de inicialización» sáltatelos: ya están hechos.
-5. Ejecuta `npm run ios:sync`. El script lo añade al proyecto de Xcode y registra el esquema de URL de Google.
-6. Súbelo con lo demás. No es secreto: lleva lo mismo que la configuración web que ya está en el código.
+Cuando esté, apunta el **Team ID**: Account › **Membership details**. Son 10 letras y números.
 
-### 2. Comprobar que compila
+### 2. Registrar la app en Apple
 
-GitHub › **Actions** › **iOS** › **Run workflow**. También corre solo cuando cambia algo de `ios/` o de las dependencias.
+En developer.apple.com › **Certificates, Identifiers & Profiles** › **Identifiers** › **+** › **App IDs** › **App**:
 
-### 3. La cuenta de Apple Developer
+1. **Description:** AnTrack.
+2. **Bundle ID:** *Explicit*, `com.antasks.antrack`.
+3. En **Capabilities**, marca **Sign In with Apple**.
 
-Cuesta 99 $ al año. Hace falta para «Iniciar sesión con Apple», TestFlight y publicar. Puede tardar uno o dos días en activarse.
+### 3. Activar Apple en Firebase
+
+1. **Una clave para Apple.** En Apple Developer › **Keys** › **+**:
+   - nombre «AnTrack Apple», marca **Sign in with Apple** y en **Configure** elige el App ID del paso 2;
+   - descarga el `.p8`, que solo se descarga una vez, y apunta el **Key ID**.
+2. **El proveedor.** En la consola de Firebase, en el proyecto **antask-7a86f**: **Authentication** › **Método de acceso** › **Añadir proveedor** › **Apple** › **Habilitar**.
+3. **Retirar el permiso al borrar.** En el apartado del flujo de código de OAuth pon:
+   - el Team ID;
+   - el Key ID;
+   - el contenido del `.p8`.
+
+   Sin esto, borrar una cuenta de Apple funciona igual, pero el permiso no se retira.
+4. **El Services ID**, solo si algún día quieres el botón de Apple también en la web. Eso es:
+   - un Services ID en Apple;
+   - la variable `VITE_LOGIN_APPLE=1` en Vercel.
+
+   Para el iPhone no hace falta.
+
+### 4. Crear la app en App Store Connect
+
+En appstoreconnect.apple.com › **Apps** › **+** › **Nueva app**:
+- plataforma iOS;
+- el nombre;
+- idioma principal Español (España);
+- el bundle ID del paso 2;
+- un SKU cualquiera, como `antrack-ios`.
+
+El resto de la ficha está en [`docs/app-store/FICHA.md`](app-store/FICHA.md).
+
+### 5. La clave de la API y los secretos de GitHub
+
+En App Store Connect › **Usuarios y acceso** › **Integraciones** › **App Store Connect API** › **Claves de equipo** › **+**, con el rol **Admin**: es el que deja a Xcode crear los certificados solo. Descarga el `.p8` (otra vez, solo se puede una vez).
+
+En GitHub › el repositorio › **Settings** › **Secrets and variables** › **Actions** › **New repository secret**, crea estos cuatro:
+
+| Secreto | Qué poner |
+|---|---|
+| `APPLE_TEAM_ID` | El Team ID del paso 1 |
+| `ASC_KEY_ID` | El ID de la clave, en la fila de la clave |
+| `ASC_ISSUER_ID` | El Issuer ID, encima de la lista de claves |
+| `ASC_KEY_P8` | El contenido entero del `.p8`, abierto con el Bloc de notas |
+
+Los `.p8` son secretos: no los subas al repositorio.
+
+### 6. Subir a TestFlight
+
+GitHub › **Actions** › **TestFlight** › **Run workflow**.
+
+- **Versión:** la de `package.json`, salvo que escribas otra al lanzarlo.
+- **Número de compilación:** el de la ejecución, que siempre sube.
+
+Unos minutos después aparece en App Store Connect › **TestFlight**. Desde ahí la instalas en tu iPhone con la app TestFlight.
+
+El flujo no se ha podido probar sin la cuenta. Si la primera vez falla, el error de `xcodebuild` dice qué falta. Lo más normal:
+- el App ID sin «Sign In with Apple»;
+- la app sin crear en App Store Connect;
+- la clave sin rol Admin.
+
+### 7. Mandar a revisión
+
+Con la versión de TestFlight probada:
+- en la ficha, elige esa compilación;
+- rellena lo de [`FICHA.md`](app-store/FICHA.md), con la cuenta de prueba para el revisor;
+- pulsa **Enviar para revisión**.
 
 ## El día a día
 
 - **Después de cambiar la web:** `npm run ios:sync`, que compila la web y la copia al proyecto de iOS.
+- **Si cambia el logo:** `npm run ios:iconos`.
 - **Con un Mac:** `npx cap open ios` abre Xcode, y desde ahí se prueba en el simulador o en un iPhone.
-- **En Windows** no se puede compilar para iOS: usa el flujo de GitHub Actions.
+- **En Windows** no se puede compilar para iOS: usa los flujos de GitHub Actions.
 
 ## En qué se diferencia de la web
 
@@ -64,27 +140,22 @@ Cuesta 99 $ al año. Hace falta para «Iniciar sesión con Apple», TestFlight y
 |---|---|
 | Sin service worker | La app ya trae sus archivos, y una caché vieja seguiría sirviendo versiones antiguas tras actualizar desde la tienda. |
 | Login de Google por el SDK nativo | Google no deja iniciar sesión dentro de una vista web. El plugin entrega las credenciales y con ellas se entra en el Firebase web, que es el que usa la sincronización. |
+| «Continuar con Apple» | Apple lo exige (norma 4.8) en una app que deja entrar con Google. Va por la hoja nativa del sistema, con el mismo truco que Google. En la web no sale salvo con `VITE_LOGIN_APPLE=1`. |
 | Sin «Enlace por email» | El enlace del correo abriría el navegador, no la app. Correo y contraseña sí funcionan. |
-| Sin analítica de Vercel | No hay servidor al que enviar desde la app, y simplifica la etiqueta de privacidad. |
-| Borrar la cuenta con Google | Confirma con el SDK nativo, no con la ventana de Google. |
+| Sin analítica | No hay servidor al que enviar desde la app, y simplifica la etiqueta de privacidad. |
+| Sin Pro | Apple no deja cobrar dentro de la app por fuera de su sistema (norma 3.1.1). |
+| Borrar la cuenta | Con Google o Apple confirma con el SDK nativo, no con una ventana. Con Apple, además, retira el permiso. |
+| Solo iPhone, en vertical | La versión de móvil está pensada así. El iPad llegaría en otra versión, con sus capturas. |
 
 ## Decidido el 29-dic-2026
 
 - **La primera versión sale gratis y sin Pro.** En la app nativa Pro está siempre apagado (`proPublicado()` en `src/js/pro/pro.js`), aunque en la web se encienda. La compra integrada de Apple llega en una actualización (ver `docs/PRO.md`).
 - **El login de Google se queda en el iPhone.** «Iniciar sesión con Apple» va como un botón más, no en lugar del de Google: quien entra con Google en la web sigue entrando igual en la app, con sus mismos datos.
-  - Ojo: entrar con Apple crea otra cuenta distinta, como pasa hoy con Google y con el correo. Si Apple comparte el mismo email que una cuenta de Google, Firebase avisa de que ese email ya existe y conviene ofrecer entrar con Google y enlazar las dos.
+  - Ojo: entrar con Apple crea otra cuenta distinta, como pasa hoy con Google y con el correo.
+  - Si el email de Apple es el mismo que el de una cuenta que ya existe, Firebase no deja crear la segunda. La app avisa de que entres con Google o con email y contraseña.
 
 ## Lo que viene, en orden
 
-1. **Iniciar sesión con Apple** (necesita la cuenta). Apple lo exige porque la app deja entrar con Google, y va junto al botón de Google, sin quitarlo. Incluye:
-   - el Services ID y la clave en Apple;
-   - activar el proveedor Apple en Firebase;
-   - el botón en la app;
-   - revocar el token de Apple al borrar la cuenta, que Apple también lo exige.
-2. **Iconos y pantalla de arranque**, generados desde el logo con `@capacitor/assets`.
-3. **Notificaciones locales**, con `@capacitor/local-notifications`: avisos con la app cerrada, sin servidor.
-4. **Firma y TestFlight** desde GitHub Actions, con una clave de la API de App Store Connect guardada como secreto.
-5. **La ficha de la App Store:**
-   - capturas;
-   - la etiqueta de privacidad (correo, contenido para sincronizar);
-   - una cuenta de prueba para el revisor.
+1. **Notificaciones locales**, con `@capacitor/local-notifications`: avisos con la app cerrada, sin servidor.
+2. **Pro en el iPhone**, con la compra integrada de Apple (ver `docs/PRO.md`).
+3. **iPad**, si hace falta: quitar la restricción a iPhone y hacer sus capturas.

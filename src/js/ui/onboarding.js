@@ -10,6 +10,7 @@
 
 import { createModalBase, closeModal } from "./modal.js";
 import { ONBOARDED_KEY as STORAGE_KEY } from "../state/keys.js";
+import { appleDisponible, iconoApple } from "../cuenta/apple.js";
 
 const STEPS = [
   {
@@ -97,17 +98,23 @@ const STEPS = [
     icon:    "cloud",
     title:   "Guarda tus tareas",
     login:   true,
-    bodyHTML:
+    // Se pide al pintar, no al cargar: el botón de Apple depende de dónde
+    // corre la app (ver cuenta/apple.js).
+    get bodyHTML() { return (
       '<p class="onb-lead">Inicia sesión y tendrás tus tareas, notas y hábitos en todos tus dispositivos.</p>' +
       '<div class="onb-login">' +
         '<button type="button" class="onb-try-btn onb-login-google" data-login="google">' +
           '<i data-lucide="cloud"></i> Continuar con Google' +
         '</button>' +
+        (appleDisponible()
+          ? '<button type="button" class="onb-login-alt" data-login="apple">' + iconoApple() + ' Continuar con Apple</button>'
+          : '') +
         '<button type="button" class="onb-login-alt" data-login="password">' +
           '<i data-lucide="lock"></i> Email y contraseña' +
         '</button>' +
       '</div>' +
-      '<p class="onb-muted">Es opcional: sin cuenta, todo se guarda en este dispositivo. Puedes hacerlo cuando quieras desde Ajustes.</p>',
+      '<p class="onb-muted">Es opcional: sin cuenta, todo se guarda en este dispositivo. Puedes hacerlo cuando quieras desde Ajustes.</p>'
+    ); },
   },
 ];
 
@@ -298,7 +305,9 @@ export function showOnboarding(opts) {
     // verdad (el mismo que el de Ajustes, con sus mensajes de error).
     box.querySelectorAll("[data-login]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        const fn = btn.dataset.login === "google" ? window.antrackSignIn : window.antrackSignInPassword;
+        const fn = btn.dataset.login === "google" ? window.antrackSignIn
+          : btn.dataset.login === "apple" ? window.antrackSignInApple
+          : window.antrackSignInPassword;
         finish();
         if (typeof fn === "function") fn();
       });

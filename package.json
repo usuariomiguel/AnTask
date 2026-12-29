@@ -1,6 +1,6 @@
 {
   "name": "antask",
-  "version": "2.94.0",
+  "version": "2.95.0",
   "private": true,
   "type": "module",
   "description": "Tareas y hábitos — sin servidores, sin cuentas, sin rastro.",
@@ -17,6 +17,8 @@
     "test:e2e:ui": "playwright test --ui",
     "ios:sync": "npm run build && npx cap sync ios",
     "ios:google": "node scripts/ios-google.mjs",
+    "ios:iconos": "node scripts/ios-iconos.mjs",
+    "ios:capturas": "node scripts/ios-capturas.mjs",
     "capacitor:sync:after": "node scripts/ios-google.mjs"
   },
   "devDependencies": {
