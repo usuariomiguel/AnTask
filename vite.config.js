@@ -78,7 +78,8 @@ export default defineConfig(({ command }) => ({
 
   test: {
     environment: "jsdom",
-    include: ["src/**/*.test.js"],
+    // api/: las funciones de Vercel (el aviso de pago de AnTrack Pro).
+    include: ["src/**/*.test.js", "api/**/*.test.js"],
     coverage: {
       provider: "v8",
       include: ["src/js/utils/**", "src/js/state/sanitize.js"],

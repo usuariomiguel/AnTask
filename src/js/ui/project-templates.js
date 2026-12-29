@@ -167,7 +167,9 @@ export function buildTasksFromTemplate(template) {
  *   - onPickBlank() — al elegir "Proyecto en blanco"
  *   - onPickTemplate(template) — al elegir una plantilla
  *
- * @param {{ onPickBlank: () => void, onPickTemplate: (t: ProjectTemplate) => void }} deps
+ * Con `bloqueadas` (sin Pro), las plantillas salen con candado.
+ *
+ * @param {{ onPickBlank: () => void, onPickTemplate: (t: ProjectTemplate) => void, bloqueadas?: boolean }} deps
  */
 export function showProjectTemplatesModal(deps) {
   const { overlay, box } = createModalBase();
@@ -185,9 +187,15 @@ export function showProjectTemplatesModal(deps) {
       '<span class="tpl-meta">' + escHtml(t("tpl.blank.meta")) + '</span>' +
     '</button>';
 
+  // Sin Pro, cada plantilla lleva su candado (al tocarla, el llamador abre
+  // la hoja de Pro); «En blanco» sigue libre.
+  const candado = deps.bloqueadas
+    ? '<span class="pro-candado tpl-card-pro" title="' + escHtml(t("pro.locked")) + '" aria-label="' + escHtml(t("pro.locked")) + '"><i data-lucide="lock"></i></span>'
+    : "";
   const templateCards = PROJECT_TEMPLATES.map(function (tpl) {
     const colorStyle = tpl.color ? ' style="--tpl-color: ' + tpl.color + '"' : "";
-    return '<button type="button" class="tpl-card" data-tpl-id="' + tpl.id + '"' + colorStyle + '>' +
+    return '<button type="button" class="tpl-card' + (deps.bloqueadas ? " tpl-card--pro" : "") + '" data-tpl-id="' + tpl.id + '"' + colorStyle + '>' +
+      candado +
       '<span class="tpl-icon">' + tpl.icon + '</span>' +
       '<span class="tpl-name">' + escHtml(tplName(tpl)) + '</span>' +
       '<span class="tpl-meta">' + escHtml(metaTasks(tpl.tasks.length)) + '</span>' +

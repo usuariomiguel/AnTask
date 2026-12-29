@@ -15,6 +15,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { THEME_KEY } from "../state/keys.js";
+import { bloqueado } from "../pro/pro.js";
 
 export const ACCENT_KEY     = "antrack-accent";
 export const ACCENT_DEFAULT = "oliva";
@@ -89,6 +90,10 @@ export function watchSystemTheme(onChange) {
  * @param {string} accent
  */
 export function applyAccent(accent) {
+  // Los colores que no son el oliva son de Pro (ver pro/pro.js). Sin Pro
+  // se pinta el oliva, pero lo guardado no se toca: al conseguir Pro (o al
+  // cargar la cuenta que lo tiene) vuelve el color elegido.
+  if (accent !== ACCENT_DEFAULT && bloqueado("acentos")) accent = ACCENT_DEFAULT;
   if (!accent || accent === ACCENT_DEFAULT || ACCENTS.indexOf(accent) === -1) {
     delete document.documentElement.dataset.accent;
   } else {

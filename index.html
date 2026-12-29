@@ -130,6 +130,8 @@
     <!-- La hoja de las listas en PC (maqueta del Inbox, dic-2026): la
          última, para ganar a las dos anteriores por orden. -->
     <link rel="stylesheet" href="./src/css/escritorio-hoja.css">
+    <!-- AnTrack Pro: la hoja de Pro y los candados (src/js/pro/). -->
+    <link rel="stylesheet" href="./src/css/pro.css">
   </head>
   <body>
 
@@ -329,6 +331,17 @@
                       <button type="button" class="settings-btn settings-btn--danger" id="settings-signout-btn"><span data-i18n="profile.signout">Cerrar sesión</span></button>
                     </div>
                   </div>
+                </div>
+                <!-- AnTrack Pro: solo con Pro publicado. Los textos los pone
+                     iniciarFilaAjustesPro() (src/js/pro/hoja-pro.js), que
+                     cambian con el estado. -->
+                <div class="settings-row" id="settings-pro-row" hidden>
+                  <span class="settings-row-ico"><i data-lucide="sparkles"></i></span>
+                  <div>
+                    <div class="settings-row-label" data-i18n="pro.title">AnTrack Pro</div>
+                    <div class="settings-row-desc" id="settings-pro-desc"></div>
+                  </div>
+                  <button type="button" class="settings-btn" id="settings-pro-btn"><i data-lucide="sparkles"></i> <span id="settings-pro-btn-text"></span></button>
                 </div>
                 <div class="settings-row">
                   <span class="settings-row-ico"><i data-lucide="languages"></i></span>

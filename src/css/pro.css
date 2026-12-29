@@ -1,0 +1,132 @@
+/* ═══════════════════════════════════════════════════════════════
+   ANTRACK PRO
+   ═══════════════════════════════════════════════════════════════
+   La hoja «AnTrack Pro» (abrirHojaPro en src/js/pro/hoja-pro.js) y los
+   candados de lo que es de pago: los colores de acento, la Actividad de la
+   barra lateral y las plantillas de lista. Con Pro sin publicar no sale
+   nada de esto (ver src/js/pro/pro.js). Va en su propio fichero para no
+   tocar style.css; usa los tokens de allí. */
+
+/* ── La hoja ──────────────────────────────────────────────────── */
+.modal-box-pro {
+  width: min(420px, calc(100vw - 32px));
+}
+
+.pro-precio {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.pro-lista {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pro-fila {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 14px;
+}
+
+/* Lo que se acaba de tocar, resaltado con el tinte de acento. */
+.pro-fila--motivo {
+  background: var(--accent-tint);
+}
+
+.pro-fila-ico {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--accent-tint);
+  color: var(--c-primary-600);
+}
+
+/* En oscuro el acento legible sobre el fondo es el claro. */
+:root[data-theme="dark"] .pro-fila-ico {
+  color: var(--c-primary-300);
+}
+
+.pro-fila--motivo .pro-fila-ico {
+  background: var(--surface-card);
+}
+
+.pro-fila-ico .lucide {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2;
+}
+
+.pro-fila-texto {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.pro-fila-nombre {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.pro-fila-desc {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+.pro-nota {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-tertiary);
+}
+
+/* ── Candados ─────────────────────────────────────────────────── */
+.pro-candado {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+}
+
+.pro-candado .lucide {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.2;
+}
+
+/* Puntos de color de Ajustes › Apariencia: el candado va en blanco
+   dentro del punto, como el check del elegido (style.css). */
+.settings-accent-dot--pro {
+  opacity: 0.8;
+}
+
+.settings-accent-dot--pro:hover,
+.settings-accent-dot--pro:focus-visible {
+  opacity: 1;
+}
+
+/* Tarjetas de la galería de plantillas: el candado arriba a la derecha.
+   La tarjeta ya es position: relative (style.css). */
+.tpl-card-pro {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+/* Actividad en la barra lateral: el candado al final de la fila, donde
+   las listas llevan su cuenta. */
+.project-item-activity .pro-candado {
+  margin-left: auto;
+  margin-right: 2px;
+}

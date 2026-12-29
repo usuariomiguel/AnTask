@@ -119,6 +119,8 @@ import {
   ACCENT_KEY,
 } from "./ui/theme.js";
 import { initializeMode, isSimpleMode, isSimpleMobile } from "./ui/mode.js";
+import { bloqueado, onCambioPro } from "./pro/pro.js";
+import { abrirHojaPro, candadoPro } from "./pro/hoja-pro.js";
 
 // sections-and-profile.js usa window.toggleThemeWithTransition para
 // el fallback cuando se pulsa "Cambiar tema" sin View Transition API.
@@ -919,12 +921,18 @@ function startNewProject() {
     return;
   }
   showProjectTemplatesModal({
+    // Las plantillas son de Pro (pro/pro.js); la lista vacía, no.
+    bloqueadas: bloqueado("plantillas"),
     onPickBlank: async function () {
       const name = await modalPrompt(t("project.new_prompt"), "", t("project.new_placeholder"));
       if (!name) return;
       _createProjectWithTasks(name, []);
     },
     onPickTemplate: async function (template) {
+      if (bloqueado("plantillas")) {
+        abrirHojaPro("plantillas");
+        return;
+      }
       const name = await showTemplatePreview(template);
       if (!name) return;
       _createProjectWithTasks(name, buildTasksFromTemplate(template), {
@@ -1937,6 +1945,12 @@ function activateHabitsView() {
  * Hábitos; el contenido lo pinta renderActivityView.
  */
 function activateActivityView() {
+  // La Actividad es de Pro (pro/pro.js): sin él, la hoja de Pro y la vista
+  // de antes se queda como estaba.
+  if (bloqueado("actividad")) {
+    abrirHojaPro("actividad");
+    return;
+  }
   activeView = "activity";
   _marcarVistaHoy(false);
   activeProjectId = null;
@@ -2370,6 +2384,7 @@ function renderPinnedItems(inboxProject) {
     '<div class="project-item-top">' +
       '<span class="project-item-icon project-item-icon--system"><i data-lucide="history"></i></span>' +
       '<span class="project-item-name">' + t("sidebar.activity") + '</span>' +
+      (bloqueado("actividad") ? candadoPro() : "") +
     '</div>';
   act.addEventListener("click", function() { activateActivityView(); });
 
@@ -11686,6 +11701,12 @@ try { initializeTheme(); } catch(e) { console.error("initializeTheme error:", e)
 // claro) con ella abierta. El selector de Ajustes se resincroniza.
 try { watchSystemTheme(function() { if (window.syncThemeSeg) window.syncThemeSeg(); }); } catch(e) { console.error("watchSystemTheme error:", e); }
 try { initializeAccent(); } catch(e) { console.error("initializeAccent error:", e); }
+// Al cambiar la sesión o el estado de Pro: el color guardado vuelve (o se
+// queda en oliva) y la barra lateral pone o quita el candado de Actividad.
+onCambioPro(function () {
+  try { initializeAccent(); } catch(e) { console.error("initializeAccent error:", e); }
+  try { renderSidebar(); } catch(e) { console.error("renderSidebar error:", e); }
+});
 try { initializeMode(); } catch(e) { console.error("initializeMode error:", e); }
 try { applyTaskPrefs(); } catch(e) { console.error("applyTaskPrefs error:", e); }
 try { applyRowStyle(); } catch(e) { console.error("applyRowStyle error:", e); }

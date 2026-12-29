@@ -92,6 +92,7 @@ import {
 import { markSyncEnabled, clearSyncEnabled } from "./sync-loader.js";
 import { borrarCuenta, conPlazo, PLAZO_RECIENTE_MS, PLAZO_BORRADO_MS } from "./cuenta/borrar.js";
 import { esNativo } from "./nativo.js";
+import { proPublicado, setEstadoPro } from "./pro/pro.js";
 
 // El login con Google vuelve a la app a través de la página /__/auth/handler
 // del `authDomain`. Si ese dominio es otro (antask-7a86f.firebaseapp.com), el
@@ -178,6 +179,26 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
     // acceso. Si no, el dispositivo volvería a subir lo que se está borrando.
     // Se levanta al entrar con una cuenta.
     let _borrando       = false;
+
+    // AnTrack Pro (pro/pro.js): el documento pro/{uid}, fuera de users/ para
+    // que las reglas lo dejen leer a su dueño pero no escribirlo (solo lo
+    // escribe el servidor al cobrar, api/pro-lemon.js). Solo se escucha con
+    // Pro publicado: antes, ni se pide ni da error si las reglas aún no
+    // existen.
+    let _dejarDeOirPro  = null;
+    function _oirPro(user) {
+      if (_dejarDeOirPro) { _dejarDeOirPro(); _dejarDeOirPro = null; }
+      if (!user) { setEstadoPro(null, null, false); return; }
+      setEstadoPro(user.uid, user.email || null);
+      if (!proPublicado()) return;
+      _dejarDeOirPro = onSnapshot(doc(db, "pro", user.uid), function (snap) {
+        const datos = snap.exists() ? snap.data() : null;
+        setEstadoPro(user.uid, user.email || null, !!datos && datos.activo === true);
+      }, function (err) {
+        // Sin red o sin permiso: se queda la copia local de pro/pro.js.
+        console.warn("AnsoSync: no se pudo leer el estado de Pro:", err && err.code);
+      });
+    }
 
     function docRef() {
       return doc(db, "users", _user.uid, "workspace", "data");
@@ -425,6 +446,7 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
           else      clearSyncEnabled();
           if (user) { startListening(); anotarAcceso(); }
           else      stopListening();
+          _oirPro(user);
           if (typeof _onAuthChange === "function") _onAuthChange(user);
         });
       },

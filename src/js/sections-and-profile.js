@@ -6,6 +6,8 @@ import { t } from "./i18n/index.js";
 import { loadSync } from "./sync-loader.js";
 import { modalBorrarCuenta } from "./ui/modal.js";
 import { olvidarCuentaLocal } from "./cuenta/borrar.js";
+import { bloqueado, onCambioPro } from "./pro/pro.js";
+import { abrirHojaPro, iniciarFilaAjustesPro } from "./pro/hoja-pro.js";
 
 (function initProfileMenu() {
   // Aliases de globales expuestos por otros módulos
@@ -307,25 +309,38 @@ import { olvidarCuentaLocal } from "./cuenta/borrar.js";
 
   // ─── Color de acento (real: se aplica y persiste) ─────────────
   var accentRow = document.getElementById("settings-accent-row");
+  // Los que no son el oliva son de Pro (pro/pro.js): sin él llevan candado
+  // y abren la hoja de Pro en vez de aplicarse.
   function syncAccentDots() {
     if (!accentRow) return;
     var current = document.documentElement.dataset.accent || "oliva";
+    var sinPro = bloqueado("acentos");
     accentRow.querySelectorAll(".settings-accent-dot").forEach(function(b) {
       var on = b.dataset.accent === current;
+      var conCandado = sinPro && b.dataset.accent !== "oliva";
       b.classList.toggle("active", on);
-      b.innerHTML = on ? '<i data-lucide="check"></i>' : "";
+      b.classList.toggle("settings-accent-dot--pro", conCandado);
+      b.innerHTML = on ? '<i data-lucide="check"></i>' : conCandado ? '<i data-lucide="lock"></i>' : "";
     });
     if (window.lucide) lucide.createIcons({ nodes: [accentRow] });
   }
   if (accentRow) {
     accentRow.querySelectorAll(".settings-accent-dot").forEach(function(btn) {
       btn.addEventListener("click", function() {
+        if (btn.dataset.accent !== "oliva" && bloqueado("acentos")) {
+          abrirHojaPro("acentos");
+          return;
+        }
         if (typeof window.setAccent === "function") window.setAccent(btn.dataset.accent);
         syncAccentDots();
       });
     });
     syncAccentDots();
+    onCambioPro(syncAccentDots);
   }
+
+  // ─── AnTrack Pro (Ajustes › Cuenta) ───────────────────────────
+  iniciarFilaAjustesPro();
 
   // ─── Cuenta / sincronización con Google ───────────────────────
   function doSignIn() {
